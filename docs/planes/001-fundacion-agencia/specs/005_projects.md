@@ -10,7 +10,7 @@ API de proyectos y su plan de trabajo.
 
 ## Archivos
 
-- `src/server/projects/service.js`, `router.js`
+- `src/server/modules/projects/project.model.js`, `task.model.js`, `projects.repository.js`, `tasks.repository.js`, `projects.service.js`, `projects.controller.js`, `projects.routes.js`
 
 ## Pasos
 

@@ -10,7 +10,7 @@ Exponer al frontend y a Phaser el estado de la oficina a partir de los datos rea
 
 ## Archivos
 
-- `src/server/office/service.js`, `router.js`
+- `src/server/modules/office/office.repository.js`, `office.service.js`, `office.controller.js`, `office.routes.js`
 - `src/server/index.js` (montar `/api/office`)
 
 ## Pasos

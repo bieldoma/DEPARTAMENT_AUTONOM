@@ -10,7 +10,7 @@ Persistir las conversaciones con el CEO, los mensajes entre agentes y el histori
 
 ## Archivos
 
-- `src/server/messages/service.js`, `router.js`
+- `src/server/modules/messages/conversation.model.js`, `message.model.js`, `messages.repository.js`, `messages.service.js`, `messages.controller.js`, `messages.routes.js`
 
 ## Pasos
 

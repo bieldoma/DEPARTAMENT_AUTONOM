@@ -10,7 +10,8 @@ Que el propietario vea las acciones pendientes de autorización y decida.
 
 ## Archivos
 
-- `src/client/views/Approvals.vue`
+- `src/client/views/ApprovalsView.vue`
+- `src/client/components/approvals/ApprovalCard.vue`
 - `src/client/App.vue`
 
 ## Pasos

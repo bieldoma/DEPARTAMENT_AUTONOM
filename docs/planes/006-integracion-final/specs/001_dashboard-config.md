@@ -10,8 +10,8 @@ Cerrar la interfaz con el dashboard general y la vista de configuración.
 
 ## Archivos
 
-- `src/client/views/Dashboard.vue`
-- `src/client/views/Settings.vue`
+- `src/client/views/DashboardView.vue`
+- `src/client/views/SettingsView.vue`
 - `src/client/App.vue`
 
 ## Pasos

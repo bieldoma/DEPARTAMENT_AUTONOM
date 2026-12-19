@@ -10,9 +10,9 @@ Organizar documentos, archivos y entregables de cada proyecto.
 
 ## Archivos
 
-- `src/server/deliverables/service.js`, `router.js`
-- `src/server/migrations/002_meetings_clients_deliverables.sql`
-- `src/client/views/Deliverables.vue`
+- `src/server/modules/deliverables/document.model.js`, `deliverable.model.js`, `deliverables.repository.js`, `deliverables.service.js`, `deliverables.controller.js`, `deliverables.routes.js`
+- `src/server/db/migrations/002_meetings_clients_deliverables.sql`
+- `src/client/views/DeliverablesView.vue`
 
 ## Pasos
 

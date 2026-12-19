@@ -10,10 +10,10 @@ Que el propietario pida un cambio por prompt al CEO y el departamento afectado l
 
 ## Archivos
 
-- `src/server/projects/service.js`
-- `src/server/orchestration/flow.js`
-- `src/server/messages/service.js`
-- `src/server/migrations/003_revisions.sql`
+- `src/server/modules/projects/projects.service.js`
+- `src/server/modules/orchestration/flow.js`
+- `src/server/modules/messages/messages.service.js`
+- `src/server/db/migrations/003_revisions.sql`
 
 ## Pasos
 

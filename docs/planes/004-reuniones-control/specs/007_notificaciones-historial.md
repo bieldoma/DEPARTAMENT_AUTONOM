@@ -10,8 +10,8 @@ Avisar de los eventos relevantes y mostrar el historial cronológico.
 
 ## Archivos
 
-- `src/server/notifications/service.js`, `router.js`
-- `src/client/views/Notifications.vue`, `Activity.vue`
+- `src/server/modules/notifications/notification.model.js`, `notifications.repository.js`, `notifications.service.js`, `notifications.controller.js`, `notifications.routes.js`
+- `src/client/views/NotificationsView.vue`, `ActivityView.vue`
 - `src/client/App.vue`
 
 ## Pasos

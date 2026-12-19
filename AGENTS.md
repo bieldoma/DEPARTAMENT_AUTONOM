@@ -16,6 +16,8 @@
 | `docs/plan.md` | Arquitectura base aprobada (capas, stack y decisiones fijas). |
 | `docs/informacion_proyecto/proyecto.md` | Objetivo, usuarios, funcionalidades, alcance por sprint e idiomas. |
 | `docs/informacion_proyecto/arquitectura.md` | Capas, carpetas y módulos. |
+| `docs/informacion_proyecto/estructura.md` | Árbol completo del repositorio (backend, frontend, oficina, tests, assets). |
+| `docs/informacion_proyecto/estructura-sprints.md` | Qué archivos crea cada sprint. |
 | `docs/informacion_proyecto/stack.md` | Tecnologías con versión fijada y MCP. |
 | `docs/informacion_proyecto/convenciones.md` | Idiomas, estilo, tests y git. |
 | `docs/informacion_proyecto/agentes.md` | Roles, modelos, permisos y delegación. |

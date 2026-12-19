@@ -19,21 +19,21 @@ Ninguno (primer plan).
 
 ## Archivos
 
+Árbol exacto en `docs/informacion_proyecto/estructura.md`; detalle del sprint en `estructura-sprints.md`.
+
 Crear:
-- `package.json`, `vite.config.js`, `vitest.config.js`, `playwright.config.js`, `.env.example`
-- `src/server/index.js`, `app.js`, `config.js`, `db.js`, `migrate.js`
-- `src/server/migrations/001_init.sql`
-- `src/server/core/router.js`
-- `src/server/realtime/bus.js`, `ws.js`
-- `src/server/agents/service.js`, `router.js`, `seed.js`
-- `src/server/projects/service.js`, `router.js`
-- `src/server/approvals/service.js`, `router.js`
-- `src/server/messages/service.js`, `router.js`
-- `src/server/orchestration/flow.js`, `runner.js`, `router.js`
-- `src/client/index.html`, `main.js`, `App.vue`, `api.js`, `ws.js`, `stores/agency.js`
-- `src/client/views/Dashboard.vue`, `Agents.vue`, `Projects.vue`, `CeoChat.vue`
-- `.opencode/agents/ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
-- `tests/backend/agents.test.js`, `projects.test.js`, `approvals.test.js`, `messages.test.js`, `orchestration.test.js`, `realtime.test.js`
+- Raíz: `package.json`, `vite.config.js`, `vitest.config.js`, `playwright.config.js`, `.env.example`
+- `src/shared/`: `states.js`, `events.js`, `constants.js`
+- `src/server/`: `index.js`, `app.js`, `config/env.js`, `config/database.js`, `db/pool.js`, `db/migrate.js`, `db/migrations/001_init.sql`, `shared/errors.js`, `http-error.js`, `async-handler.js`, `validate.js`, `realtime/bus.js`, `realtime/ws.js`
+- `src/server/modules/core/`: `core.routes.js`, `core.controller.js`
+- `src/server/modules/agents/`: `agent.model.js`, `agents.repository.js`, `agents.service.js`, `agents.controller.js`, `agents.routes.js`, `agents.seed.js`, `utils/agent.mapper.js`
+- `src/server/modules/projects/`: `project.model.js`, `task.model.js`, `projects.repository.js`, `tasks.repository.js`, `projects.service.js`, `projects.controller.js`, `projects.routes.js`
+- `src/server/modules/approvals/`: `approval.model.js`, `approvals.repository.js`, `approvals.service.js`, `approvals.controller.js`, `approvals.routes.js`
+- `src/server/modules/messages/`: `conversation.model.js`, `message.model.js`, `messages.repository.js`, `messages.service.js`, `messages.controller.js`, `messages.routes.js`
+- `src/server/modules/orchestration/`: `flow.js`, `runner.js`, `orchestration.service.js`, `orchestration.controller.js`, `orchestration.routes.js`, `utils/`
+- `src/client/`: `index.html`, `main.js`, `App.vue`, `router/index.js`, `services/api.js`, `services/ws.js`, `composables/useWebSocket.js`, `stores/agency.store.js`, `views/DashboardView.vue`, `views/AgentsView.vue`, `views/ProjectsView.vue`, `views/CeoChatView.vue`, `utils/labels.ca.js`, `utils/format.js`
+- `.opencode/agents/`: `ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
+- `tests/backend/helpers/db.js`, `agents.test.js`, `projects.test.js`, `approvals.test.js`, `messages.test.js`, `orchestration.test.js`, `realtime.test.js`
 - `tests/e2e/base.spec.js`
 
 Modificar:

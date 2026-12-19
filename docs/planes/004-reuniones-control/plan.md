@@ -18,17 +18,18 @@
 ## Archivos
 
 Crear:
-- `src/server/meetings/service.js`, `router.js`
-- `src/server/clients/service.js`, `router.js`
-- `src/server/deliverables/service.js`, `router.js`
-- `src/server/notifications/service.js`, `router.js`
-- `src/server/migrations/002_meetings_clients_deliverables.sql`
-- `src/client/views/Meetings.vue`, `Approvals.vue`, `Clients.vue`, `Deliverables.vue`, `Notifications.vue`, `Activity.vue`
+- `src/server/modules/meetings/`: `meeting.model.js`, `meetings.repository.js`, `meetings.service.js`, `meetings.controller.js`, `meetings.routes.js`
+- `src/server/modules/clients/`: `client.model.js`, `clients.repository.js`, `clients.service.js`, `clients.controller.js`, `clients.routes.js`
+- `src/server/modules/deliverables/`: `document.model.js`, `deliverable.model.js`, `deliverables.repository.js`, `deliverables.service.js`, `deliverables.controller.js`, `deliverables.routes.js`
+- `src/server/modules/notifications/`: `notification.model.js`, `notifications.repository.js`, `notifications.service.js`, `notifications.controller.js`, `notifications.routes.js`
+- `src/server/db/migrations/002_meetings_clients_deliverables.sql`
+- `src/client/views/MeetingsView.vue`, `MeetingDetailView.vue`, `ApprovalsView.vue`, `ClientsView.vue`, `DeliverablesView.vue`, `NotificationsView.vue`, `ActivityView.vue`
+- `src/client/components/meetings/MeetingChat.vue`, `components/approvals/ApprovalCard.vue`
 - `tests/backend/meetings.test.js`, `clients.test.js`, `deliverables.test.js`
 - `tests/e2e/gestion.spec.js`
 
 Modificar:
-- `src/game/OfficeScene.js` (sala de reuniones)
+- `src/game/scenes/OfficeScene.js`, `src/game/systems/OfficeLayout.js` (sala de reuniones)
 - `src/client/App.vue` (rutas y menú)
 - `docs/informacion_proyecto/modulos/meetings.md`, `approvals.md`, `clients.md`, `deliverables.md`, `messages.md`, `office.md`, `frontend.md` (Estado actual) al cierre
 - `docs/informacion_proyecto/memoria.md` al cierre

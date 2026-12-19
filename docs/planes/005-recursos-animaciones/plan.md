@@ -21,13 +21,12 @@
 Crear:
 - `public/assets/tilesets/*`, `public/assets/furniture/*`, `public/assets/scenes/*`
 - `public/assets/sprites/heads/anim-*.png`
-- `src/game/characters.js`, `src/game/animations.js`
 - `tests/backend/office-subagents.test.js`, `tests/e2e/office-anim.spec.js`
 
 Modificar:
 - `public/assets/office-manifest.json`
-- `src/game/OfficeScene.js`
-- `src/server/office/service.js`
+- `src/game/scenes/OfficeScene.js`, `src/game/entities/AgentSprite.js`, `src/game/systems/AnimationMap.js`
+- `src/server/modules/office/office.service.js`
 - `docs/informacion_proyecto/modulos/office.md`, `media.md` (Estado actual) al cierre
 - `docs/informacion_proyecto/memoria.md` al cierre
 

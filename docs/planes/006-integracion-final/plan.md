@@ -17,12 +17,13 @@
 ## Archivos
 
 Crear:
-- `src/client/views/Settings.vue`
+- `src/client/views/SettingsView.vue`
 - `tests/e2e/mvp.spec.js`
 
 Modificar:
-- `src/client/views/Dashboard.vue`
+- `src/client/views/DashboardView.vue`
 - `src/client/App.vue`
+- `src/server/app.js` (servir `dist/`)
 - `package.json` (scripts finales y build)
 - `.github/workflows/ci.yml` (solo si falta algo para el build)
 - `docs/informacion_proyecto/modulos/frontend.md`, `core.md` (Estado actual) al cierre

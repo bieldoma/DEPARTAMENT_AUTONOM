@@ -10,8 +10,8 @@ Que los subagentes aparezcan en la oficina cuando se les asigna una tarea y se r
 
 ## Archivos
 
-- `src/game/OfficeScene.js`
-- `src/server/office/service.js`
+- `src/game/scenes/OfficeScene.js`
+- `src/server/modules/office/office.service.js`
 
 ## Pasos
 

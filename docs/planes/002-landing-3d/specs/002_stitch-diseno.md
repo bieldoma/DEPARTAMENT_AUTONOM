@@ -12,7 +12,7 @@ Configurar el MCP `davideast/stitch-mcp` (https://github.com/davideast/stitch-mc
 
 - `C:\Users\bield\.config\opencode\opencode.jsonc` (añadir MCP `stitch`)
 - `.opencode/agents/agente-diseno.md`
-- `src/server/design/service.js`, `router.js`
+- `src/server/modules/design/design.service.js`, `design.controller.js`, `design.routes.js`
 
 ## Pasos
 

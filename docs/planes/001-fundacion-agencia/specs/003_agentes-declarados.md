@@ -11,7 +11,7 @@ Declarar la organización en OpenCode y en la base de datos.
 ## Archivos
 
 - `.opencode/agents/ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
-- `src/server/agents/service.js`, `router.js`, `seed.js`
+- `src/server/modules/agents/agent.model.js`, `agents.repository.js`, `agents.service.js`, `agents.controller.js`, `agents.routes.js`, `agents.seed.js`, `utils/agent.mapper.js`
 
 ## Pasos
 

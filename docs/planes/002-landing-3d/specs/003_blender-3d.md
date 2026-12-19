@@ -11,7 +11,7 @@ Usar el MCP `blender` (ya configurado, puerto 9876) para el departamento de Dise
 ## Archivos
 
 - `.opencode/agents/agente-3d.md`
-- `src/server/design-3d/service.js`, `router.js`
+- `src/server/modules/design-3d/design-3d.service.js`, `design-3d.controller.js`, `design-3d.routes.js`
 
 ## Pasos
 

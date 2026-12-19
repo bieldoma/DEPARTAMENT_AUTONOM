@@ -10,7 +10,10 @@
 
 - JavaScript (ES2023+) sin TypeScript.
 - Archivos y carpetas en minúsculas con guiones.
-- Backend: una carpeta por módulo dentro de `src/server/` (ver `arquitectura.md`).
+- Backend: cada módulo en `src/server/modules/<modulo>/` con capas `model`, `repository`, `service`, `controller`, `routes` y `utils/` (ver `estructura.md`).
+- Frontend: `views/`, `components/`, `stores/`, `services/`, `composables/`, `utils/`; rutas con `vue-router`.
+- Phaser: `scenes/`, `entities/`, `systems/`, `utils/` en `src/game/`.
+- Los artículos generados por los agentes van en `storage/projects/<id>/` (fuera de git).
 - Phaser 3 solo en `src/game/` y solo lo edita `agente-phaser`. La interfaz de gestión vive en `src/client/` y no importa Phaser.
 - La interfaz no accede a PostgreSQL ni a OpenCode: siempre a través de la API del backend.
 - El backend valida toda entrada que llega de la interfaz.

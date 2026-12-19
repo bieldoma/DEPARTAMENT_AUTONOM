@@ -10,9 +10,9 @@ Gestionar clientes, servicios y su relación con los proyectos.
 
 ## Archivos
 
-- `src/server/clients/service.js`, `router.js`
-- `src/server/migrations/002_meetings_clients_deliverables.sql`
-- `src/client/views/Clients.vue`
+- `src/server/modules/clients/client.model.js`, `clients.repository.js`, `clients.service.js`, `clients.controller.js`, `clients.routes.js`
+- `src/server/db/migrations/002_meetings_clients_deliverables.sql`
+- `src/client/views/ClientsView.vue`
 
 ## Pasos
 

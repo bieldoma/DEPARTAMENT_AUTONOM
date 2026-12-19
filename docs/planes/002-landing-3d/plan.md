@@ -19,20 +19,21 @@
 ## Archivos
 
 Crear:
-- `src/server/orchestration/opencode-runner.js`
-- `src/server/design/service.js`, `router.js`
-- `src/server/design-3d/service.js`, `router.js`
+- `src/server/modules/orchestration/opencode-runner.js`
+- `src/server/modules/design/`: `design.service.js`, `design.controller.js`, `design.routes.js`
+- `src/server/modules/design-3d/`: `design-3d.service.js`, `design-3d.controller.js`, `design-3d.routes.js`
+- `src/server/db/migrations/003_revisions.sql`
 - `.opencode/agents/agente-diseno.md`, `agente-3d.md`
-- `templates/landing/index.html`, `templates/landing/scene.js`
-- `src/client/views/DepartmentProgress.vue`
+- `templates/landing/index.html`, `styles.css`, `scene.js`
+- `src/client/components/projects/DepartmentProgress.vue`
 - `tests/backend/design.test.js`, `tests/backend/flow-landing.test.js`, `tests/e2e/landing-3d.spec.js`
 
 Modificar:
 - `C:\Users\bield\.config\opencode\opencode.jsonc` (añadir MCP Google Stitch)
-- `src/server/orchestration/runner.js` (runner real como opción `ORCHESTRATION_RUNNER=opencode`)
-- `src/server/orchestration/flow.js` (ejecutar `FLOW_TEMPLATE`)
-- `src/server/projects/service.js` (revisiones por prompt)
-- `src/client/views/CeoChat.vue`, `Projects.vue`
+- `src/server/modules/orchestration/runner.js` (runner real como opción `ORCHESTRATION_RUNNER=opencode`)
+- `src/server/modules/orchestration/flow.js` (ejecutar `FLOW_TEMPLATE`)
+- `src/server/modules/projects/projects.service.js` (revisiones por prompt)
+- `src/client/views/CeoChatView.vue`, `ProjectsView.vue`
 - `docs/informacion_proyecto/modulos/design.md`, `design-3d.md`, `orchestration.md`, `projects.md`, `frontend.md` (Estado actual) al cierre
 - `docs/informacion_proyecto/memoria.md` al cierre
 

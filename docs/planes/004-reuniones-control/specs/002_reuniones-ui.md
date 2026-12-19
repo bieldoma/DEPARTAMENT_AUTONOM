@@ -10,7 +10,8 @@ Ver y crear reuniones desde la interfaz de gestión.
 
 ## Archivos
 
-- `src/client/views/Meetings.vue`
+- `src/client/views/MeetingsView.vue`, `MeetingDetailView.vue`
+- `src/client/components/meetings/MeetingChat.vue`
 - `src/client/App.vue`
 
 ## Pasos

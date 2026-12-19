@@ -10,8 +10,8 @@ Montar el canvas de la oficina en la interfaz de gestión y poder alternar con l
 
 ## Archivos
 
-- `src/client/views/Office.vue`
-- `src/client/stores/office.js`
+- `src/client/views/OfficeView.vue`
+- `src/client/stores/office.store.js`
 - `src/client/App.vue`
 
 ## Pasos
