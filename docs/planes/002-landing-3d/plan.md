@@ -16,6 +16,10 @@
 - [001-fundacion-agencia](../001-fundacion-agencia/plan.md): base, agentes, orchestration.
 - [003-oficina-base](../003-oficina-base/plan.md) y siguientes: consumen el progreso por departamento.
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-2.md](../../informacion_proyecto/estructura-sprint-2.md).
+
 ## Archivos
 
 Crear:

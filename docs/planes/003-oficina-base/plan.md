@@ -16,6 +16,10 @@
 - [002-landing-3d](../002-landing-3d/plan.md): progreso por departamento.
 - Los planes 004 y 005 amplían esta oficina.
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-3.md](../../informacion_proyecto/estructura-sprint-3.md).
+
 ## Archivos
 
 Crear:

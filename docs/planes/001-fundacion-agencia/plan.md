@@ -17,6 +17,10 @@
 
 Ninguno (primer plan).
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-1.md](../../informacion_proyecto/estructura-sprint-1.md).
+
 ## Archivos
 
 Árbol exacto en `docs/informacion_proyecto/estructura.md`; detalle del sprint en `estructura-sprints.md`.

@@ -16,6 +16,10 @@
 - [001-fundacion-agencia](../001-fundacion-agencia/plan.md): agents y realtime.
 - [002-landing-3d](../002-landing-3d/plan.md): flujo.
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-5.md](../../informacion_proyecto/estructura-sprint-5.md).
+
 ## Archivos
 
 Crear:

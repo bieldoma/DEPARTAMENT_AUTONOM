@@ -15,6 +15,10 @@
 - [001-fundacion-agencia](../001-fundacion-agencia/plan.md): approvals, messages, projects.
 - [003-oficina-base](../003-oficina-base/plan.md): escena Phaser.
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-4.md](../../informacion_proyecto/estructura-sprint-4.md).
+
 ## Archivos
 
 Crear:

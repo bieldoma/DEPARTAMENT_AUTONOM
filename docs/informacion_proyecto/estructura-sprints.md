@@ -1,50 +1,21 @@
 # Estructura por sprint
 
-Qué parte del árbol de [estructura.md](estructura.md) crea cada plan. Rutas relativas a la raíz.
+Índice. El árbol final completo está en [estructura.md](estructura.md). El árbol resultante al acabar cada sprint:
 
-## Sprint 1 — 001-fundacion-agencia
+| Sprint | Plan | Estructura al acabar |
+| --- | --- | --- |
+| 1 | [001-fundacion-agencia](../planes/001-fundacion-agencia/plan.md) | [estructura-sprint-1.md](estructura-sprint-1.md) |
+| 2 | [002-landing-3d](../planes/002-landing-3d/plan.md) | [estructura-sprint-2.md](estructura-sprint-2.md) |
+| 3 | [003-oficina-base](../planes/003-oficina-base/plan.md) | [estructura-sprint-3.md](estructura-sprint-3.md) |
+| 4 | [004-reuniones-control](../planes/004-reuniones-control/plan.md) | [estructura-sprint-4.md](estructura-sprint-4.md) |
+| 5 | [005-recursos-animaciones](../planes/005-recursos-animaciones/plan.md) | [estructura-sprint-5.md](estructura-sprint-5.md) |
+| 6 | [006-integracion-final](../planes/006-integracion-final/plan.md) | [estructura-sprint-6.md](estructura-sprint-6.md) |
 
-- Raíz: `package.json`, `vite.config.js`, `vitest.config.js`, `playwright.config.js`, `.env.example`
-- `src/shared/`: `states.js`, `events.js`, `constants.js`
-- `src/server/`: `index.js`, `app.js`, `config/env.js`, `config/database.js`, `db/pool.js`, `db/migrate.js`, `db/migrations/001_init.sql`, `shared/errors.js`, `http-error.js`, `async-handler.js`, `validate.js`, `realtime/bus.js`, `realtime/ws.js`
-- `src/server/modules/`: `core/`, `agents/`, `projects/`, `approvals/`, `messages/`, `orchestration/` (`flow.js`, `runner.js`, service, controller, routes)
-- `src/client/`: `index.html`, `main.js`, `App.vue`, `router/index.js`, `services/api.js`, `services/ws.js`, `composables/useWebSocket.js`, `stores/agency.store.js`, `views/DashboardView.vue`, `views/AgentsView.vue`, `views/ProjectsView.vue`, `views/CeoChatView.vue`, `utils/labels.ca.js`, `utils/format.js`
-- `.opencode/agents/`: `ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
-- `tests/backend/`: `helpers/db.js`, `agents.test.js`, `projects.test.js`, `approvals.test.js`, `messages.test.js`, `orchestration.test.js`, `realtime.test.js`; `tests/e2e/base.spec.js`
+## Qué añade cada sprint
 
-## Sprint 2 — 002-landing-3d
-
-- `src/server/modules/design/`, `src/server/modules/design-3d/`, `src/server/modules/orchestration/opencode-runner.js`, `src/server/db/migrations/003_revisions.sql`
-- `.opencode/agents/agente-diseno.md`, `agente-3d.md`; MCP `stitch` en `opencode.jsonc` global
-- `templates/landing/index.html`, `styles.css`, `scene.js`
-- `src/client/views/CeoChatView.vue`, `ProjectsView.vue`, `components/projects/DepartmentProgress.vue`
-- `tests/backend/design.test.js`, `flow-landing.test.js`; `tests/e2e/landing-3d.spec.js`
-
-## Sprint 3 — 003-oficina-base
-
-- `public/assets/office-manifest.json`, `public/assets/sprites/heads/jefe-*.png`
-- `src/server/modules/office/`
-- `src/game/`: `main.js`, `config.js`, `scenes/BootScene.js`, `scenes/OfficeScene.js`, `entities/AgentSprite.js`, `systems/Bridge.js`, `systems/OfficeLayout.js`, `utils/assets.js`
-- `src/client/`: `views/OfficeView.vue`, `views/AgentDetailView.vue`, `stores/office.store.js`, `App.vue` (alternancia)
-- `tests/backend/office.test.js`; `tests/e2e/office.spec.js`
-
-## Sprint 4 — 004-reuniones-control
-
-- `src/server/modules/meetings/`, `clients/`, `deliverables/`, `notifications/`, `src/server/db/migrations/002_meetings_clients_deliverables.sql`
-- `src/client/views/`: `MeetingsView.vue`, `MeetingDetailView.vue`, `ApprovalsView.vue`, `ClientsView.vue`, `DeliverablesView.vue`, `NotificationsView.vue`, `ActivityView.vue`
-- `src/client/components/meetings/MeetingChat.vue`, `components/approvals/ApprovalCard.vue`
-- `src/game/scenes/OfficeScene.js`, `systems/OfficeLayout.js` (sala de reuniones)
-- `tests/backend/meetings.test.js`, `clients.test.js`, `deliverables.test.js`; `tests/e2e/gestion.spec.js`
-
-## Sprint 5 — 005-recursos-animaciones
-
-- `public/assets/tilesets/`, `furniture/`, `scenes/`, `sprites/heads/anim-*.png`, `office-manifest.json`
-- `src/game/entities/AgentSprite.js`, `systems/AnimationMap.js`, `scenes/OfficeScene.js`
-- `src/server/modules/office/office.service.js` (subagentes activos)
-- `tests/backend/office-subagents.test.js`; `tests/e2e/office-anim.spec.js`
-
-## Sprint 6 — 006-integracion-final
-
-- `src/client/views/SettingsView.vue`, `DashboardView.vue`, `App.vue` (menú completo)
-- `package.json` (scripts finales), `src/server/app.js` (servir `dist/`)
-- `tests/e2e/mvp.spec.js`
+- **Sprint 1** — base: `src/shared/`, backend (config, db, shared, realtime, modules `core`, `agents`, `projects`, `approvals`, `messages`, `orchestration`), frontend base (router, services, composables, `agency.store.js`, 4 vistas, utils), 8 agentes de la agencia en `.opencode/agents/`, tests de backend y `base.spec.js`.
+- **Sprint 2** — `modules/design`, `modules/design-3d`, `orchestration/opencode-runner.js`, migración `003_revisions.sql`, agentes `agente-diseno` y `agente-3d`, `templates/landing/`, `DepartmentProgress.vue`, tests `design`, `flow-landing`, `landing-3d.spec.js`.
+- **Sprint 3** — `modules/office`, `src/game/` (main, config, BootScene, OfficeScene, AgentSprite, Bridge, OfficeLayout, assets), `public/assets/` (manifiesto y sprites de reposo de los jefes), `OfficeView.vue`, `AgentDetailView.vue`, `office.store.js`, `AgentCard.vue`, `AgentDetailPanel.vue`, `office.test.js`, `office.spec.js`.
+- **Sprint 4** — `modules/meetings`, `modules/clients`, `modules/deliverables`, `modules/notifications`, migración `002`, 10 vistas de gestión (detalle de proyecto, departamentos, tareas, clientes, reuniones, autorizaciones, notificaciones, actividad, entregables), componentes layout/common/projects/meetings/approvals, sala de reuniones en `OfficeScene.js`/`OfficeLayout.js`, tests y `gestion.spec.js`.
+- **Sprint 5** — assets de escenario (tilesets, mobiliario, escenas), animaciones `anim-*.png`, `AnimationMap.js`, `AgentSprite.js`, subagentes activos en `office.service.js`, `office-subagents.test.js`, `office-anim.spec.js`.
+- **Sprint 6** — `SettingsView.vue`, `DashboardView.vue` completo, `App.vue` con menú completo, scripts de build/start y `app.js` sirviendo `dist/`, `mvp.spec.js`.

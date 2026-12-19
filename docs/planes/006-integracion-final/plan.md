@@ -14,6 +14,10 @@
 - [001-fundacion-agencia](../001-fundacion-agencia/plan.md) a [005-recursos-animaciones](../005-recursos-animaciones/plan.md).
 - Cierre del MVP documentado en `docs/informacion_proyecto/proyecto.md`.
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-6.md](../../informacion_proyecto/estructura-sprint-6.md).
+
 ## Archivos
 
 Crear:
