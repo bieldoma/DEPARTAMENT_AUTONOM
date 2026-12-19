@@ -1,0 +1,87 @@
+# Plan 001 — Fundación de la agencia (sprint 1)
+
+- estado: en curso
+- sprint: 1
+
+## Alcance
+
+- Base del proyecto: Node.js + Express, PostgreSQL desde el sprint 1, WebSocket y frontend Vue 3 + Pinia.
+- Agentes declarados: CEO, 6 jefes de departamento y un perfil `ejecutor` en `.opencode/agents/`, más el seed de departamentos y agentes en la base de datos.
+- Módulos: core, realtime, agents, projects, approvals, messages y orchestration (flujo declarado con runner inyectable).
+- Flujo "prompt de empresa → landing page con 3D": se declara, no se ejecuta (va en el plan 002).
+- Autorizaciones: modelo y API; la interfaz de aprobar/rechazar llega en el plan 004.
+- La oficina virtual no se monta (plan 003).
+- Tests: Vitest (backend) y Playwright (interfaz). El sprint prueba backend y frontend.
+
+## Planes anteriores afectados
+
+Ninguno (primer plan).
+
+## Archivos
+
+Crear:
+- `package.json`, `vite.config.js`, `vitest.config.js`, `playwright.config.js`, `.env.example`
+- `src/server/index.js`, `app.js`, `config.js`, `db.js`, `migrate.js`
+- `src/server/migrations/001_init.sql`
+- `src/server/core/router.js`
+- `src/server/realtime/bus.js`, `ws.js`
+- `src/server/agents/service.js`, `router.js`, `seed.js`
+- `src/server/projects/service.js`, `router.js`
+- `src/server/approvals/service.js`, `router.js`
+- `src/server/messages/service.js`, `router.js`
+- `src/server/orchestration/flow.js`, `runner.js`, `router.js`
+- `src/client/index.html`, `main.js`, `App.vue`, `api.js`, `ws.js`, `stores/agency.js`
+- `src/client/views/Dashboard.vue`, `Agents.vue`, `Projects.vue`, `CeoChat.vue`
+- `.opencode/agents/ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
+- `tests/backend/agents.test.js`, `projects.test.js`, `approvals.test.js`, `messages.test.js`, `orchestration.test.js`, `realtime.test.js`
+- `tests/e2e/base.spec.js`
+
+Modificar:
+- `docs/informacion_proyecto/modulos/core.md`, `realtime.md`, `orchestration.md`, `agents.md`, `projects.md`, `approvals.md`, `messages.md`, `frontend.md` (Estado actual) al cierre
+- `docs/informacion_proyecto/memoria.md` al cierre
+
+## Tests
+
+| Archivo | Verifica | Tipo |
+| --- | --- | --- |
+| `tests/backend/agents.test.js` | Seed y API de agentes: CEO + 6 jefes | backend |
+| `tests/backend/projects.test.js` | Proyectos, tareas, subtareas, dependencias y progreso | backend |
+| `tests/backend/approvals.test.js` | Crear y resolver una autorización | backend |
+| `tests/backend/messages.test.js` | Chat CEO, mensajes e historial | backend |
+| `tests/backend/orchestration.test.js` | Flujo declarado encargo → CEO → jefe → ejecutor → validación → entrega con runner falso | backend |
+| `tests/backend/realtime.test.js` | Evento WebSocket al cambiar una tarea | backend |
+| `tests/e2e/base.spec.js` | INT-001: dashboard, agentes, proyectos y chat CEO en el navegador | cliente (Playwright) |
+
+## Tareas
+
+| Id | Tarea | Subagente | Spec | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| T001 | Estructura, dependencias y scripts | implementador | [001](specs/001_estructura-proyecto.md) | `npm run test:backend`, `npm run test:e2e` y `npm run dev` definidos; Vite y Express arrancan |
+| T002 | Core: Express, config, PostgreSQL y migración 001 | implementador | [002](specs/002_core-postgres.md) | `/api/health` responde ok con BD; migración idempotente |
+| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen |
+| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea |
+| T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas |
+| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) |
+| T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico |
+| T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado |
+| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API |
+| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan |
+| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves |
+
+## Modelos por rol
+
+| Rol | Modelo |
+| --- | --- |
+| refinador | deepseek-v4.1-flash high |
+| bootstrap | claude-haiku-5-5 medium |
+| orquestador | deepseek-v4.1-flash max |
+| implementador | hy4-flash high |
+| tester | deepseek-v4.1-flash high |
+| revisor | hy4-flash high |
+| analista | claude-haiku-5-5 high |
+| agente-phaser | deepseek-v4.1-flash high |
+| agente-comfy | deepseek-v4.1-flash high |
+
+## Reintentos
+
+Límite: 2 intentos fallidos por tarea antes de escalar al analista (ver `docs/informacion_proyecto/workflow.md`).

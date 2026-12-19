@@ -1,0 +1,36 @@
+# Stack
+
+Versiones fijadas. El parche exacto se fija en `package.json` en la tarea que instale cada dependencia.
+
+| Área | Tecnología | Versión |
+| --- | --- | --- |
+| Runtime | Node.js LTS | 24.x |
+| Gestor de paquetes | npm | 11.x |
+| Backend | Express | 5.x |
+| Base de datos | PostgreSQL | 17.x |
+| Acceso a BD | pg | 8.x |
+| Tiempo real | ws | 8.x |
+| Frontend | Vue | 3.5.x |
+| Estado | Pinia | 3.x |
+| Build | Vite | 7.x |
+| Oficina | Phaser | 3.90.x |
+| 3D en web | Three.js | r180 o superior |
+| 3D offline | Blender | 4.5 LTS |
+| Tests backend | Vitest | 4.x |
+| Tests interfaz | Playwright (runner + MCP) | 1.5x |
+| Recursos visuales | ComfyUI local + MCP `comfy-mcp` | ComfyUI 0.49.x |
+| Diseño / brandbook | MCP Google Stitch | pendiente de configurar |
+| Agentes | OpenCode (instalación global) | versión instalada |
+| Control de versiones | Git | instalado |
+| Lenguaje | JavaScript (sin TypeScript) | ES2023+ |
+
+## Integraciones MCP
+
+- `comfy-mcp`: local, ya configurado en el `opencode.jsonc` global; ComfyUI en `127.0.0.1:8188`. Lo usa `agente-comfy`.
+- **Google Stitch MCP**: se añadirá al `opencode.jsonc`. Es una herramienta para los agentes IA del departamento de Diseño (brandbook y diseño de páginas web); el backend de la app no lo usa. Servidor elegido: `davideast/stitch-mcp` → https://github.com/davideast/stitch-mcp.git (paquete npm `@_davideast/stitch-mcp`, comando `proxy`; soporta OpenCode; autenticación con `npx @_davideast/stitch-mcp init`, con variables `STITCH_API_KEY` o gcloud). Estado: pendiente de configurar (plan 002, T002).
+- `blender`: local, ya configurado en el `opencode.jsonc` global (`blender-mcp.exe`, puerto 9876). Requiere Blender abierto con el add-on MCP activado. Para el departamento de Diseño 3D.
+- Playwright MCP: solo el tester.
+
+## Comandos y variables de entorno
+
+Se completan en el sprint 1, cuando exista `package.json`. Los secretos van en `.env` o en variables de entorno, nunca en el código.

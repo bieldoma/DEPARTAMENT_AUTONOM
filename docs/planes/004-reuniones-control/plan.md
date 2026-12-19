@@ -1,0 +1,75 @@
+# Plan 004 — Reuniones, autorizaciones, clientes y entregables (sprint 4)
+
+- estado: pendiente de aprobación
+- sprint: 4
+
+## Alcance
+
+- Reuniones internas: crear, participantes, conversaciones, decisiones, conclusiones y tareas resultantes; vista con historial.
+- Visualización en la oficina: los participantes en estado `en reunión` se sitúan en la sala.
+- Autorizaciones: interfaz para aprobar o rechazar (modelo y API ya en el plan 001).
+- Clientes y servicios; entregables y documentación; notificaciones e historial de actividad.
+
+## Planes anteriores afectados
+
+- [001-fundacion-agencia](../001-fundacion-agencia/plan.md): approvals, messages, projects.
+- [003-oficina-base](../003-oficina-base/plan.md): escena Phaser.
+
+## Archivos
+
+Crear:
+- `src/server/meetings/service.js`, `router.js`
+- `src/server/clients/service.js`, `router.js`
+- `src/server/deliverables/service.js`, `router.js`
+- `src/server/notifications/service.js`, `router.js`
+- `src/server/migrations/002_meetings_clients_deliverables.sql`
+- `src/client/views/Meetings.vue`, `Approvals.vue`, `Clients.vue`, `Deliverables.vue`, `Notifications.vue`, `Activity.vue`
+- `tests/backend/meetings.test.js`, `clients.test.js`, `deliverables.test.js`
+- `tests/e2e/gestion.spec.js`
+
+Modificar:
+- `src/game/OfficeScene.js` (sala de reuniones)
+- `src/client/App.vue` (rutas y menú)
+- `docs/informacion_proyecto/modulos/meetings.md`, `approvals.md`, `clients.md`, `deliverables.md`, `messages.md`, `office.md`, `frontend.md` (Estado actual) al cierre
+- `docs/informacion_proyecto/memoria.md` al cierre
+
+## Tests
+
+| Archivo | Verifica | Tipo |
+| --- | --- | --- |
+| `tests/backend/meetings.test.js` | Reunión con conversación, decisiones, conclusiones y tareas resultantes | backend |
+| `tests/backend/clients.test.js` | Clientes, servicios y relación con proyectos | backend |
+| `tests/backend/deliverables.test.js` | Entregables y documentación asociados al proyecto | backend |
+| `tests/e2e/gestion.spec.js` | INT-004: reuniones, autorizaciones, clientes y entregables en la interfaz | cliente (Playwright) |
+
+## Tareas
+
+| Id | Tarea | Subagente | Spec | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| T001 | Reuniones: backend y API | implementador | [001](specs/001_reuniones-backend.md) | Crear reunión, registrar conversación, decisiones, conclusiones y tareas resultantes |
+| T002 | Reuniones: vista | implementador | [002](specs/002_reuniones-ui.md) | Lista y detalle con historial; se puede crear una reunión |
+| T003 | Oficina: participantes a la sala | agente-phaser | [003](specs/003_oficina-reunion.md) | Con estado `en reunión` el participante va a la sala; al terminar vuelve a su puesto |
+| T004 | Autorizaciones: interfaz aprobar/rechazar | implementador | [004](specs/004_autorizaciones-ui.md) | Pendientes visibles y resolubles; el agente queda en espera hasta la respuesta |
+| T005 | Clientes y servicios | implementador | [005](specs/005_clientes.md) | Alta y edición de cliente con sus proyectos |
+| T006 | Entregables y documentación | implementador | [006](specs/006_entregables.md) | Documentos y entregables por proyecto; validación de Calidad |
+| T007 | Notificaciones e historial de actividad | implementador | [007](specs/007_notificaciones-historial.md) | Avisos de eventos y aprobaciones; historial cronológico |
+| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-4.md) | Todos los tests de la tabla pasan |
+| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` |
+
+## Modelos por rol
+
+| Rol | Modelo |
+| --- | --- |
+| refinador | deepseek-v4.1-flash high |
+| bootstrap | claude-haiku-5-5 medium |
+| orquestador | deepseek-v4.1-flash max |
+| implementador | hy4-flash high |
+| tester | deepseek-v4.1-flash high |
+| revisor | hy4-flash high |
+| analista | claude-haiku-5-5 high |
+| agente-phaser | deepseek-v4.1-flash high |
+| agente-comfy | deepseek-v4.1-flash high |
+
+## Reintentos
+
+Límite: 2 intentos fallidos por tarea antes de escalar al analista.
