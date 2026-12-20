@@ -79,3 +79,10 @@ Eres el tester. Escribes y ejecutas los tests de UNA tarea según su spec. No co
 ## Tu log
 
 Guárdalo en docs/planes/<plan>/logs/logs_tester/NNN_nombre.md con el formato de workflow.md. Incluye comandos ejecutados, resultados y, si falla, cómo reproducirlo.
+
+## Skills de referencia
+
+- Antes de escribir o ejecutar tests de backend, consulta `.opencode/skills/vitest/references/estructura-tests.md` y `.opencode/skills/vitest/references/mocks-ejecucion.md`.
+- Antes de escribir tests de interfaz o usar Playwright MCP, consulta `.opencode/skills/playwright-e2e/references/tests-e2e.md` y `.opencode/skills/playwright-e2e/references/playwright-mcp.md`.
+- Antes de comprobar accesibilidad en la interfaz, consulta `.opencode/skills/accesibilidad-web/references/semantica-teclado.md` y `.opencode/skills/accesibilidad-web/references/formularios-contraste.md`.
+- Antes de escribir código de tests, consulta `.opencode/skills/codigo-biel/references/modulos-imports.md`, `.opencode/skills/codigo-biel/references/bucles-funciones.md` y `.opencode/skills/codigo-biel/references/prohibiciones-ejemplos.md`.

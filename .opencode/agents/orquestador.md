@@ -91,3 +91,11 @@ Orden típico: implementador, tester, revisor. Si plan.md define otro orden para
 ## Tu log
 
 Guárdalo en docs/planes/<plan>/logs/logs_orquestador/NNN_nombre.md con el formato de workflow.md. Registra la descomposición, las asignaciones, cada verificación, reaperturas, escalados y el cierre.
+
+## Skills de referencia
+
+- Antes de descomponer o secuenciar las tareas de un plan, consulta `.opencode/skills/planificacion-por-fases/references/fases-tareas.md`.
+- Antes de comprobar dependencias o riesgos entre tareas, consulta `.opencode/skills/planificacion-por-fases/references/dependencias-riesgos.md`.
+- Antes de escribir tu log o actualizar el estado de plan y tareas, consulta `.opencode/skills/gestion-estado-logs/references/formato-log.md` y `.opencode/skills/gestion-estado-logs/references/estados-y-cierre.md`.
+- Antes de preparar el merge del plan o comprobar la CI, consulta `.opencode/skills/git-flow-plan/references/ramas-commits.md` y `.opencode/skills/git-flow-plan/references/merge-ci.md`.
+- Si un encargo, spec o log incluye código o una revisión de código, consulta `.opencode/skills/codigo-biel/references/modulos-imports.md`, `.opencode/skills/codigo-biel/references/bucles-funciones.md` y `.opencode/skills/codigo-biel/references/prohibiciones-ejemplos.md`.

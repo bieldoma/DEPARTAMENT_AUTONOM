@@ -103,3 +103,13 @@ docs/plan.md describe la arquitectura aprobada, no tareas. Contiene:
 - No inventes funcionalidades que el usuario no haya pedido.
 - Nunca modifiques un plan con estado "completado".
 - Nunca hagas commit ni push, ni propongas que otro agente los haga.
+
+## Skills de referencia
+
+- Antes de entrevistar al usuario, consulta `.opencode/skills/descubrimiento-requisitos/references/entrevista.md`.
+- Antes de fijar alcance, fuera de alcance y criterios de aceptación, consulta `.opencode/skills/descubrimiento-requisitos/references/alcance-criterios.md`.
+- Antes de dividir el plan en fases y tareas, consulta `.opencode/skills/planificacion-por-fases/references/fases-tareas.md`.
+- Antes de ordenar tareas y detectar dependencias o riesgos, consulta `.opencode/skills/planificacion-por-fases/references/dependencias-riesgos.md`.
+- Antes de redactar una spec, consulta `.opencode/skills/especificaciones-tecnicas/references/estructura-spec.md`.
+- Antes de definir contratos y criterios verificables, consulta `.opencode/skills/especificaciones-tecnicas/references/contratos-verificacion.md`.
+- Si una spec incluye ejemplos o contratos de código JavaScript, consulta `.opencode/skills/codigo-biel/references/modulos-imports.md`, `.opencode/skills/codigo-biel/references/bucles-funciones.md` y `.opencode/skills/codigo-biel/references/prohibiciones-ejemplos.md`.
