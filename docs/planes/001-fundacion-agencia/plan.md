@@ -1,6 +1,6 @@
 # Plan 001 — Fundación de la agencia (sprint 1)
 
-- estado: en curso
+- estado: completado
 - sprint: 1
 
 ## Alcance
@@ -68,9 +68,9 @@ Modificar:
 | T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) | hecha |
 | T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico | hecha |
 | T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado | hecha |
-| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API | reabierta |
-| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan | reabierta |
-| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves | pendiente |
+| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API | hecha |
+| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan | hecha |
+| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves | hecha |
 
 ## Modelos por rol
 

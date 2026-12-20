@@ -25,4 +25,4 @@ Encargos y proyectos con su plan de trabajo y su progreso.
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-20 — plan 001-fundacion-agencia (T005): módulo `src/server/modules/projects/` con `GET/POST /api/projects`, `GET/PATCH /api/projects/:id`, `GET/POST /api/projects/:id/tasks` y `PATCH/DELETE /api/tasks/:id` (campos de proyecto y tarea según la spec, con `parentId` y `dependsOn`). Progreso calculado en SQL: tareas `hecha` sobre el total, sin contar aparte las subtareas directas de una tarea `hecha`. Migración `002_projects_plan.sql` (columna `plan`). Emite `project.updated` y `task.updated`. Vista `ProjectsView.vue` con detalle, progreso y creación de proyecto y tarea. Pendiente: progreso con más de un nivel de subtareas; FK inexistentes devuelven 500 (nota de T011).

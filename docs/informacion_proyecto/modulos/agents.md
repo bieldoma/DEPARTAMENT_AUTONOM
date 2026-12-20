@@ -24,4 +24,4 @@ Catálogo de la organización: departamentos, jefes y subagentes; su estado actu
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-20 — plan 001-fundacion-agencia (T003): 8 declaraciones en `.opencode/agents/` (CEO, 6 jefes `primary` y `ejecutor` `subagent`, modelo `opencode-go/deepseek-v4.1-flash#high`) y módulo `src/server/modules/agents/` con seed idempotente de 6 departamentos, CEO y 6 jefes. API: `GET /api/agents`, `GET /api/agents/:id`, `GET /api/departments`. `changeStatus` en el service (emite `agent.updated`) y estado `waiting_instructions` añadido; lo usa `approvals`. Vista `AgentsView.vue`. Pendiente: ruta PATCH de estado e historial por agente.
