@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>{{NOM_EMPRESA}}</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script type="module" src="./scene.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <span class="brand">{{NOM_EMPRESA}}</span>
+      <nav aria-label="Navegació principal">
+        <a href="#serveis">Serveis</a>
+        <a href="#contacte">Contacte</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>{{TITOL_HERO}}</h1>
+          <p>{{TEXT_HERO}}</p>
+        </div>
+        <div class="hero-scene">
+          <canvas id="landing-canvas" data-model="{{MODEL_GLB}}" role="img" aria-label="Escena tridimensional de l'empresa"></canvas>
+        </div>
+      </section>
+
+      <section id="serveis" class="section">
+        <h2>Serveis</h2>
+        <ul class="service-list">
+          <li>{{SERVEI_1}}</li>
+          <li>{{SERVEI_2}}</li>
+          <li>{{SERVEI_3}}</li>
+        </ul>
+      </section>
+
+      <section id="contacte" class="section contact">
+        <h2>Contacte</h2>
+        <p>{{CONTACTE}}</p>
+      </section>
+    </main>
+  </body>
+</html>
