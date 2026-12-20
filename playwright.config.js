@@ -6,8 +6,11 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
   },
   webServer: {
-    command: 'npm run dev',
+    // La CI no ejecuta `npm run build`: el build se hace antes de arrancar Express,
+    // que es quien sirve dist/client en el puerto que usa Playwright.
+    command: 'npm run build && npm run start',
     url: 'http://localhost:3000',
+    timeout: 120000,
     reuseExistingServer: !process.env.CI,
   },
   projects: [
