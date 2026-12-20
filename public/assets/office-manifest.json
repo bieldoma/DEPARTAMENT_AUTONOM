@@ -1,0 +1,18 @@
+{
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "directions": 4,
+  "framesPerDirection": 4,
+  "sprites": [
+    { "id": "analisis", "path": "/assets/sprites/heads/jefe-analisis.png" },
+    { "id": "creativo", "path": "/assets/sprites/heads/jefe-creativo.png" },
+    { "id": "desarrollo", "path": "/assets/sprites/heads/jefe-desarrollo.png" },
+    { "id": "calidad", "path": "/assets/sprites/heads/jefe-calidad.png" },
+    { "id": "entregas", "path": "/assets/sprites/heads/jefe-entregas.png" },
+    { "id": "diseno-3d", "path": "/assets/sprites/heads/jefe-diseno-3d.png" }
+  ],
+  "animations": {
+    "idle": { "frames": [0, 1, 2, 3] }
+  },
+  "notes": "T001: PNG de 1024x1024 sin canal alfa, fondo magenta plano y calles blancas de ~30 px entre celdas. El orden por direccion no es estricto (fila 1 = front/down; left/right/up mezclados en filas 2-4) y los 4 frames son casi identicos. Requiere chroma-key y remapeado de frames antes de usar en Phaser."
+}

@@ -7,6 +7,8 @@ export const routes = [
   { path: '/agents', name: 'agents', title: 'Agents' },
   { path: '/projects', name: 'projects', title: 'Projectes' },
   { path: '/ceo-chat', name: 'ceo-chat', title: 'Xat amb el CEO' },
+  { path: '/office', name: 'office', title: 'Oficina' },
+  { path: '/agent', name: 'agent-detail', title: "Fitxa de l'agent" },
 ];
 
 const aliases = { '/chat': '/ceo-chat', '/chat-ceo': '/ceo-chat', '/dashboard': '/' };

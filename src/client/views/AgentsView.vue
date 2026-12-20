@@ -1,11 +1,19 @@
 <script setup>
+import { useOfficeStore } from '../stores/office.store.js';
 import { useAgencyStore } from '../stores/agency.store.js';
+import { navigate } from '../router/index.js';
 import { agentStatusLabel, agentTypeLabel, departmentName } from '../utils/labels.ca.js';
 
 const store = useAgencyStore();
+const officeStore = useOfficeStore();
 
 function getDepartment(agent) {
   return departmentName(store.departments, agent.departmentId);
+}
+
+async function openDetail(agent) {
+  await officeStore.selectAgent(agent.id);
+  navigate('/agent');
 }
 </script>
 
@@ -20,6 +28,7 @@ function getDepartment(agent) {
         <p><strong>Especialitat:</strong> {{ agent.specialty || 'Sense especificar' }}</p>
         <p><strong>Tipus:</strong> {{ agentTypeLabel(agent.type) }}</p>
         <p><strong>Estat:</strong> {{ agentStatusLabel(agent.status) }}</p>
+        <button type="button" @click="openDetail(agent)">Veure la fitxa</button>
       </li>
     </ul>
     <p v-else>No hi ha agents registrats.</p>

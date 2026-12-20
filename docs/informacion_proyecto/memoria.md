@@ -1,6 +1,6 @@
 # Memoria del proyecto
 
-- Estado: sprint 2 completado (plan 002-landing-3d)
+- Estado: sprint 3 completado (plan 003-oficina-base)
 - Fecha: 2026-12-20
 
 ## Repo
@@ -23,8 +23,8 @@
 - [008-encargo-runner-real](planes/008-encargo-runner-real/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/008-encargo-runner-real`)
 - [009-ci-e2e-y-runner](planes/009-ci-e2e-y-runner/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/009-ci-e2e-y-runner`)
 - [010-landing-estudio](planes/010-landing-estudio/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/010-landing-estudio`)
+- [003-oficina-base](planes/003-oficina-base/plan.md) — sprint 3 — **completado** (rama `plan/003-oficina-base`)
 - Resto, pendientes de aprobación:
-- [003-oficina-base](planes/003-oficina-base/plan.md) — sprint 3
 - [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4
 - [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) — sprint 5
 - [006-integracion-final](planes/006-integracion-final/plan.md) — sprint 6
@@ -38,3 +38,4 @@
 - 2026-12-20 — [008-encargo-runner-real](planes/008-encargo-runner-real/plan.md) (ajuste del sprint 2): timeout del runner real configurable (`ORCHESTRATION_TIMEOUT_MS`, 300 s por defecto), `POST /api/encargos` con 202 no bloqueante cuando el runner es `opencode`, proyecto `blocked` si quedan tareas bloqueadas; tests de backend (30 Vitest + 3 E2E).
 - 2026-12-20 — [009-ci-e2e-y-runner](planes/009-ci-e2e-y-runner/plan.md) (ajuste del sprint 2): E2E en serie (`workers: 1`) para estabilizar la CI y runner `opencode` reescrito con `spawn` + `stdin.end()` (deja de colgarse esperando EOF); tests de backend (38 Vitest + 3 E2E).
 - 2026-12-20 — [010-landing-estudio](planes/010-landing-estudio/plan.md) (ajuste del sprint 2): prompts por etapa con departamento y ruta `storage/projects/<id>/`, `deliver` conserva la landing escrita por los agentes (plantilla solo como respaldo), fusión de mensajes por `id` en el store; tests (41 Vitest + 3 E2E).
+- 2026-12-20 — [003-oficina-base](planes/003-oficina-base/plan.md) (sprint 3): oficina virtual 2D pixel-art con Phaser 3 en `src/game/` (8 zonas, 7 puestos, 6 jefes en reposo con selección por clic), spritesheets de los jefes y manifiesto en `public/assets/`, módulo backend `office` con `GET /api/office/state` y estados reales por WS, vistas `OfficeView.vue` y `AgentDetailView.vue` con alternancia oficina ↔ gestión, y tests (43 Vitest + 4 E2E, incluido `INT-003`); revisión T009 aprobada con notas.

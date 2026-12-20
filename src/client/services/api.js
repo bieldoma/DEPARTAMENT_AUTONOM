@@ -61,6 +61,10 @@ function listAgents() {
   return request('/agents');
 }
 
+function getAgent(agentId) {
+  return request('/agents/' + agentId);
+}
+
 function listDepartments() {
   return request('/departments');
 }
@@ -113,8 +117,13 @@ function listRevisions(projectId) {
   return request('/projects/' + projectId + '/revisions');
 }
 
+function getOfficeState() {
+  return request('/office/state');
+}
+
 export const api = {
   listAgents,
+  getAgent,
   listDepartments,
   listProjects,
   createProject,
@@ -128,4 +137,5 @@ export const api = {
   listActivity,
   createEncargo,
   listRevisions,
+  getOfficeState,
 };

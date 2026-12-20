@@ -21,6 +21,10 @@ import { createMessagesController } from './modules/messages/messages.controller
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
 import { createMessagesService } from './modules/messages/messages.service.js';
+import { createOfficeController } from './modules/office/office.controller.js';
+import { createOfficeRepository } from './modules/office/office.repository.js';
+import { createOfficeRoutes } from './modules/office/office.routes.js';
+import { createOfficeService } from './modules/office/office.service.js';
 import { createOrchestrationController } from './modules/orchestration/orchestration.controller.js';
 import { createOrchestrationRoutes } from './modules/orchestration/orchestration.routes.js';
 import { createOrchestrationService } from './modules/orchestration/orchestration.service.js';
@@ -74,6 +78,9 @@ export function createApp(database, bus, options) {
 
   const messagesService = createMessagesService(createMessagesRepository(database), bus, dispatchChange);
   app.use('/api', createMessagesRoutes(createMessagesController(messagesService)));
+
+  const officeService = createOfficeService(createOfficeRepository(database));
+  app.use('/api/office', createOfficeRoutes(createOfficeController(officeService)));
 
   orchestrationService = createOrchestrationService({
     projectsService,

@@ -1,0 +1,101 @@
+// Puente entre Vue/backend y la escena: guarda el estado de la oficina, aplica eventos
+// ya procesados (agent.updated) y emite la selección de agentes.
+export const OFFICE_EVENTS = {
+  state: 'office:state',
+  event: 'office:event',
+  agentSelected: 'office:agent-selected',
+};
+
+export const OFFICE_REGISTRY_KEYS = {
+  pendingState: 'office-pending-state',
+};
+
+function copyState(rawState) {
+  const state = { rooms: [], desks: [], agents: [] };
+  if (!rawState) {
+    return state;
+  }
+  if (Array.isArray(rawState.rooms)) {
+    state.rooms = rawState.rooms.slice();
+  }
+  if (Array.isArray(rawState.desks)) {
+    state.desks = rawState.desks.slice();
+  }
+  if (Array.isArray(rawState.agents)) {
+    state.agents = rawState.agents.slice();
+  }
+  return state;
+}
+
+function findAgentIndex(agents, agentId) {
+  for (let i = 0; i < agents.length; i += 1) {
+    if (agents[i].id === agentId) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+export function createOfficeBridge(scene) {
+  const game = scene.game;
+  let state = copyState(null);
+
+  function setState(rawState) {
+    state = copyState(rawState);
+  }
+
+  function applyEvent(event) {
+    if (!event || typeof event.type !== 'string' || !event.payload) {
+      return;
+    }
+    if (event.type !== 'agent.updated') {
+      return;
+    }
+    const index = findAgentIndex(state.agents, event.payload.id);
+    if (index === -1) {
+      return;
+    }
+    state.agents[index] = Object.assign({}, state.agents[index], event.payload);
+  }
+
+  function onStateEvent(nextState) {
+    game.registry.remove(OFFICE_REGISTRY_KEYS.pendingState);
+    setState(nextState);
+  }
+
+  function onOfficeEvent(event) {
+    applyEvent(event);
+  }
+
+  function onAgentSelected(callback) {
+    function unsubscribe() {
+      game.events.off(OFFICE_EVENTS.agentSelected, callback);
+    }
+    game.events.on(OFFICE_EVENTS.agentSelected, callback);
+    return unsubscribe;
+  }
+
+  function selectAgent(agentId) {
+    game.events.emit(OFFICE_EVENTS.agentSelected, agentId);
+  }
+
+  function getState() {
+    return state;
+  }
+
+  function destroy() {
+    game.events.off(OFFICE_EVENTS.state, onStateEvent);
+    game.events.off(OFFICE_EVENTS.event, onOfficeEvent);
+  }
+
+  // Si Vue envió el estado antes de que la escena arrancara, se recoge del registry.
+  const pendingState = game.registry.get(OFFICE_REGISTRY_KEYS.pendingState);
+  if (pendingState) {
+    game.registry.remove(OFFICE_REGISTRY_KEYS.pendingState);
+    setState(pendingState);
+  }
+  game.events.on(OFFICE_EVENTS.state, onStateEvent);
+  game.events.on(OFFICE_EVENTS.event, onOfficeEvent);
+
+  return { getState, selectAgent, onAgentSelected, destroy };
+}

@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted } from 'vue';
 import { createRealtimeClient } from '../services/ws.js';
 import { useAgencyStore } from '../stores/agency.store.js';
+import { useOfficeStore } from '../stores/office.store.js';
 
 function getWsUrl() {
   let protocol = 'ws:';
@@ -12,6 +13,7 @@ function getWsUrl() {
 
 export function useWebSocket() {
   const store = useAgencyStore();
+  const officeStore = useOfficeStore();
   let client = null;
 
   function onConnection(status) {
@@ -20,6 +22,7 @@ export function useWebSocket() {
 
   function onServerMessage(message) {
     store.handleEvent(message.type, message.payload);
+    officeStore.handleEvent(message);
   }
 
   function connectRealtime() {
