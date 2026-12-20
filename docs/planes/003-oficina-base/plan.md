@@ -1,6 +1,6 @@
 # Plan 003 — Oficina virtual, primera versión (sprint 3)
 
-- estado: pendiente de aprobación
+- estado: en curso
 - sprint: 3
 
 ## Alcance
