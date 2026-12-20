@@ -24,4 +24,4 @@ Comunicación: chat principal con el CEO, mensajes entre agentes, informes, noti
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-20 — plan 001-fundacion-agencia (T007): módulo `src/server/modules/messages/` con `GET/POST /api/conversations` (`type`: `ceo|agent|meeting`), `GET/POST /api/conversations/:id/messages` (`senderType`: `owner|agent`) y `GET /api/activity` (últimos 50 eventos en orden cronológico). Cada mensaje emite `message.created`. Columnas reales de `001_init.sql` (`kind`, `content`, `sender_agent_id`). Vista `CeoChatView.vue` para enviar y leer mensajes. Pendiente (plan 004): `meetingId` y reuniones; sin llamadas a OpenCode (plan 002).

@@ -10,8 +10,9 @@ Interfaz de gestión mínima que consume la API y el WebSocket.
 
 ## Archivos
 
-- `src/client/index.html`, `main.js`, `App.vue`, `api.js`, `ws.js`, `stores/agency.js`
-- `src/client/views/Dashboard.vue`, `Agents.vue`, `Projects.vue`, `CeoChat.vue`
+- `src/client/index.html`, `main.js`, `App.vue`, `router/index.js`, `services/api.js`, `services/ws.js`, `composables/useWebSocket.js`, `stores/agency.store.js`
+- `src/client/views/DashboardView.vue`, `AgentsView.vue`, `ProjectsView.vue`, `CeoChatView.vue`
+- `src/client/utils/labels.ca.js`, `utils/format.js`
 
 ## Pasos
 

@@ -10,7 +10,7 @@ Primera escena Phaser 3 de la oficina en `src/game/`.
 
 ## Archivos
 
-- `src/game/main.js`, `src/game/OfficeScene.js`, `src/game/Bridge.js`
+- `src/game/main.js`, `src/game/config.js`, `src/game/scenes/BootScene.js`, `src/game/scenes/OfficeScene.js`, `src/game/systems/Bridge.js`, `src/game/systems/OfficeLayout.js`, `src/game/utils/assets.js`
 
 ## Pasos
 

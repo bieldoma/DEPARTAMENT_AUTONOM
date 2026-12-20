@@ -10,9 +10,11 @@ Servidor Express con configuración por entorno, conexión a PostgreSQL, migraci
 
 ## Archivos
 
-- `src/server/index.js`, `app.js`, `config.js`, `db.js`, `migrate.js`
-- `src/server/migrations/001_init.sql`
-- `src/server/core/router.js`
+- `src/server/index.js`, `app.js`
+- `src/server/config/env.js`, `config/database.js`
+- `src/server/db/pool.js`, `db/migrate.js`, `db/migrations/001_init.sql`
+- `src/server/shared/errors.js`, `http-error.js`, `async-handler.js`, `validate.js`
+- `src/server/modules/core/core.routes.js`, `core.controller.js`
 
 ## Pasos
 

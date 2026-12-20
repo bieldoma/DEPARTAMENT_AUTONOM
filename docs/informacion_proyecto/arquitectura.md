@@ -1,30 +1,28 @@
 # Arquitectura
 
-Capas y módulos del proyecto. El detalle de cada módulo está en `modulos/`.
+Capas, reglas y módulos. El árbol completo de archivos está en [estructura.md](estructura.md) y lo que crea cada sprint en [estructura-sprints.md](estructura-sprints.md).
 
 ## Capas
 
 | Capa | Tecnología | Hace | No hace |
 | --- | --- | --- | --- |
-| Interfaz de gestión | Vue 3 + Pinia (`src/client/`) | Vistas, estado, chat con el CEO | Ejecutar agentes |
+| Interfaz de gestión | Vue 3 + Pinia + vue-router (`src/client/`) | Vistas, estado, chat con el CEO | Ejecutar agentes |
 | Oficina virtual | Phaser 3 (`src/game/`) | Render de la oficina y sus personajes a partir de eventos | Ejecutar agentes ni controlar procesos |
 | API y negocio | Node.js + Express (`src/server/`) | Intermediario entre interfaz, OpenCode y PostgreSQL | Render |
-| Tiempo real | WebSocket | Sincronizar estado y eventos con la interfaz y la oficina | Guardar estado |
-| Persistencia | PostgreSQL | Datos de proyectos, agentes, reuniones, mensajes, autorizaciones | Lógica |
-| Ejecución de agentes | OpenCode + MCP | Lanzar y coordinar agentes (CEO → jefes → subagentes) | Interfaz |
+| Tiempo real | WebSocket (`src/server/realtime/`) | Sincronizar estado y eventos con la interfaz y la oficina | Guardar estado |
+| Persistencia | PostgreSQL (`src/server/db/`) | Datos de proyectos, agentes, reuniones, mensajes, autorizaciones | Lógica |
+| Ejecución de agentes | OpenCode + MCP (`src/server/modules/orchestration/`) | Lanzar y coordinar agentes (CEO → jefes → subagentes) | Interfaz |
 
 Regla: la interfaz y la oficina solo hablan con el backend; solo el backend habla con OpenCode y con la base de datos.
 
-## Estructura de carpetas (prevista)
+## Carpetas
 
-```
-src/server/   Express: API REST, WebSocket y acceso a datos
-src/server/migrations/   Migraciones SQL
-src/client/   Vue 3 + Pinia: interfaz de gestión (sin la oficina)
-src/game/     Phaser 3: oficina virtual (solo agente-phaser)
-tests/        Vitest (backend) y Playwright (interfaz)
-docs/         Documentación y planes
-```
+- `src/shared/` — estados, eventos y constantes compartidos.
+- `src/server/` — backend; cada módulo en `src/server/modules/<modulo>/` con capas `model → repository → service → controller → routes` y `utils/` (ver convención en `estructura.md`).
+- `src/client/` — interfaz de gestión: `views/`, `components/`, `stores/`, `services/`, `composables/`, `utils/`, `router/`.
+- `src/game/` — oficina virtual (Phaser 3): `scenes/`, `entities/`, `systems/`, `utils/`. Solo `agente-phaser`.
+- `tests/` — `backend/` (Vitest) y `e2e/` (Playwright).
+- `public/assets/` — assets de la oficina; `templates/landing/` — plantilla de landing; `storage/projects/<id>/` — artefactos generados (fuera de git).
 
 ## Módulos
 

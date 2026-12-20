@@ -10,7 +10,7 @@ Que la oficina use tilesets, mobiliario y animaciones reales, disparadas por el 
 
 ## Archivos
 
-- `src/game/OfficeScene.js`, `src/game/characters.js`, `src/game/animations.js`
+- `src/game/scenes/OfficeScene.js`, `src/game/entities/AgentSprite.js`, `src/game/systems/AnimationMap.js`
 
 ## Pasos
 

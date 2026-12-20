@@ -1,6 +1,6 @@
 # Plan 001 — Fundación de la agencia (sprint 1)
 
-- estado: en curso
+- estado: completado
 - sprint: 1
 
 ## Alcance
@@ -17,23 +17,27 @@
 
 Ninguno (primer plan).
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-1.md](../../informacion_proyecto/estructura-sprint-1.md).
+
 ## Archivos
 
+Árbol exacto en `docs/informacion_proyecto/estructura.md`; detalle del sprint en `estructura-sprints.md`.
+
 Crear:
-- `package.json`, `vite.config.js`, `vitest.config.js`, `playwright.config.js`, `.env.example`
-- `src/server/index.js`, `app.js`, `config.js`, `db.js`, `migrate.js`
-- `src/server/migrations/001_init.sql`
-- `src/server/core/router.js`
-- `src/server/realtime/bus.js`, `ws.js`
-- `src/server/agents/service.js`, `router.js`, `seed.js`
-- `src/server/projects/service.js`, `router.js`
-- `src/server/approvals/service.js`, `router.js`
-- `src/server/messages/service.js`, `router.js`
-- `src/server/orchestration/flow.js`, `runner.js`, `router.js`
-- `src/client/index.html`, `main.js`, `App.vue`, `api.js`, `ws.js`, `stores/agency.js`
-- `src/client/views/Dashboard.vue`, `Agents.vue`, `Projects.vue`, `CeoChat.vue`
-- `.opencode/agents/ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
-- `tests/backend/agents.test.js`, `projects.test.js`, `approvals.test.js`, `messages.test.js`, `orchestration.test.js`, `realtime.test.js`
+- Raíz: `package.json`, `vite.config.js`, `vitest.config.js`, `playwright.config.js`, `.env.example`
+- `src/shared/`: `states.js`, `events.js`, `constants.js`
+- `src/server/`: `index.js`, `app.js`, `config/env.js`, `config/database.js`, `db/pool.js`, `db/migrate.js`, `db/migrations/001_init.sql`, `shared/errors.js`, `http-error.js`, `async-handler.js`, `validate.js`, `realtime/bus.js`, `realtime/ws.js`
+- `src/server/modules/core/`: `core.routes.js`, `core.controller.js`
+- `src/server/modules/agents/`: `agent.model.js`, `agents.repository.js`, `agents.service.js`, `agents.controller.js`, `agents.routes.js`, `agents.seed.js`, `utils/agent.mapper.js`
+- `src/server/modules/projects/`: `project.model.js`, `task.model.js`, `projects.repository.js`, `tasks.repository.js`, `projects.service.js`, `projects.controller.js`, `projects.routes.js`
+- `src/server/modules/approvals/`: `approval.model.js`, `approvals.repository.js`, `approvals.service.js`, `approvals.controller.js`, `approvals.routes.js`
+- `src/server/modules/messages/`: `conversation.model.js`, `message.model.js`, `messages.repository.js`, `messages.service.js`, `messages.controller.js`, `messages.routes.js`
+- `src/server/modules/orchestration/`: `flow.js`, `runner.js`, `orchestration.service.js`, `orchestration.controller.js`, `orchestration.routes.js`, `utils/`
+- `src/client/`: `index.html`, `main.js`, `App.vue`, `router/index.js`, `services/api.js`, `services/ws.js`, `composables/useWebSocket.js`, `stores/agency.store.js`, `views/DashboardView.vue`, `views/AgentsView.vue`, `views/ProjectsView.vue`, `views/CeoChatView.vue`, `utils/labels.ca.js`, `utils/format.js`
+- `.opencode/agents/`: `ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`
+- `tests/backend/helpers/db.js`, `agents.test.js`, `projects.test.js`, `approvals.test.js`, `messages.test.js`, `orchestration.test.js`, `realtime.test.js`
 - `tests/e2e/base.spec.js`
 
 Modificar:
@@ -54,19 +58,19 @@ Modificar:
 
 ## Tareas
 
-| Id | Tarea | Subagente | Spec | Criterio de aceptación |
-| --- | --- | --- | --- | --- |
-| T001 | Estructura, dependencias y scripts | implementador | [001](specs/001_estructura-proyecto.md) | `npm run test:backend`, `npm run test:e2e` y `npm run dev` definidos; Vite y Express arrancan |
-| T002 | Core: Express, config, PostgreSQL y migración 001 | implementador | [002](specs/002_core-postgres.md) | `/api/health` responde ok con BD; migración idempotente |
-| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen |
-| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea |
-| T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas |
-| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) |
-| T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico |
-| T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado |
-| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API |
-| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan |
-| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves |
+| Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
+| --- | --- | --- | --- | --- | --- |
+| T001 | Estructura, dependencias y scripts | implementador | [001](specs/001_estructura-proyecto.md) | `npm run test:backend`, `npm run test:e2e` y `npm run dev` definidos; Vite y Express arrancan | hecha |
+| T002 | Core: Express, config, PostgreSQL y migración 001 | implementador | [002](specs/002_core-postgres.md) | `/api/health` responde ok con BD; migración idempotente | hecha |
+| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen | hecha |
+| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea | hecha |
+| T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas | hecha |
+| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) | hecha |
+| T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico | hecha |
+| T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado | hecha |
+| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API | hecha |
+| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan | hecha |
+| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves | hecha |
 
 ## Modelos por rol
 

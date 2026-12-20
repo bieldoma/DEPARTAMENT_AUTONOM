@@ -25,4 +25,4 @@ Control de las acciones sensibles que requieren autorización del propietario.
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-20 — plan 001-fundacion-agencia (T006): módulo `src/server/modules/approvals/` con `POST /api/approvals`, `GET /api/approvals?status=pending` y `POST /api/approvals/:id/approve|reject`; tipos `expense`, `credentials`, `publish`, `deploy`, `irreversible_delete`, `client_risk` y estados `pending|approved|rejected` (migración `003_approvals_type.sql`). Al crear, el agente pasa a `waiting_instructions`; al resolver se guarda `resolvedAt` y una autorización resuelta no se puede volver a resolver (409). Emite `approval.created` y `approval.resolved`. Pendiente (plan 004): interfaz de aprobar/rechazar y estado del agente al resolver.

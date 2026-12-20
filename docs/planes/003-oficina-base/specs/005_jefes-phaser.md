@@ -10,7 +10,7 @@ Colocar a los 6 jefes en su puesto con la animación de reposo y permitir selecc
 
 ## Archivos
 
-- `src/game/OfficeScene.js`
+- `src/game/scenes/OfficeScene.js`, `src/game/entities/AgentSprite.js`
 
 ## Pasos
 

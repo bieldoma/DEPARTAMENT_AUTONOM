@@ -10,8 +10,8 @@ Mostrar la ficha completa del agente al seleccionarlo en la oficina o en la list
 
 ## Archivos
 
-- `src/client/views/AgentDetail.vue`
-- `src/client/stores/office.js`
+- `src/client/views/AgentDetailView.vue`
+- `src/client/stores/office.store.js`
 
 ## Pasos
 

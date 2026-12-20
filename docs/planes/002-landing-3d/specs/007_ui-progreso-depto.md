@@ -10,9 +10,9 @@ Ver en tiempo real el estado y lo que va produciendo cada departamento, y pedir 
 
 ## Archivos
 
-- `src/client/views/DepartmentProgress.vue`
-- `src/client/views/CeoChat.vue`
-- `src/client/views/Projects.vue`
+- `src/client/components/projects/DepartmentProgress.vue`
+- `src/client/views/CeoChatView.vue`
+- `src/client/views/ProjectsView.vue`
 
 ## Pasos
 

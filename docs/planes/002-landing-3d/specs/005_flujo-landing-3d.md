@@ -10,9 +10,9 @@ Ejecutar de verdad el `FLOW_TEMPLATE` del plan 001: de un prompt de empresa a un
 
 ## Archivos
 
-- `src/server/orchestration/flow.js`
-- `src/server/orchestration/router.js`
-- `src/server/projects/service.js`
+- `src/server/modules/orchestration/flow.js`
+- `src/server/modules/orchestration/orchestration.routes.js`, `orchestration.service.js`
+- `src/server/modules/projects/projects.service.js`
 
 ## Pasos
 

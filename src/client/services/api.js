@@ -1,0 +1,121 @@
+// Cliente HTTP: centraliza fetch, errores visibles en catalán y el desempaquetado de { data }.
+
+export class ApiError extends Error {
+  constructor(status, code, message, fields) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields || null;
+  }
+}
+
+export async function request(path, options) {
+  const config = { method: 'GET', headers: { 'Content-Type': 'application/json' } };
+  if (options) {
+    if (options.method) {
+      config.method = options.method;
+    }
+    if (options.body) {
+      config.body = JSON.stringify(options.body);
+    }
+  }
+
+  let response = null;
+  try {
+    response = await fetch('/api' + path, config);
+  } catch (networkError) {
+    throw new ApiError(0, 'NETWORK_ERROR', 'No s\'ha pogut connectar amb el servidor.');
+  }
+
+  let body = null;
+  try {
+    body = await response.json();
+  } catch (parseError) {
+    body = null;
+  }
+
+  if (!response.ok) {
+    let error = {};
+    if (body && body.error) {
+      error = body.error;
+    }
+    let message = 'S\'ha produït un error inesperat.';
+    if (typeof error.message === 'string' && error.message.length > 0) {
+      message = error.message;
+    }
+    let code = 'UNKNOWN_ERROR';
+    if (typeof error.code === 'string' && error.code.length > 0) {
+      code = error.code;
+    }
+    throw new ApiError(response.status, code, message, error.fields || null);
+  }
+
+  if (body) {
+    return body.data;
+  }
+  return null;
+}
+
+function listAgents() {
+  return request('/agents');
+}
+
+function listDepartments() {
+  return request('/departments');
+}
+
+function listProjects() {
+  return request('/projects');
+}
+
+function createProject(input) {
+  return request('/projects', { method: 'POST', body: input });
+}
+
+function listTasks(projectId) {
+  return request('/projects/' + projectId + '/tasks');
+}
+
+function createTask(projectId, input) {
+  return request('/projects/' + projectId + '/tasks', { method: 'POST', body: input });
+}
+
+function updateTask(taskId, input) {
+  return request('/tasks/' + taskId, { method: 'PATCH', body: input });
+}
+
+function listConversations() {
+  return request('/conversations');
+}
+
+function createConversation(input) {
+  return request('/conversations', { method: 'POST', body: input });
+}
+
+function listMessages(conversationId) {
+  return request('/conversations/' + conversationId + '/messages');
+}
+
+function createMessage(conversationId, input) {
+  return request('/conversations/' + conversationId + '/messages', { method: 'POST', body: input });
+}
+
+function listActivity() {
+  return request('/activity');
+}
+
+export const api = {
+  listAgents,
+  listDepartments,
+  listProjects,
+  createProject,
+  listTasks,
+  createTask,
+  updateTask,
+  listConversations,
+  createConversation,
+  listMessages,
+  createMessage,
+  listActivity,
+};

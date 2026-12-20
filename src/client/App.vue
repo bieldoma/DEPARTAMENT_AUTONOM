@@ -1,0 +1,110 @@
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useAgencyStore } from './stores/agency.store.js';
+import { useWebSocket } from './composables/useWebSocket.js';
+import {
+  currentPath,
+  getRouteName,
+  getTitle,
+  navigate,
+  startRouter,
+  stopRouter,
+} from './router/index.js';
+import DashboardView from './views/DashboardView.vue';
+import AgentsView from './views/AgentsView.vue';
+import ProjectsView from './views/ProjectsView.vue';
+import CeoChatView from './views/CeoChatView.vue';
+
+const store = useAgencyStore();
+const mainElement = ref(null);
+
+useWebSocket();
+
+function computeRouteName() {
+  return getRouteName(currentPath.value);
+}
+const routeName = computed(computeRouteName);
+
+function computeConnectionLabel() {
+  if (store.connected) {
+    return 'Connectat en temps real';
+  }
+  return 'Sense connexió en temps real';
+}
+const connectionLabel = computed(computeConnectionLabel);
+
+function navAria(name) {
+  if (routeName.value === name) {
+    return 'page';
+  }
+  return undefined;
+}
+
+async function focusMain() {
+  await nextTick();
+  if (mainElement.value && typeof mainElement.value.focus === 'function') {
+    mainElement.value.focus();
+  }
+}
+
+function onPathChange() {
+  document.title = getTitle(currentPath.value) + ' — Agència';
+  focusMain();
+}
+
+function goDashboard() {
+  navigate('/');
+}
+
+function goAgents() {
+  navigate('/agents');
+}
+
+function goProjects() {
+  navigate('/projects');
+}
+
+function goCeoChat() {
+  navigate('/ceo-chat');
+}
+
+async function onMountedApp() {
+  startRouter();
+  document.title = getTitle(currentPath.value) + ' — Agència';
+  await store.loadAll();
+}
+
+function onBeforeUnmountApp() {
+  stopRouter();
+}
+
+watch(currentPath, onPathChange);
+onMounted(onMountedApp);
+onBeforeUnmount(onBeforeUnmountApp);
+</script>
+
+<template>
+  <a class="skip-link" href="#contingut">Salta al contingut principal</a>
+  <header class="capçalera">
+    <strong class="logotip">Agència digital</strong>
+    <p role="status" class="estat-connexio">{{ connectionLabel }}</p>
+    <nav aria-label="Navegació principal">
+      <ul class="navegacio">
+        <li><a href="/" :aria-current="navAria('dashboard')" @click.prevent="goDashboard">Panell de control</a></li>
+        <li><a href="/agents" :aria-current="navAria('agents')" @click.prevent="goAgents">Agents</a></li>
+        <li><a href="/projects" :aria-current="navAria('projects')" @click.prevent="goProjects">Projectes</a></li>
+        <li><a href="/ceo-chat" :aria-current="navAria('ceo-chat')" @click.prevent="goCeoChat">Xat amb el CEO</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contingut" ref="mainElement" tabindex="-1" class="contingut">
+    <p v-if="store.loading" role="status">Carregant dades...</p>
+    <p v-if="store.error" role="alert" class="error">{{ store.error }}</p>
+
+    <DashboardView v-if="routeName === 'dashboard'" />
+    <AgentsView v-else-if="routeName === 'agents'" />
+    <ProjectsView v-else-if="routeName === 'projects'" />
+    <CeoChatView v-else />
+  </main>
+</template>

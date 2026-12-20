@@ -28,4 +28,4 @@ Puente entre el backend y OpenCode: lanzar agentes, recibir sus eventos y guarda
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-20 — plan 001-fundacion-agencia (T008): `src/server/modules/orchestration/` declara el flujo por etapas `intake → plan → delegate → execute → validate → deliver` (`flow.js`) y el flujo de negocio "prompt de empresa → landing page con 3D" (`FLOW_TEMPLATE`) como dato, sin ejecutarlo. `runner.js` define `run(agentName, prompt, context)` con un runner de prueba fijo, inyectable en `createApp(db, bus, options)`. `POST /api/projects/:id/plan` recorre el flujo con el runner, crea tareas y deja el proyecto en `delivered`; trazabilidad `requestedBy`, `executedBy`, `validatedBy` en tareas, eventos y migración `004`. Pendiente (plan 002): runner real de OpenCode y ejecución de `FLOW_TEMPLATE`.

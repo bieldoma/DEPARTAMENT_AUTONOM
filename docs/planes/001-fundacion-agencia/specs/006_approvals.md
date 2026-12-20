@@ -10,7 +10,7 @@ Modelo y API de las acciones pendientes de autorización del propietario.
 
 ## Archivos
 
-- `src/server/approvals/service.js`, `router.js`
+- `src/server/modules/approvals/approval.model.js`, `approvals.repository.js`, `approvals.service.js`, `approvals.controller.js`, `approvals.routes.js`
 
 ## Pasos
 

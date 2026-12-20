@@ -10,7 +10,7 @@ Reflejar en la oficina que un agente está en reunión.
 
 ## Archivos
 
-- `src/game/OfficeScene.js`
+- `src/game/scenes/OfficeScene.js`, `src/game/systems/OfficeLayout.js`
 
 ## Pasos
 

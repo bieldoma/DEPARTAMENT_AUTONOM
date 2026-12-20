@@ -10,8 +10,8 @@ Persistir y servir las reuniones internas.
 
 ## Archivos
 
-- `src/server/meetings/service.js`, `router.js`
-- `src/server/migrations/002_meetings_clients_deliverables.sql`
+- `src/server/modules/meetings/meeting.model.js`, `meetings.repository.js`, `meetings.service.js`, `meetings.controller.js`, `meetings.routes.js`
+- `src/server/db/migrations/002_meetings_clients_deliverables.sql`
 
 ## Pasos
 

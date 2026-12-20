@@ -59,3 +59,9 @@ Escribe en tu log la causa, la propuesta y el riesgo. Resume al orquestador en p
 ## Tu log
 
 Guárdalo en docs/planes/<plan>/logs/logs_analista/NNN_nombre.md con el formato de workflow.md.
+
+## Skills de referencia
+
+- Antes de diagnosticar un fallo, consulta `.opencode/skills/depuracion-sistematica/references/metodo-causa-raiz.md`.
+- Antes de redactar la propuesta, el riesgo o tu log, consulta `.opencode/skills/depuracion-sistematica/references/propuesta-riesgo.md`.
+- Antes de citar o proponer código JavaScript, consulta `.opencode/skills/codigo-biel/references/modulos-imports.md`, `.opencode/skills/codigo-biel/references/bucles-funciones.md` y `.opencode/skills/codigo-biel/references/prohibiciones-ejemplos.md`.

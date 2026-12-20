@@ -10,7 +10,7 @@ Declarar el flujo de la agencia y probarlo con un runner inyectable. El flujo "p
 
 ## Archivos
 
-- `src/server/orchestration/flow.js`, `runner.js`, `router.js`
+- `src/server/modules/orchestration/flow.js`, `runner.js`, `orchestration.service.js`, `orchestration.controller.js`, `orchestration.routes.js`, `utils/`
 
 ## Pasos
 

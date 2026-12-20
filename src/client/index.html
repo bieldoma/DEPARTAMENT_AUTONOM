@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agència</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #111827;
+        background: #f8fafc;
+      }
+      body { margin: 0; }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        z-index: 100;
+        padding: 0.5rem 0.75rem;
+        background: #ffffff;
+        color: #111827;
+      }
+      :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+      .capçalera {
+        background: #1e3a8a;
+        color: #ffffff;
+        padding: 1rem 1.5rem;
+      }
+      .capçalera p { margin: 0.25rem 0; }
+      .navegacio { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0.5rem 0 0; padding: 0; }
+      .navegacio a { color: #ffffff; text-decoration: underline; padding: 0.25rem 0; }
+      .navegacio a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
+      .contingut { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
+      .vista > section { margin-bottom: 1.5rem; }
+      h1 { font-size: 1.875rem; }
+      h2 { font-size: 1.375rem; }
+      ul { padding-left: 1.25rem; }
+      .llista, .missatges, .xifres { list-style: none; padding-left: 0; }
+      .targeta {
+        border: 1px solid #64748b;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin: 0.75rem 0;
+        background: #ffffff;
+      }
+      .camp { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+      input, textarea, select {
+        font: inherit;
+        padding: 0.5rem;
+        border: 1px solid #475569;
+        border-radius: 0.25rem;
+        background: #ffffff;
+        color: #111827;
+        max-width: 100%;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 0.9rem;
+        border: 1px solid #1e40af;
+        border-radius: 0.25rem;
+        background: #1d4ed8;
+        color: #ffffff;
+        cursor: pointer;
+      }
+      button:hover { background: #1e40af; }
+      .error {
+        border: 1px solid #b91c1c;
+        background: #fef2f2;
+        color: #991b1b;
+        padding: 0.75rem;
+      }
+      progress { width: 100%; max-width: 20rem; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

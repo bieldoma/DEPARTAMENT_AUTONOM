@@ -1,0 +1,79 @@
+// Etiquetes visibles en català per als estats que arriben de l'API.
+
+const AGENT_STATUSES = {
+  available: 'Disponible',
+  working: 'Treballant',
+  researching: 'Investigant',
+  coding: 'Programant',
+  designing: 'Dissenyant',
+  reviewing: 'Revisant',
+  in_meeting: 'En reunió',
+  waiting: 'Esperant',
+  blocked: 'Bloquejat',
+  finished: 'Acabat',
+  error: 'Error',
+};
+
+const TASK_STATUSES = {
+  todo: 'Pendent',
+  pending: 'Pendent',
+  hecha: 'Feta',
+  done: 'Feta',
+  in_progress: 'En curs',
+  blocked: 'Bloquejada',
+  review: 'En revisió',
+  cancelled: 'Cancel·lada',
+};
+
+const PROJECT_STATUSES = {
+  planned: 'Planificat',
+  active: 'Actiu',
+  in_progress: 'En curs',
+  delivered: 'Lliurat',
+  done: 'Acabat',
+  blocked: 'Bloquejat',
+};
+
+const AGENT_TYPES = { ceo: 'CEO', head: 'Cap de departament', subagent: 'Subagent' };
+const PRIORITIES = { low: 'Baixa', medium: 'Mitjana', high: 'Alta' };
+const SENDERS = { owner: 'Propietari', agent: 'Agent' };
+
+function lookup(labels, value, fallback) {
+  if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(labels, value)) {
+    return labels[value];
+  }
+  return fallback;
+}
+
+export function agentStatusLabel(status) {
+  return lookup(AGENT_STATUSES, status, 'Estat desconegut');
+}
+
+export function taskStatusLabel(status) {
+  return lookup(TASK_STATUSES, status, 'Estat desconegut');
+}
+
+export function projectStatusLabel(status) {
+  return lookup(PROJECT_STATUSES, status, 'Estat desconegut');
+}
+
+export function agentTypeLabel(type) {
+  return lookup(AGENT_TYPES, type, 'Tipus desconegut');
+}
+
+export function priorityLabel(priority) {
+  return lookup(PRIORITIES, priority, 'Prioritat desconeguda');
+}
+
+export function senderLabel(senderType) {
+  return lookup(SENDERS, senderType, 'Remitent desconegut');
+}
+
+export function departmentName(departments, departmentId) {
+  for (let i = 0; i < departments.length; i += 1) {
+    if (departments[i].id === departmentId) {
+      return departments[i].name;
+    }
+  }
+  return 'Sense departament';
+}

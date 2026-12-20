@@ -10,8 +10,8 @@ Conectar `orchestration` con OpenCode para lanzar a los agentes declarados.
 
 ## Archivos
 
-- `src/server/orchestration/opencode-runner.js`
-- `src/server/orchestration/runner.js`
+- `src/server/modules/orchestration/opencode-runner.js`
+- `src/server/modules/orchestration/runner.js`
 
 ## Pasos
 

@@ -1,0 +1,241 @@
+import { ref } from 'vue';
+import { defineStore } from 'pinia';
+import { api } from '../services/api.js';
+
+export const useAgencyStore = defineStore('agency', function createAgencyStore() {
+  const agents = ref([]);
+  const departments = ref([]);
+  const projects = ref([]);
+  const tasks = ref([]);
+  const conversations = ref([]);
+  const conversationId = ref(null);
+  const messages = ref([]);
+  const activity = ref([]);
+  const loading = ref(false);
+  const error = ref('');
+  const connected = ref(false);
+
+  function setError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      error.value = err.message;
+      return;
+    }
+    error.value = 'S\'ha produït un error inesperat.';
+  }
+
+  function setConnected(value) {
+    connected.value = value;
+  }
+
+  async function loadAgents() {
+    try {
+      agents.value = (await api.listAgents()) || [];
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function loadDepartments() {
+    try {
+      departments.value = (await api.listDepartments()) || [];
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function loadProjects() {
+    try {
+      const list = (await api.listProjects()) || [];
+      projects.value = list;
+      const allTasks = [];
+      for (let i = 0; i < list.length; i += 1) {
+        const projectTasks = (await api.listTasks(list[i].id)) || [];
+        for (let j = 0; j < projectTasks.length; j += 1) {
+          allTasks.push(projectTasks[j]);
+        }
+      }
+      tasks.value = allTasks;
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function loadTasks(projectId) {
+    try {
+      const list = (await api.listTasks(projectId)) || [];
+      const otherTasks = [];
+      for (let i = 0; i < tasks.value.length; i += 1) {
+        if (tasks.value[i].projectId !== Number(projectId)) {
+          otherTasks.push(tasks.value[i]);
+        }
+      }
+      for (let i = 0; i < list.length; i += 1) {
+        otherTasks.push(list[i]);
+      }
+      tasks.value = otherTasks;
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function loadActivity() {
+    try {
+      activity.value = (await api.listActivity()) || [];
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function loadConversations() {
+    try {
+      const list = (await api.listConversations()) || [];
+      conversations.value = list;
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i].type === 'ceo') {
+          conversationId.value = list[i].id;
+          return;
+        }
+      }
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function ensureCeoConversation() {
+    if (conversationId.value !== null) {
+      return;
+    }
+    const created = await api.createConversation({ type: 'ceo', title: 'Xat amb el CEO' });
+    conversations.value.push(created);
+    conversationId.value = created.id;
+  }
+
+  async function loadMessages() {
+    if (conversationId.value === null) {
+      return;
+    }
+    try {
+      messages.value = (await api.listMessages(conversationId.value)) || [];
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function loadAll() {
+    loading.value = true;
+    error.value = '';
+    try {
+      await loadAgents();
+      await loadDepartments();
+      await loadProjects();
+      await loadConversations();
+      await loadActivity();
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function createProject(input) {
+    error.value = '';
+    const created = await api.createProject(input);
+    projects.value.push(created);
+    return created;
+  }
+
+  async function createTask(projectId, input) {
+    error.value = '';
+    const created = await api.createTask(projectId, input);
+    tasks.value.push(created);
+    await loadProjects();
+    return created;
+  }
+
+  function appendMessage(message) {
+    for (let i = 0; i < messages.value.length; i += 1) {
+      if (messages.value[i].id === message.id) {
+        return;
+      }
+    }
+    messages.value.push(message);
+  }
+
+  async function sendMessage(body) {
+    error.value = '';
+    if (conversationId.value === null) {
+      throw new Error('No hi ha una conversa amb el CEO.');
+    }
+    const created = await api.createMessage(conversationId.value, {
+      body: body,
+      senderType: 'owner',
+    });
+    appendMessage(created);
+    return created;
+  }
+
+  function upsertById(items, incoming) {
+    for (let i = 0; i < items.length; i += 1) {
+      if (items[i].id === incoming.id) {
+        Object.assign(items[i], incoming);
+        return;
+      }
+    }
+    items.push(incoming);
+  }
+
+  function handleEvent(type, payload) {
+    if (!payload || typeof payload !== 'object') {
+      return;
+    }
+    if (type === 'task.updated') {
+      upsertById(tasks.value, payload);
+      loadProjects();
+      return;
+    }
+    if (type === 'project.updated') {
+      loadProjects();
+      return;
+    }
+    if (type === 'agent.updated') {
+      upsertById(agents.value, payload);
+      return;
+    }
+    if (type === 'message.created') {
+      if (payload.conversationId === conversationId.value) {
+        appendMessage(payload);
+      }
+      return;
+    }
+    if (type === 'approval.created' || type === 'approval.resolved') {
+      loadActivity();
+    }
+  }
+
+  return {
+    agents,
+    departments,
+    projects,
+    tasks,
+    conversations,
+    conversationId,
+    messages,
+    activity,
+    loading,
+    error,
+    connected,
+    setError,
+    setConnected,
+    loadAll,
+    loadAgents,
+    loadDepartments,
+    loadProjects,
+    loadTasks,
+    loadActivity,
+    loadConversations,
+    ensureCeoConversation,
+    loadMessages,
+    createProject,
+    createTask,
+    sendMessage,
+    handleEvent,
+  };
+});

@@ -16,15 +16,19 @@
 - [002-landing-3d](../002-landing-3d/plan.md): progreso por departamento.
 - Los planes 004 y 005 amplían esta oficina.
 
+## Estructura al acabar el sprint
+
+Ver [estructura-sprint-3.md](../../informacion_proyecto/estructura-sprint-3.md).
+
 ## Archivos
 
 Crear:
 - `public/assets/sprites/heads/jefe-<departamento>.png` (6 spritesheets de reposo)
 - `public/assets/office-manifest.json`
-- `src/server/office/service.js`, `router.js`
-- `src/game/main.js`, `src/game/OfficeScene.js`, `src/game/Bridge.js`
-- `src/client/views/Office.vue`, `AgentDetail.vue`
-- `src/client/stores/office.js`
+- `src/server/modules/office/`: `office.repository.js`, `office.service.js`, `office.controller.js`, `office.routes.js`
+- `src/game/`: `main.js`, `config.js`, `scenes/BootScene.js`, `scenes/OfficeScene.js`, `entities/AgentSprite.js`, `systems/Bridge.js`, `systems/OfficeLayout.js`, `utils/assets.js`
+- `src/client/views/OfficeView.vue`, `AgentDetailView.vue`
+- `src/client/stores/office.store.js`
 - `tests/backend/office.test.js`, `tests/e2e/office.spec.js`
 
 Modificar:
