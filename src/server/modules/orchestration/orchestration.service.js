@@ -8,7 +8,15 @@ import { buildTrace, findAgentByName, findAgentIdByName, withTrace } from './uti
 
 const EXECUTOR = 'ejecutor';
 const TASK_DONE = 'hecha';
+const TASK_REOPENED = 'reabierta';
 const PROJECT_DELIVERED = 'delivered';
+
+function readError(response) {
+  if (response && typeof response.error === 'string' && response.error.length > 0) {
+    return response.error;
+  }
+  return 'Error desconegut';
+}
 
 export function createOrchestrationService(options) {
   const config = options || {};
@@ -58,11 +66,21 @@ export function createOrchestrationService(options) {
 
   async function callRunner(agentName, prompt, stage, projectId, taskId) {
     const context = { stage, projectId, taskId };
-    const response = await runner.run(agentName, prompt, context);
-    if (response && typeof response === 'object') {
-      return response;
+    let response;
+    try {
+      response = await runner.run(agentName, prompt, context);
+    } catch (error) {
+      response = { status: 'error', error: error.message, executedBy: agentName };
     }
-    return { status: 'done', tasks: [] };
+    if (!response || typeof response !== 'object') {
+      return { status: 'done', tasks: [] };
+    }
+    if (response.status === 'error') {
+      emit('flow.error', withTrace({
+        stage, projectId, taskId, agentName, error: readError(response),
+      }, buildTrace(OWNER, agentName)));
+    }
+    return response;
   }
 
   function readPrompt(input, fallback) {
@@ -144,8 +162,17 @@ export function createOrchestrationService(options) {
       if (typeof response.result === 'string' && response.result.length > 0) {
         result = response.result;
       }
+      if (response.status === 'error') {
+        result = readError(response);
+        tasks[i] = await projectsService.updateTask(tasks[i].id, {
+          status: TASK_REOPENED,
+          result,
+          executedBy: EXECUTOR,
+        });
+      } else {
+        await projectsService.updateTask(tasks[i].id, { result });
+      }
       results.push(result);
-      await projectsService.updateTask(tasks[i].id, { result });
     }
     emit('execute', withTrace(
       { stage: 'execute', projectId: id, taskIds: collectIds(tasks), results },
@@ -155,6 +182,9 @@ export function createOrchestrationService(options) {
     // validate: el jefe valida y cierra cada tarea.
     let validatedBy = null;
     for (let i = 0; i < tasks.length; i += 1) {
+      if (tasks[i].status === TASK_REOPENED) {
+        continue;
+      }
       const head = heads[i];
       await setAgentStatus(agents, head, 'reviewing');
       await callRunner(head, prompt, 'validate', id, tasks[i].id);

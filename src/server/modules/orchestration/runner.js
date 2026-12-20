@@ -1,4 +1,6 @@
-// Runner de prueba: devuelve un resultado fijo. No llama a OpenCode ni a ningún LLM.
+// Runner: elige entre el runner de prueba y el real de OpenCode según ORCHESTRATION_RUNNER.
+
+import { opencodeRunner } from './opencode-runner.js';
 
 const EXECUTOR = 'ejecutor';
 
@@ -11,12 +13,16 @@ const FIXED_TASKS = [
   { title: 'Modelat i optimització de l\'escena 3D', department: 'Diseño 3D', head: 'Jefe de Diseño 3D' },
 ];
 
-// Interfaz run(agentName, prompt, context), compartida con el runner real del plan 002.
-export function run(agentName, prompt, context) {
-  let stage = 'plan';
+function readStage(context) {
   if (context && typeof context.stage === 'string' && context.stage.length > 0) {
-    stage = context.stage;
+    return context.stage;
   }
+  return 'plan';
+}
+
+// Runner de prueba: resultado fijo, sin llamar a OpenCode ni a ningún LLM.
+export function runTest(agentName, prompt, context) {
+  const stage = readStage(context);
   const response = {
     agentName,
     stage,
@@ -33,12 +39,28 @@ export function run(agentName, prompt, context) {
   return response;
 }
 
-export const testRunner = { run };
+export const testRunner = { run: runTest };
 
-// El runner se inyecta desde app.js; si no llega ninguno se usa el de prueba.
+function readRunnerName() {
+  let name = process.env.ORCHESTRATION_RUNNER;
+  if (typeof name !== 'string' || name.length === 0) {
+    name = 'test';
+  }
+  return name;
+}
+
+// Se lee en cada llamada para poder cambiar de runner en las pruebas sin recargar el módulo.
 export function createRunner(override) {
   if (override && typeof override.run === 'function') {
     return override;
   }
+  if (readRunnerName() === 'opencode') {
+    return opencodeRunner;
+  }
   return testRunner;
+}
+
+export async function run(agentName, prompt, context) {
+  const runner = createRunner();
+  return runner.run(agentName, prompt, context);
 }
