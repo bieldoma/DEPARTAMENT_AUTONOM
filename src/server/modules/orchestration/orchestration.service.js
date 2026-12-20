@@ -268,13 +268,16 @@ export function createOrchestrationService(options) {
 
   // Ejecuta FLOW_TEMPLATE de extremo a extremo: proyecto, conversación con el CEO, tareas por
   // departamento, ejecución con los agentes declarados, validación, landing y entrega.
-  async function runEncargo(input) {
+  async function runEncargo(input, existingProject) {
     const prompt = readPrompt(input, '');
     if (prompt.length === 0) {
       throw new HttpError(400, 'VALIDATION_ERROR', "L'encàrrec és obligatori.");
     }
 
-    const project = await projectsService.createFromPrompt(prompt);
+    let project = existingProject;
+    if (!project) {
+      project = await projectsService.createFromPrompt(prompt);
+    }
     let conversation = null;
     if (messagesService && typeof messagesService.createConversation === 'function') {
       conversation = await messagesService.createConversation({
@@ -447,6 +450,27 @@ export function createOrchestrationService(options) {
     };
   }
 
+  function logBackgroundError(error) {
+    let message = 'Error desconegut';
+    if (error && typeof error.message === 'string' && error.message.length > 0) {
+      message = error.message;
+    }
+    console.error('Error en l\'encàrrec en segon pla:', message);
+  }
+
+  // Con el runner real el proyecto se crea ya y el flujo continúa en segundo plano;
+  // la respuesta solo confirma la aceptación del encargo.
+  async function startEncargo(input) {
+    const prompt = readPrompt(input, '');
+    if (prompt.length === 0) {
+      throw new HttpError(400, 'VALIDATION_ERROR', "L'encàrrec és obligatori.");
+    }
+    const project = await projectsService.createFromPrompt(prompt);
+    const running = runEncargo(input, project);
+    running.catch(logBackgroundError);
+    return { projectId: project.id, status: 'running' };
+  }
+
   function findStageByDepartment(departmentName) {
     const stages = FLOW_TEMPLATE.stages;
     for (let i = 0; i < stages.length; i += 1) {
@@ -597,6 +621,7 @@ export function createOrchestrationService(options) {
     getFlow,
     runFlow,
     runEncargo,
+    startEncargo,
     requestChange,
     plan: runFlow,
     encargo: runEncargo,

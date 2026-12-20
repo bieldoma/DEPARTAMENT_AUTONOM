@@ -192,6 +192,16 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   async function createEncargo(prompt) {
     error.value = '';
     const result = await api.createEncargo({ prompt: prompt });
+    if (result && result.projectId && !result.project) {
+      // El runner real respon 202: l'encàrrec queda acceptat i el flux arriba per WS.
+      encargoProjectId.value = result.projectId;
+      flowProjectId.value = result.projectId;
+      ceoUpdate.value = 'Encàrrec acceptat. El CEO està preparant el pla i les tasques.';
+      await loadProjects();
+      await loadConversations();
+      await loadMessages();
+      return result;
+    }
     await loadProjects();
     await loadConversations();
     if (result && result.conversation) {
