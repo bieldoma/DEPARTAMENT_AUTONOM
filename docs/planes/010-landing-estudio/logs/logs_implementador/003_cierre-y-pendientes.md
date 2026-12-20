@@ -38,3 +38,7 @@ Criterio de aceptación cumplido: rama del plan activa, commit conventional en e
 
 - Queda fuera del commit `docs/planes/003-oficina-base/plan.md` (cambio ajeno al plan 010); corresponde a su propio plan.
 - El revisor debe fusionar `plan/010-landing-estudio` en `main` con `--no-ff` y verificar la CI antes de cerrar.
+
+## Merge a main (no ejecutado)
+
+El orquestador pidió en un segundo encargo que ejecutara el merge a `main`; confirmado solo lectura que la CI del commit `f765791` está en verde (run `50678608966`, `status: completed`, `conclusion: success`) y que `origin/main` (`71fb687`, 2 commits por delante) diverge de la rama del plan (1 por delante). **No se ejecutaron** `checkout main`, `pull`, `merge`, `push origin main` ni commits de logs: `.opencode/agents/implementador.md` prohíbe expresamente «reset, rebase, merge, stash y cambiar a otra rama», y `git-flow-plan/references/merge-ci.md` reserva el merge y el push a `main` para el revisor («ningún agente hace merge de su propio trabajo»). Hash de merge y de commit de logs: **N/A**. Los tres logs pendientes (`logs_revisor/002`, `logs_orquestador/004` y esta sección) quedan sin commitear a propósito: commitearlos aquí elevaría la punta de la rama por encima de `f765791` e invalidaría la CI ya verificada. Deben publicarlos el agente con permisos de revisor junto con el merge. Sin reset, rebase, stash ni force push.
