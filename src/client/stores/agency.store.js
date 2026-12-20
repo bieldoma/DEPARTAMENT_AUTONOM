@@ -129,7 +129,24 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       return;
     }
     try {
-      messages.value = (await api.listMessages(conversationId.value)) || [];
+      const list = (await api.listMessages(conversationId.value)) || [];
+      // Una carga iniciada antes de enviar puede llegar después y borrar el mensaje
+      // que acabamos de añadir con la respuesta del POST o el evento WS.
+      const merged = list.slice();
+      for (let i = 0; i < messages.value.length; i += 1) {
+        const local = messages.value[i];
+        let found = false;
+        for (let j = 0; j < merged.length; j += 1) {
+          if (merged[j].id === local.id) {
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          merged.push(local);
+        }
+      }
+      messages.value = merged;
     } catch (err) {
       setError(err);
     }
