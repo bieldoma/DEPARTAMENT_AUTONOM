@@ -56,11 +56,13 @@ function goAgents() {
       <p><strong>Responsabilitats:</strong> {{ officeStore.detail.agent.responsibilities || 'Sense especificar' }}</p>
       <p><strong>Estat actual:</strong> {{ agentStatusLabel(officeStore.detail.agent.status) }}</p>
 
-      <p><strong>Projecte:</strong> {{ officeStore.detail.project ? officeStore.detail.project.name : 'Sense projecte assignat' }}</p>
+      <p v-if="officeStore.detail.project"><strong>Projecte:</strong> {{ officeStore.detail.project.name }}</p>
+      <p v-else><strong>Projecte:</strong> Sense projecte assignat</p>
       <p v-if="officeStore.detail.project">
         <strong>Estat del projecte:</strong> {{ projectStatusLabel(officeStore.detail.project.status) }}
       </p>
-      <p><strong>Tasca en curs:</strong> {{ officeStore.detail.currentTask ? officeStore.detail.currentTask.title : 'Sense tasca en curs' }}</p>
+      <p v-if="officeStore.detail.currentTask"><strong>Tasca en curs:</strong> {{ officeStore.detail.currentTask.title }}</p>
+      <p v-else><strong>Tasca en curs:</strong> Sense tasca en curs</p>
       <p v-if="officeStore.detail.currentTask">
         <strong>Estat de la tasca:</strong> {{ taskStatusLabel(officeStore.detail.currentTask.status) }}
       </p>
