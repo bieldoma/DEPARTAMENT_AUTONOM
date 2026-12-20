@@ -109,3 +109,17 @@ Criterio de aceptación: **cumplido**.
 - Observado: **NO OK**. El canvas carga y la consola no muestra errores ni avisos, pero **no aparece ningún jefe** (0 de 6; las 6 sillas quedan vacías). No hay dimensiones que medir porque no se instancia ningún sprite. El clic en (165, 356) no abre nada: la URL sigue en `/office`.
 - Causa detectada al replicar el recorte sobre `jefe-analisis.png` (frame 0): tras anular el magenta quedan 38.318 píxeles opacos y `clearOpaqueBorderRegion` los elimina todos (0 restantes) porque el relleno desde el borde alcanza toda la región opaca; entonces `buildCellCanvas` devuelve `null` (`maxX < 0`), `prepareAgentSheet` devuelve `null` sin aviso y `OfficeScene.buildAgentSheets` no registra ninguna textura ni crea sprites.
 - Veredicto: **FALLA** (regresión: desaparecen los 6 jefes y la selección). No he tocado `src/` ni tests.
+
+## Verificación visual del ajuste T005 (intento 3)
+
+- Fecha: 2026-12-20. Revisado `src/game/entities/AgentSprite.js` en el árbol de trabajo (intento 3: caja del cuadrado magenta por columnas/filas con >= 40 píxeles de fondo, `SQUARE_MIN_SIZE = 150`, alfa 0 fuera de la caja, sin flood-fill, `console.warn` si falla una hoja). Módulo servido por Vite comprobado (contiene `SQUARE_MIN_BACKGROUND`, sin `clearOpaqueBorderRegion`).
+- URL: `http://localhost:5173/office` (pestaña nueva, canvas Phaser 960×640, capturas a 1x y 2x con zoom sobre los 6 puestos).
+- Resultado:
+  1. **6 jefes completos y reconocibles** sobre su silla: cabeza, cara, ropa, brazos, piernas y objeto propio (pincel en Creativo, portátil en Desarrollo, espejo en Calidad, caja en Entregas, pelo turquesa en Diseño 3D). Sin recortes visibles.
+  2. **Sin barras blancas ni franjas**; tampoco se aprecia halo magenta o blanco alrededor de los contornos con el zoom 4x.
+  3. **Consola**: sin errores y sin ningún `AgentSprite: no se pudo procesar...`. En Chrome real `console --errors` vacío; en la pasada con Chromium de Playwright solo aparecen warnings del driver WebGL (`GPU stall due to ReadPixels`), ajenos a la aplicación.
+  4. **Clic**: pulsados los 6 jefes en el canvas (incluidos Análisis y Creativo, y los otros 4): todos abren `http://localhost:5173/agent` con el `h2` de su nombre correcto.
+- Dimensiones observadas (medición por píxeles sobre captura 2x, entorno a cada puesto; el alto visible puede quedar 1-3 px por debajo del marco nominal de 56 px si el filtro de color descarta contornos oscuros):
+  - Análisis: 27,9 × 51,8 px; Creativo: 37,1 × 51,8 px; Desarrollo: 25,9 × 50,8 px; Calidad: 31,3 × 51,3 px; Entregas: 27,4 × 51,3 px; Diseño 3D: 31,3 × 53,3 px. Base alineada con la silla (y=384 / 588).
+- Observación menor: ligeros desplazamientos horizontales del cuerpo respecto al centro de la silla/escritorio en algunos jefes (Análisis ~+8 px y Desarrollo ~+10 px a la derecha; Creativo ~-6 px a la izquierda; Calidad, Entregas y Diseño 3D casi centrados, ±1 px). No afecta a que se vean completos ni a la selección; queda anotado por si se quiere afinar el centrado.
+- Veredicto: **OK** (con la nota menor de centrado). No he tocado `src/` ni tests; log sin commitear.

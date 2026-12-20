@@ -11,8 +11,10 @@ import {
 
 const AGENT_SPRITE_HEIGHT = 56;
 const AGENT_IDLE_FRAME_RATE = 4;
+// shortcut: halo de 1 px en el contorno, subir BG_TOLERANCE (~48) si se ve en pantalla
 const BG_TOLERANCE = 36;
-const SQUARE_COVERAGE = 0.25;
+const SQUARE_MIN_BACKGROUND = 40;
+const SQUARE_MIN_SIZE = 150;
 
 function isMagentaLike(r, g, b) {
   if (r <= g + 10) {
@@ -78,34 +80,8 @@ function findBackground(data, width, height) {
   };
 }
 
-// Tramo contiguo más largo con cobertura suficiente: bordes del cuadrado magenta.
-function findLongestRun(values, minCount) {
-  let bestStart = -1;
-  let bestEnd = -1;
-  let bestLength = 0;
-  let runStart = -1;
-  for (let i = 0; i < values.length; i += 1) {
-    if (values[i] >= minCount) {
-      if (runStart === -1) {
-        runStart = i;
-      }
-      const length = i - runStart + 1;
-      if (length > bestLength) {
-        bestLength = length;
-        bestStart = runStart;
-        bestEnd = i;
-      }
-    } else {
-      runStart = -1;
-    }
-  }
-  if (bestStart === -1) {
-    return null;
-  }
-  return { start: bestStart, end: bestEnd };
-}
-
-// Recorta una celda, elimina el fondo magenta y devuelve el lienzo y la caja del personaje.
+// Recorta una celda: chroma-key del magenta, caja del cuadrado por color (filas/columnas
+// con >= 40 píxeles de fondo), alfa 0 fuera del cuadrado y caja de los píxeles opacos.
 function buildCellCanvas(image, sx, sy, cellW, cellH) {
   const canvas = document.createElement('canvas');
   canvas.width = cellW;
@@ -131,7 +107,6 @@ function buildCellCanvas(image, sx, sy, cellW, cellH) {
   for (let y = 0; y < cellH; y += 1) {
     rowCounts.push(0);
   }
-
   for (let y = 0; y < cellH; y += 1) {
     for (let x = 0; x < cellW; x += 1) {
       const offset = (y * cellW + x) * 4;
@@ -143,9 +118,37 @@ function buildCellCanvas(image, sx, sy, cellW, cellH) {
     }
   }
 
-  const columns = findLongestRun(columnCounts, cellH * SQUARE_COVERAGE);
-  const rows = findLongestRun(rowCounts, cellW * SQUARE_COVERAGE);
-  if (!columns || !rows) {
+  // Mín/máx de columnas y filas con fondo suficiente: el umbral evita que un píxel
+  // suelto amplíe la caja y las columnas centrales atravesadas por el personaje no
+  // parten la caja porque se toman extremos, no tramos contiguos.
+  let squareMinX = cellW;
+  let squareMaxX = -1;
+  for (let x = 0; x < cellW; x += 1) {
+    if (columnCounts[x] >= SQUARE_MIN_BACKGROUND) {
+      if (x < squareMinX) {
+        squareMinX = x;
+      }
+      if (x > squareMaxX) {
+        squareMaxX = x;
+      }
+    }
+  }
+  let squareMinY = cellH;
+  let squareMaxY = -1;
+  for (let y = 0; y < cellH; y += 1) {
+    if (rowCounts[y] >= SQUARE_MIN_BACKGROUND) {
+      if (y < squareMinY) {
+        squareMinY = y;
+      }
+      if (y > squareMaxY) {
+        squareMaxY = y;
+      }
+    }
+  }
+  if (squareMaxX < 0 || squareMaxY < 0) {
+    return null;
+  }
+  if (squareMaxX - squareMinX + 1 < SQUARE_MIN_SIZE || squareMaxY - squareMinY + 1 < SQUARE_MIN_SIZE) {
     return null;
   }
 
@@ -153,9 +156,13 @@ function buildCellCanvas(image, sx, sy, cellW, cellH) {
   let minY = cellH;
   let maxX = -1;
   let maxY = -1;
-  for (let y = rows.start; y <= rows.end; y += 1) {
-    for (let x = columns.start; x <= columns.end; x += 1) {
+  for (let y = 0; y < cellH; y += 1) {
+    for (let x = 0; x < cellW; x += 1) {
       const offset = (y * cellW + x) * 4;
+      if (x < squareMinX || x > squareMaxX || y < squareMinY || y > squareMaxY) {
+        data[offset + 3] = 0;
+        continue;
+      }
       if (data[offset + 3] > 0) {
         if (x < minX) {
           minX = x;
@@ -204,10 +211,12 @@ function getPositiveNumber(value, fallback) {
 function buildIdleCanvas(scene, manifest, sheet, idleFrames) {
   const rawTexture = scene.textures.get(sheet.path);
   if (!rawTexture) {
+    console.warn('AgentSprite: no se pudo procesar la hoja ' + sheet.id + ' (textura ausente)');
     return null;
   }
   const image = rawTexture.getSourceImage();
   if (!image || !image.width || !image.height) {
+    console.warn('AgentSprite: no se pudo procesar la hoja ' + sheet.id + ' (imagen vacía)');
     return null;
   }
   const frameWidth = getPositiveNumber(manifest && manifest.frameWidth, SPRITE_FRAME_WIDTH);
@@ -230,6 +239,7 @@ function buildIdleCanvas(scene, manifest, sheet, idleFrames) {
     }
     const cell = buildCellCanvas(image, column * frameWidth, 0, frameWidth, frameHeight);
     if (!cell) {
+      console.warn('AgentSprite: no se pudo procesar la celda ' + column + ' de la hoja ' + sheet.id);
       return null;
     }
     cells.push(cell);
@@ -243,6 +253,7 @@ function buildIdleCanvas(scene, manifest, sheet, idleFrames) {
     }
   }
   if (cells.length === 0 || maxWidth < 1 || maxHeight < 1) {
+    console.warn('AgentSprite: no se pudo procesar la hoja ' + sheet.id + ' (sin personaje)');
     return null;
   }
 
@@ -316,6 +327,7 @@ function registerIdleAnimation(scene, sheetKey, animationKey, frameCount) {
 // Procesa el PNG crudo de un jefe y registra su textura y animación idle (solo frontal).
 export function prepareAgentSheet(scene, manifest, sheet) {
   if (!scene.textures.exists(sheet.path)) {
+    console.warn('AgentSprite: no se pudo procesar la hoja ' + sheet.id + ' (PNG no cargado)');
     return null;
   }
   const sheetKey = 'jefe-' + sheet.id + '-idle';
