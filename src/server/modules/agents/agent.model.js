@@ -9,6 +9,7 @@ export const AGENT_STATUSES = [
   'reviewing',
   'in_meeting',
   'waiting',
+  'waiting_instructions',
   'blocked',
   'finished',
   'error',

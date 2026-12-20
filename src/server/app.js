@@ -3,6 +3,10 @@ import { createAgentsController } from './modules/agents/agents.controller.js';
 import { createAgentsRepository } from './modules/agents/agents.repository.js';
 import { createAgentsRoutes } from './modules/agents/agents.routes.js';
 import { createAgentsService } from './modules/agents/agents.service.js';
+import { createApprovalsController } from './modules/approvals/approvals.controller.js';
+import { createApprovalsRepository } from './modules/approvals/approvals.repository.js';
+import { createApprovalsRoutes } from './modules/approvals/approvals.routes.js';
+import { createApprovalsService } from './modules/approvals/approvals.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
 import { createProjectsController } from './modules/projects/projects.controller.js';
@@ -19,6 +23,13 @@ export function createApp(database, bus) {
 
   const agentsService = createAgentsService(createAgentsRepository(database), bus);
   app.use('/api', createAgentsRoutes(createAgentsController(agentsService)));
+
+  const approvalsService = createApprovalsService(
+    createApprovalsRepository(database),
+    agentsService,
+    bus
+  );
+  app.use('/api', createApprovalsRoutes(createApprovalsController(approvalsService)));
 
   const projectsService = createProjectsService(
     createProjectsRepository(database),
