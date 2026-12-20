@@ -27,4 +27,4 @@ Generación y almacenamiento de recursos visuales de la oficina y del producto c
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-20 — plan 003-oficina-base (T001, T002): 6 spritesheets de reposo de los jefes en `public/assets/sprites/heads/jefe-{analisis,creativo,desarrollo,calidad,entregas,diseno-3d}.png` (1024×1024, 4×4 celdas de 256 px, generados con ComfyUI local, plantilla `image_z_image_turbo`, Z-Image-Turbo) y manifiesto `public/assets/office-manifest.json` (frame 256, 4 direcciones × 4 frames, rutas de cada sprite y `idle.frames [0..3]`). Limitaciones conocidas: sin canal alfa (fondo magenta y calles blancas entre celdas), orden de filas por dirección no estricto y frames de reposo casi idénticos; el recorte y el chroma-key se hacen en `src/game/entities/AgentSprite.js`.

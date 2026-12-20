@@ -1,6 +1,6 @@
 # Plan 003 — Oficina virtual, primera versión (sprint 3)
 
-- estado: en curso
+- estado: completado
 - sprint: 3
 
 ## Alcance
@@ -56,7 +56,7 @@ Modificar:
 | T006 | Vista oficina en Vue y alternancia | implementador | [006](specs/006_vista-oficina.md) | `Office.vue` monta el canvas y se alterna con las vistas de gestión | hecha (build OK; phaser instalado y publicDir configurado) |
 | T007 | Ficha de agente | implementador | [007](specs/007_ficha-agente.md) | Al seleccionar un agente se muestran todos los campos de la ficha | hecha (12 campos; build OK; sin verificar en navegador) |
 | T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-3.md) | Todos los tests de la tabla pasan | hecha (43 tests backend + 4 E2E en verde; avistamiento real en http://localhost:5173/office) |
-| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | en curso |
+| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | hecha (aprobada con notas en el intento 2; T007 reabierta y corregida una vez) |
 
 ## Modelos por rol
 
