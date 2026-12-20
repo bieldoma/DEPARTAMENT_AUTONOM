@@ -9,6 +9,9 @@ if (typeof process.env.DATABASE_URL === 'string' && process.env.DATABASE_URL.len
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Los tests comparten una sola BD de pruebas y limpian sus filas al terminar:
+  // con workers en paralelo un test borra proyectos/conversas que otro está usando.
+  workers: 1,
   use: {
     baseURL: 'http://localhost:3000',
   },

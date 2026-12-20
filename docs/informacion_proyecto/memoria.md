@@ -21,6 +21,7 @@
 - [002-landing-3d](planes/002-landing-3d/plan.md) — sprint 2 — **completado** (rama `plan/002-landing-3d`)
 - [007-opendesign](planes/007-opendesign/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/007-opendesign`)
 - [008-encargo-runner-real](planes/008-encargo-runner-real/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/008-encargo-runner-real`)
+- [009-ci-e2e-y-runner](planes/009-ci-e2e-y-runner/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/009-ci-e2e-y-runner`)
 - Resto, pendientes de aprobación:
 - [003-oficina-base](planes/003-oficina-base/plan.md) — sprint 3
 - [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4
@@ -34,3 +35,4 @@
 - 2026-12-20 — [002-landing-3d](planes/002-landing-3d/plan.md) (sprint 2): runner real de OpenCode, MCP Stitch y Blender con agentes `agente-diseno` y `agente-3d`, módulos design y design-3d, plantilla de landing con Three.js, flujo `POST /api/encargos` con `FLOW_TEMPLATE`, revisiones por prompt al CEO (migración `003_revisions.sql`) y progreso por departamento en la interfaz; tests (23 Vitest + 3 E2E Playwright).
 - 2026-12-20 — [007-opendesign](planes/007-opendesign/plan.md) (ajuste del sprint 2): sustitución del MCP Google Stitch por OpenDesign (`od`, `od mcp install opencode`) en la configuración global de OpenCode, en `agente-diseno` y en la skill `opendesign`; documentación viva actualizada. MCP `open-design` operativo (shim `od.cmd` en `C:\Users\bield\.local\bin` y daemon en `127.0.0.1:7456`) y lanzador `scripts/opencode-opendesign.cmd` / `.ps1` que arranca el daemon antes de abrir OpenCode.
 - 2026-12-20 — [008-encargo-runner-real](planes/008-encargo-runner-real/plan.md) (ajuste del sprint 2): timeout del runner real configurable (`ORCHESTRATION_TIMEOUT_MS`, 300 s por defecto), `POST /api/encargos` con 202 no bloqueante cuando el runner es `opencode`, proyecto `blocked` si quedan tareas bloqueadas; tests de backend (30 Vitest + 3 E2E).
+- 2026-12-20 — [009-ci-e2e-y-runner](planes/009-ci-e2e-y-runner/plan.md) (ajuste del sprint 2): E2E en serie (`workers: 1`) para estabilizar la CI y runner `opencode` reescrito con `spawn` + `stdin.end()` (deja de colgarse esperando EOF); tests de backend (38 Vitest + 3 E2E).
