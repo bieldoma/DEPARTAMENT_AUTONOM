@@ -1,6 +1,6 @@
 # Plan 008 — Encargo con el runner real: timeout y respuesta no bloqueante
 
-- estado: en curso
+- estado: completado
 - sprint: 2 (ajuste tras probar el flujo real con OpenCode y OpenDesign)
 - petición del propietario: «una vez está instalado i hace esto probaremos el mismo prompt que hemos hecho pero con el flujo añadido de open-design a ver si hacemos un mejor diseño».
 
@@ -19,9 +19,9 @@ Al probar el encargo real con `ORCHESTRATION_RUNNER=opencode` (proyecto 16), tod
 
 | Id | Tarea | Subagente | Criterio | Estado |
 | --- | --- | --- | --- | --- |
-| T001 | Timeout configurable del runner real y encargo no bloqueante | implementador | Con `ORCHESTRATION_RUNNER=opencode` el timeout respeta `ORCHESTRATION_TIMEOUT_MS`; `POST /api/encargos` devuelve respuesta inmediata y el flujo sigue en segundo plano; si hay tareas bloqueadas el proyecto no queda `delivered` con progreso 0; tests backend en verde | pendiente |
-| T002 | Tests | tester | Tests de backend que cubren el timeout configurable y la respuesta no bloqueante de `/api/encargos`; pasan los 3 E2E | pendiente |
-| T003 | Revisión | revisor | Veredicto en `logs_revisor` sin incumplimientos | pendiente |
+| T001 | Timeout configurable del runner real y encargo no bloqueante | implementador | Con `ORCHESTRATION_RUNNER=opencode` el timeout respeta `ORCHESTRATION_TIMEOUT_MS`; `POST /api/encargos` devuelve respuesta inmediata y el flujo sigue en segundo plano; si hay tareas bloqueadas el proyecto no queda `delivered` con progreso 0; tests backend en verde | hecha (contrato condicional: 202 solo con runner `opencode`) |
+| T002 | Tests | tester | Tests de backend que cubren el timeout configurable y la respuesta no bloqueante de `/api/encargos`; pasan los 3 E2E | hecha (10 archivos, 30 tests; E2E 3/3) |
+| T003 | Revisión | revisor | Veredicto en `logs_revisor` sin incumplimientos | hecha (APROBADA CON NOTAS) |
 
 ## Archivos
 
