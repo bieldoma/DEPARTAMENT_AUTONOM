@@ -1,5 +1,7 @@
 // Servicio de orchestration: recorre el flujo declarado con el runner inyectable y deja trazabilidad.
 
+import path from 'node:path';
+
 import { HttpError } from '../../shared/http-error.js';
 import { parseId } from '../../shared/validate.js';
 import {
@@ -13,8 +15,38 @@ import {
   REVIEW_STAGE,
 } from './flow.js';
 import { createRunner } from './runner.js';
-import { landingExists, shorten, writeLanding } from './utils/landing.js';
+import { landingExists, projectPath, shorten, writeLanding } from './utils/landing.js';
 import { buildTrace, findAgentByName, findAgentIdByName, withTrace } from './utils/trace.js';
+
+const MODEL_PATH = '../3d/model.glb';
+
+// Cada departamento produce sus archivos solo dentro de storage/projects/<id>/.
+const STAGE_WORK = {
+  'Análisis': {
+    work: 'documenta el mercat, els requisits i els analisis funcional i tecnic',
+    files: ['docs/01-analisis-mercado.md', 'docs/02-requisitos.md', 'docs/03-analisis-funcional.md', 'docs/04-analisis-tecnico.md'],
+  },
+  'Creativo': {
+    work: 'defineix la direccio d art, la paleta, la tipografia i el brandbook',
+    files: ['brand/DESIGN.md', 'brand/brandbook.html'],
+  },
+  'Desarrollo': {
+    work: 'implementa la landing responsive amb HTML, CSS i escena 3D',
+    files: ['landing/index.html', 'landing/styles.css', 'landing/scene.js'],
+  },
+  'Calidad': {
+    work: 'revisa la landing i escriu un informe de qualitat amb resultats verificables',
+    files: ['qa/informe-qa.md'],
+  },
+  'Entregas': {
+    work: 'escriu el README de lliurament amb rutes i pendents del propietari',
+    files: ['README.md'],
+  },
+  'Diseño 3D': {
+    work: 'modela i exporta l escena 3D en glb',
+    files: ['3d/model.glb'],
+  },
+};
 
 const EXECUTOR = 'ejecutor';
 const TASK_DONE = 'hecha';
@@ -53,6 +85,46 @@ function collectAgents(stages) {
     agents.push(stages[i].agent);
   }
   return agents;
+}
+
+function stageDeliverable(stage) {
+  if (Object.prototype.hasOwnProperty.call(STAGE_WORK, stage.department)) {
+    return STAGE_WORK[stage.department];
+  }
+  return { work: 'executa la tasca del departament ' + stage.department, files: [] };
+}
+
+function stagePrompt(prompt, stage, projectRoot) {
+  const deliverable = stageDeliverable(stage);
+  const lines = [];
+  lines.push('Encàrrec original: ' + prompt);
+  lines.push('Departament: ' + stage.department);
+  lines.push('Tasca: ' + stage.title);
+  lines.push('Has de fer: ' + deliverable.work + '.');
+  lines.push('Escriu els fitxers només dins de ' + projectRoot + ':');
+  for (let i = 0; i < deliverable.files.length; i += 1) {
+    lines.push('- ' + path.join(projectRoot, deliverable.files[i]));
+  }
+  lines.push('No toquis les carpetes dels altres projectes ni fitxers fora de ' + projectRoot + '.');
+  return lines.join('\n');
+}
+
+function planPrompt(prompt, stages, projectRoot) {
+  const lines = [];
+  lines.push('Encàrrec original: ' + prompt);
+  lines.push('Projecte: ' + projectRoot);
+  lines.push('Etapes del flux:');
+  for (let i = 0; i < stages.length; i += 1) {
+    const stage = stages[i];
+    lines.push('- ' + stage.department + ': ' + stage.title + ' (' + stage.agent + ')');
+  }
+  lines.push('Reparteix les tasques entre aquests departaments i no toquis altres projectes.');
+  return lines.join('\n');
+}
+
+function validatePrompt(prompt, stage, projectRoot) {
+  return stagePrompt(prompt, stage, projectRoot)
+    + '\nRevisa la landing a ' + path.join(projectRoot, 'landing', 'index.html') + '.';
 }
 
 export function createOrchestrationService(options) {
@@ -292,6 +364,7 @@ export function createOrchestrationService(options) {
 
     const agents = await listAgents();
     const stages = FLOW_TEMPLATE.stages;
+    const projectRoot = projectPath(project.id);
     const stageKeys = [];
     for (let i = 0; i < FLOW_STAGES.length; i += 1) {
       stageKeys.push(FLOW_STAGES[i].key);
@@ -305,7 +378,7 @@ export function createOrchestrationService(options) {
     ));
 
     // plan: el CEO analiza y reparte el encargo entre los departamentos declarados.
-    const plan = await callRunner(DECLARED_AGENTS.ceo, prompt, 'plan', project.id, null);
+    const plan = await callRunner(DECLARED_AGENTS.ceo, planPrompt(prompt, stages, projectRoot), 'plan', project.id, null);
     const planLines = [];
     for (let i = 0; i < stages.length; i += 1) {
       planLines.push(stages[i].department + ': ' + stages[i].title);
@@ -351,7 +424,7 @@ export function createOrchestrationService(options) {
       let task = tasks[i];
       let response = null;
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-        response = await callRunner(stage.agent, prompt, 'execute', project.id, task.id);
+        response = await callRunner(stage.agent, stagePrompt(prompt, stage, projectRoot), 'execute', project.id, task.id);
         if (response.status !== 'error') {
           break;
         }
@@ -397,7 +470,7 @@ export function createOrchestrationService(options) {
       }
       const stage = stages[i];
       await setAgentStatus(agents, stage.head, 'reviewing');
-      await callRunner(stage.agent, prompt, 'validate', project.id, tasks[i].id);
+      await callRunner(stage.agent, validatePrompt(prompt, stage, projectRoot), 'validate', project.id, tasks[i].id);
       tasks[i] = await projectsService.updateTask(tasks[i].id, {
         status: TASK_DONE,
         validatedBy: stage.head,
@@ -413,8 +486,18 @@ export function createOrchestrationService(options) {
       buildTrace(OWNER, DECLARED_AGENTS.executor, validatedBy)
     ));
 
-    // deliver: la landing se ensambla junto al modelo 3D y el CEO presenta la entrega.
-    const landing = await writeLanding(project.id, prompt);
+    // deliver: se conserva la landing escrita por los agentes; la plantilla es solo el respaldo.
+    let landing = null;
+    if (await landingExists(project.id)) {
+      landing = {
+        path: 'storage/projects/' + project.id + '/landing',
+        files: ['index.html'],
+        version: 1,
+        model: MODEL_PATH,
+      };
+    } else {
+      landing = await writeLanding(project.id, prompt);
+    }
     let blockedTasks = 0;
     for (let i = 0; i < tasks.length; i += 1) {
       if (tasks[i].status === TASK_BLOCKED) {

@@ -71,6 +71,10 @@ function landingValues(prompt, version) {
   };
 }
 
+export function projectPath(projectId) {
+  return path.join(projectsDir, String(projectId));
+}
+
 export async function landingExists(projectId) {
   const indexPath = path.join(projectsDir, String(projectId), 'landing', 'index.html');
   try {
