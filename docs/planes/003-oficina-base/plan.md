@@ -49,11 +49,11 @@ Modificar:
 | Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
 | --- | --- | --- | --- | --- | --- |
 | T001 | Spritesheets de reposo de los 6 jefes | agente-comfy | [001](specs/001_sprites-jefes.md) | 6 spritesheets (4 direcciones × 4 frames) generados y rutas devueltas | hecha (notas: sin alfa, orden de filas no estricto y frames casi idénticos; ver log) |
-| T002 | Assets y manifiesto de la oficina | implementador | [002](specs/002_assets-manifiesto.md) | Assets en `public/assets/` y manifiesto válido | en curso |
+| T002 | Assets y manifiesto de la oficina | implementador | [002](specs/002_assets-manifiesto.md) | Assets en `public/assets/` y manifiesto válido | hecha |
 | T003 | Backend: estado de la oficina | implementador | [003](specs/003_office-backend.md) | `/api/office/state` con salas, puestos, jefes y estados reales | hecha |
-| T004 | Escena Phaser: mapa y salas | agente-phaser | [004](specs/004_escena-phaser.md) | Se dibujan despacho del CEO, 6 departamentos y sala de reuniones | pendiente |
-| T005 | 6 jefes en reposo y selección | agente-phaser | [005](specs/005_jefes-phaser.md) | Los 6 jefes aparecen en su puesto, en reposo, y emiten el evento de selección | pendiente |
-| T006 | Vista oficina en Vue y alternancia | implementador | [006](specs/006_vista-oficina.md) | `Office.vue` monta el canvas y se alterna con las vistas de gestión | pendiente |
+| T004 | Escena Phaser: mapa y salas | agente-phaser | [004](specs/004_escena-phaser.md) | Se dibujan despacho del CEO, 6 departamentos y sala de reuniones | hecha (verificada en código; phaser y publicDir pendientes en T006) |
+| T005 | 6 jefes en reposo y selección | agente-phaser | [005](specs/005_jefes-phaser.md) | Los 6 jefes aparecen en su puesto, en reposo, y emiten el evento de selección | hecha (verificada en código; pendiente prueba en navegador) |
+| T006 | Vista oficina en Vue y alternancia | implementador | [006](specs/006_vista-oficina.md) | `Office.vue` monta el canvas y se alterna con las vistas de gestión | en curso |
 | T007 | Ficha de agente | implementador | [007](specs/007_ficha-agente.md) | Al seleccionar un agente se muestran todos los campos de la ficha | pendiente |
 | T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-3.md) | Todos los tests de la tabla pasan | pendiente |
 | T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | pendiente |
