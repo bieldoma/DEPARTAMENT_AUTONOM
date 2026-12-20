@@ -2,6 +2,8 @@ import { env } from './config/env.js';
 import { pool } from './db/pool.js';
 import { runMigrations } from './db/migrate.js';
 import { createApp } from './app.js';
+import { createEventBus } from './realtime/bus.js';
+import { createRealtimeServer } from './realtime/ws.js';
 import { seedAgents } from './modules/agents/agents.seed.js';
 
 async function start() {
@@ -17,12 +19,15 @@ async function start() {
     console.error('No s\'ha pogut aplicar el seed d\'agents:', error.message);
   }
 
-  const app = createApp(pool);
+  const bus = createEventBus(pool);
+  const app = createApp(pool, bus);
   const server = app.listen(env.port, function onListen() {
     console.log(`Servidor Express en http://localhost:${env.port}`);
   });
+  const realtime = createRealtimeServer(server, bus);
 
   async function onShutdown() {
+    realtime.close();
     server.close();
     await pool.end();
   }

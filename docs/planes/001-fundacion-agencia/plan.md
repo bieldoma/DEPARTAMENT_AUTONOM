@@ -62,8 +62,8 @@ Modificar:
 | --- | --- | --- | --- | --- | --- |
 | T001 | Estructura, dependencias y scripts | implementador | [001](specs/001_estructura-proyecto.md) | `npm run test:backend`, `npm run test:e2e` y `npm run dev` definidos; Vite y Express arrancan | hecha |
 | T002 | Core: Express, config, PostgreSQL y migración 001 | implementador | [002](specs/002_core-postgres.md) | `/api/health` responde ok con BD; migración idempotente | hecha |
-| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen | en curso |
-| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea | pendiente |
+| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen | hecha |
+| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea | en curso |
 | T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas | pendiente |
 | T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) | pendiente |
 | T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico | pendiente |
