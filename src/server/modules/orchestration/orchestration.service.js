@@ -22,6 +22,7 @@ const TASK_DOING = 'doing';
 const TASK_REOPENED = 'reabierta';
 const TASK_BLOCKED = 'bloqueada';
 const PROJECT_DELIVERED = 'delivered';
+const PROJECT_BLOCKED = 'blocked';
 const MAX_ATTEMPTS = 2;
 
 function readError(response) {
@@ -267,13 +268,16 @@ export function createOrchestrationService(options) {
 
   // Ejecuta FLOW_TEMPLATE de extremo a extremo: proyecto, conversación con el CEO, tareas por
   // departamento, ejecución con los agentes declarados, validación, landing y entrega.
-  async function runEncargo(input) {
+  async function runEncargo(input, existingProject) {
     const prompt = readPrompt(input, '');
     if (prompt.length === 0) {
       throw new HttpError(400, 'VALIDATION_ERROR', "L'encàrrec és obligatori.");
     }
 
-    const project = await projectsService.createFromPrompt(prompt);
+    let project = existingProject;
+    if (!project) {
+      project = await projectsService.createFromPrompt(prompt);
+    }
     let conversation = null;
     if (messagesService && typeof messagesService.createConversation === 'function') {
       conversation = await messagesService.createConversation({
@@ -411,13 +415,23 @@ export function createOrchestrationService(options) {
 
     // deliver: la landing se ensambla junto al modelo 3D y el CEO presenta la entrega.
     const landing = await writeLanding(project.id, prompt);
-    const delivered = await projectsService.update(project.id, { status: PROJECT_DELIVERED });
+    let blockedTasks = 0;
+    for (let i = 0; i < tasks.length; i += 1) {
+      if (tasks[i].status === TASK_BLOCKED) {
+        blockedTasks += 1;
+      }
+    }
+    let finalStatus = PROJECT_DELIVERED;
+    if (blockedTasks > 0) {
+      finalStatus = PROJECT_BLOCKED;
+    }
+    const finalProject = await projectsService.update(project.id, { status: finalStatus });
     await setAgentStatus(agents, 'CEO', 'finished');
     emit('deliver', withTrace(
       {
         stage: 'deliver',
         projectId: project.id,
-        status: delivered.status,
+        status: finalProject.status,
         taskIds: collectIds(tasks),
         landing: landing.path,
       },
@@ -425,15 +439,36 @@ export function createOrchestrationService(options) {
     ));
 
     return {
-      project: delivered,
+      project: finalProject,
       conversation,
       tasks,
       stages: stageKeys,
       landing,
-      progress: delivered.progress,
-      status: PROJECT_DELIVERED,
+      progress: finalProject.progress,
+      status: finalStatus,
       trace: buildTrace(OWNER, DECLARED_AGENTS.executor, validatedBy),
     };
+  }
+
+  function logBackgroundError(error) {
+    let message = 'Error desconegut';
+    if (error && typeof error.message === 'string' && error.message.length > 0) {
+      message = error.message;
+    }
+    console.error('Error en l\'encàrrec en segon pla:', message);
+  }
+
+  // Con el runner real el proyecto se crea ya y el flujo continúa en segundo plano;
+  // la respuesta solo confirma la aceptación del encargo.
+  async function startEncargo(input) {
+    const prompt = readPrompt(input, '');
+    if (prompt.length === 0) {
+      throw new HttpError(400, 'VALIDATION_ERROR', "L'encàrrec és obligatori.");
+    }
+    const project = await projectsService.createFromPrompt(prompt);
+    const running = runEncargo(input, project);
+    running.catch(logBackgroundError);
+    return { projectId: project.id, status: 'running' };
   }
 
   function findStageByDepartment(departmentName) {
@@ -586,6 +621,7 @@ export function createOrchestrationService(options) {
     getFlow,
     runFlow,
     runEncargo,
+    startEncargo,
     requestChange,
     plan: runFlow,
     encargo: runEncargo,

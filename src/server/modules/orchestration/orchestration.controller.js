@@ -9,6 +9,12 @@ export function createOrchestrationController(service) {
   }
 
   async function encargoHandler(req, res) {
+    // El runner real tarda demasiado: se acepta el encargo y el flujo sigue en segundo plano.
+    if (process.env.ORCHESTRATION_RUNNER === 'opencode') {
+      const accepted = await service.startEncargo(req.body);
+      res.status(202).json({ data: accepted });
+      return;
+    }
     const result = await service.encargo(req.body);
     res.status(200).json({ data: result });
   }

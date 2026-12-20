@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useAgencyStore } from '../stores/agency.store.js';
+import DepartmentProgress from '../components/projects/DepartmentProgress.vue';
 import { flowStageLabel, senderLabel } from '../utils/labels.ca.js';
 import { formatDate } from '../utils/format.js';
 
@@ -97,6 +98,7 @@ onMounted(prepareChat);
       <p v-if="store.flowStage && store.flowProjectId !== null" role="status">
         Etapa del flux: {{ flowStageLabel(store.flowStage) }}
       </p>
+      <DepartmentProgress v-if="store.flowProjectId !== null" :project-id="store.flowProjectId" />
     </section>
 
     <ul v-if="store.messages.length > 0" class="missatges" aria-live="polite" aria-relevant="additions">
