@@ -123,3 +123,15 @@ Criterio de aceptación: **cumplido**.
   - Análisis: 27,9 × 51,8 px; Creativo: 37,1 × 51,8 px; Desarrollo: 25,9 × 50,8 px; Calidad: 31,3 × 51,3 px; Entregas: 27,4 × 51,3 px; Diseño 3D: 31,3 × 53,3 px. Base alineada con la silla (y=384 / 588).
 - Observación menor: ligeros desplazamientos horizontales del cuerpo respecto al centro de la silla/escritorio en algunos jefes (Análisis ~+8 px y Desarrollo ~+10 px a la derecha; Creativo ~-6 px a la izquierda; Calidad, Entregas y Diseño 3D casi centrados, ±1 px). No afecta a que se vean completos ni a la selección; queda anotado por si se quiere afinar el centrado.
 - Veredicto: **OK** (con la nota menor de centrado). No he tocado `src/` ni tests; log sin commitear.
+
+## Re-ejecución de suites tras el fix T005 (intento 3)
+
+- Fecha: 2026-12-20. Código con el intento 3 de `src/game/entities/AgentSprite.js` (commit `8a0833b`). Para el E2E paré el backend propio en `:3000` y así `playwright.config.js` ejecutó `npm run build && npm run start` con el build nuevo, sin reutilizar el servidor anterior.
+- `npm run test:backend` → `Test Files 12 passed (12) · Tests 43 passed (43)` (4.28 s).
+- `$env:DATABASE_URL='postgres://agency:agency@localhost:5432/agency_test'; npm run test:e2e` → `4 passed (29.8 s)`:
+  - `✓ INT-001-recórre el panell, els agents, els projectes i el xat amb el CEO`
+  - `✓ INT-002-la landing generada es obre amb el canvas WebGL i sense errors de consola`
+  - `✓ T007-llança l'encàrrec des del xat, mostra el progrés per departament i registra la revisió`
+  - `✓ INT-003-la oficina carrega el canvas Phaser amb els 6 caps i obre la fitxa en seleccionar-ne un` (12.4 s)
+- Sin fallos. Tras las suites: backend relanzado en `http://localhost:3000` (PID 35044, BD `agency`) y Vite sigue en `http://localhost:5173` (PID 32964).
+- Veredicto: **OK**.
