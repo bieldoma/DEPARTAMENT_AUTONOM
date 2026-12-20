@@ -5,6 +5,10 @@ const TEXT_FIELDS = [
   { key: 'description', column: 'description', required: false, message: 'La descripció no és vàlida.' },
   { key: 'priority', column: 'priority', required: false, message: 'La prioritat no és vàlida.' },
   { key: 'status', column: 'status', required: false, message: "L'estat no és vàlid." },
+  { key: 'requestedBy', column: 'requested_by', required: false, message: 'El sol·licitant no és vàlid.' },
+  { key: 'executedBy', column: 'executed_by', required: false, message: "L'executor no és vàlid." },
+  { key: 'validatedBy', column: 'validated_by_name', required: false, message: 'El validador no és vàlid.' },
+  { key: 'result', column: 'result', required: false, message: 'El resultat no és vàlid.' },
 ];
 
 const REFERENCE_FIELDS = [
@@ -122,5 +126,9 @@ export function mapTask(row) {
     status: row.status,
     assigneeId: row.assignee_id,
     departmentId: row.department_id,
+    requestedBy: row.requested_by,
+    executedBy: row.executed_by,
+    validatedBy: row.validated_by_name,
+    result: row.result,
   };
 }

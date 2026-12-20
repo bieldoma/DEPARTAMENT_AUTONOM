@@ -14,14 +14,27 @@ export function createEventBus(database) {
     };
   }
 
+  function traceValue(payload, key) {
+    if (payload && typeof payload === 'object' && typeof payload[key] === 'string') {
+      return payload[key];
+    }
+    return null;
+  }
+
   function persist(message) {
     if (!database || typeof database.query !== 'function') {
       // shortcut: sin base de datos el evento solo se difunde; útil en pruebas aisladas del WS
       return Promise.resolve();
     }
     return database.query(
-      'INSERT INTO events (type, payload) VALUES ($1, $2)',
-      [message.type, message.payload]
+      'INSERT INTO events (type, payload, requested_by, executed_by, validated_by) VALUES ($1, $2, $3, $4, $5)',
+      [
+        message.type,
+        message.payload,
+        traceValue(message.payload, 'requestedBy'),
+        traceValue(message.payload, 'executedBy'),
+        traceValue(message.payload, 'validatedBy'),
+      ]
     );
   }
 

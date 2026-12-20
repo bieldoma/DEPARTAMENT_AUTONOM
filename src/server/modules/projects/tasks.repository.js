@@ -1,6 +1,6 @@
 // Acceso a PostgreSQL de tareas: consultas parametrizadas y mapeo de filas planas.
 
-const TASK_COLUMNS = 'id, project_id, parent_task_id, department_id, assignee_id, title, description, priority, status, depends_on';
+const TASK_COLUMNS = 'id, project_id, parent_task_id, department_id, assignee_id, title, description, priority, status, depends_on, requested_by, executed_by, validated_by, validated_by_name, result';
 
 const COLUMN_BY_FIELD = {
   title: 'title',
@@ -11,6 +11,10 @@ const COLUMN_BY_FIELD = {
   status: 'status',
   assignee_id: 'assignee_id',
   department_id: 'department_id',
+  requested_by: 'requested_by',
+  executed_by: 'executed_by',
+  validated_by_name: 'validated_by_name',
+  result: 'result',
 };
 
 export function createTasksRepository(pool) {

@@ -13,6 +13,9 @@ import { createMessagesController } from './modules/messages/messages.controller
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
 import { createMessagesService } from './modules/messages/messages.service.js';
+import { createOrchestrationController } from './modules/orchestration/orchestration.controller.js';
+import { createOrchestrationRoutes } from './modules/orchestration/orchestration.routes.js';
+import { createOrchestrationService } from './modules/orchestration/orchestration.service.js';
 import { createProjectsController } from './modules/projects/projects.controller.js';
 import { createProjectsRepository } from './modules/projects/projects.repository.js';
 import { createProjectsRoutes } from './modules/projects/projects.routes.js';
@@ -20,7 +23,7 @@ import { createProjectsService } from './modules/projects/projects.service.js';
 import { createTasksRepository } from './modules/projects/tasks.repository.js';
 import { errorHandler, notFoundHandler } from './shared/errors.js';
 
-export function createApp(database, bus) {
+export function createApp(database, bus, options) {
   const app = express();
   app.use(express.json());
   app.use('/api', createCoreRoutes(createCoreController(database)));
@@ -44,6 +47,14 @@ export function createApp(database, bus) {
 
   const messagesService = createMessagesService(createMessagesRepository(database), bus);
   app.use('/api', createMessagesRoutes(createMessagesController(messagesService)));
+
+  const orchestrationService = createOrchestrationService({
+    projectsService,
+    agentsService,
+    bus,
+    runner: options && options.runner,
+  });
+  app.use('/api', createOrchestrationRoutes(createOrchestrationController(orchestrationService)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
