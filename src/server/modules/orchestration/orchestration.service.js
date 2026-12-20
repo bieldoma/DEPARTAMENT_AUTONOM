@@ -22,6 +22,7 @@ const TASK_DOING = 'doing';
 const TASK_REOPENED = 'reabierta';
 const TASK_BLOCKED = 'bloqueada';
 const PROJECT_DELIVERED = 'delivered';
+const PROJECT_BLOCKED = 'blocked';
 const MAX_ATTEMPTS = 2;
 
 function readError(response) {
@@ -411,13 +412,23 @@ export function createOrchestrationService(options) {
 
     // deliver: la landing se ensambla junto al modelo 3D y el CEO presenta la entrega.
     const landing = await writeLanding(project.id, prompt);
-    const delivered = await projectsService.update(project.id, { status: PROJECT_DELIVERED });
+    let blockedTasks = 0;
+    for (let i = 0; i < tasks.length; i += 1) {
+      if (tasks[i].status === TASK_BLOCKED) {
+        blockedTasks += 1;
+      }
+    }
+    let finalStatus = PROJECT_DELIVERED;
+    if (blockedTasks > 0) {
+      finalStatus = PROJECT_BLOCKED;
+    }
+    const finalProject = await projectsService.update(project.id, { status: finalStatus });
     await setAgentStatus(agents, 'CEO', 'finished');
     emit('deliver', withTrace(
       {
         stage: 'deliver',
         projectId: project.id,
-        status: delivered.status,
+        status: finalProject.status,
         taskIds: collectIds(tasks),
         landing: landing.path,
       },
@@ -425,13 +436,13 @@ export function createOrchestrationService(options) {
     ));
 
     return {
-      project: delivered,
+      project: finalProject,
       conversation,
       tasks,
       stages: stageKeys,
       landing,
-      progress: delivered.progress,
-      status: PROJECT_DELIVERED,
+      progress: finalProject.progress,
+      status: finalStatus,
       trace: buildTrace(OWNER, DECLARED_AGENTS.executor, validatedBy),
     };
   }

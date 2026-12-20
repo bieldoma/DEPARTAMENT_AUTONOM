@@ -5,7 +5,24 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 const COMMAND = 'opencode';
-const TIMEOUT_MS = 60000;
+const DEFAULT_TIMEOUT_MS = 300000;
+const MAX_TIMEOUT_MS = 600000;
+
+// Se lee en cada ejecución para poder ajustarlo sin recargar el módulo.
+function readTimeout() {
+  const raw = process.env.ORCHESTRATION_TIMEOUT_MS;
+  if (typeof raw !== 'string' || raw.length === 0) {
+    return DEFAULT_TIMEOUT_MS;
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0) {
+    return DEFAULT_TIMEOUT_MS;
+  }
+  if (value > MAX_TIMEOUT_MS) {
+    return MAX_TIMEOUT_MS;
+  }
+  return value;
+}
 
 function readStage(context) {
   if (context && typeof context.stage === 'string' && context.stage.length > 0) {
@@ -25,7 +42,7 @@ function errorMessage(error) {
 }
 
 function execute(args) {
-  const options = { timeout: TIMEOUT_MS };
+  const options = { timeout: readTimeout() };
   return execFileAsync(COMMAND, args, options).catch(function onError(error) {
     // En Windows el shim de npm es .cmd y execFile no lo encuentra: lo resuelve cmd.exe.
     if (process.platform === 'win32' && (error.code === 'ENOENT' || error.code === 'EINVAL')) {
