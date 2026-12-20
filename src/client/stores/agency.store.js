@@ -33,6 +33,14 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     connected.value = value;
   }
 
+  // Los ids BIGINT llegan como string desde PostgreSQL; se comparan siempre como texto.
+  function sameId(left, right) {
+    if (left === null || left === undefined || right === null || right === undefined) {
+      return false;
+    }
+    return String(left) === String(right);
+  }
+
   async function loadAgents() {
     try {
       agents.value = (await api.listAgents()) || [];
@@ -71,7 +79,7 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       const list = (await api.listTasks(projectId)) || [];
       const otherTasks = [];
       for (let i = 0; i < tasks.value.length; i += 1) {
-        if (tasks.value[i].projectId !== Number(projectId)) {
+        if (!sameId(tasks.value[i].projectId, projectId)) {
           otherTasks.push(tasks.value[i]);
         }
       }
@@ -227,8 +235,8 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
 
   function onFlowEvent(type, payload) {
     let projectId = null;
-    if (typeof payload.projectId === 'number') {
-      projectId = payload.projectId;
+    if (payload.projectId !== null && payload.projectId !== undefined) {
+      projectId = String(payload.projectId);
     }
     let stage = '';
     if (typeof payload.stage === 'string') {
@@ -265,7 +273,7 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       return;
     }
     if (type === 'revision.created' || type === 'revision.updated') {
-      if (payload.projectId === revisionsProjectId.value) {
+      if (sameId(payload.projectId, revisionsProjectId.value)) {
         loadRevisions(revisionsProjectId.value);
       }
       return;

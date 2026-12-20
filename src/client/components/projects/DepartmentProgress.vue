@@ -131,7 +131,7 @@ const stageLabel = computed(computeStageLabel);
         <p v-if="row.lastResult"><strong>Últim resultat:</strong> {{ row.lastResult }}</p>
         <progress :value="row.progress" max="100"></progress>
         <span>{{ formatPercent(row.progress) }}</span>
-        <small> — {{ row.taskCount }} tasques</small>
+        <small> - {{ row.taskCount }} tasques</small>
       </li>
     </ul>
     <p v-else>Aquest projecte encara no té tasques assignades a departaments.</p>
