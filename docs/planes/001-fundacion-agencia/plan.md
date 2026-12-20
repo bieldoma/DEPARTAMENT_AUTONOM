@@ -65,7 +65,7 @@ Modificar:
 | T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen | hecha |
 | T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea | hecha |
 | T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas | hecha |
-| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) | en curso |
+| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) | hecha |
 | T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico | pendiente |
 | T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado | pendiente |
 | T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API | pendiente |

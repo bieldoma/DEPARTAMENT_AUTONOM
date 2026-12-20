@@ -9,6 +9,10 @@ import { createApprovalsRoutes } from './modules/approvals/approvals.routes.js';
 import { createApprovalsService } from './modules/approvals/approvals.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
+import { createMessagesController } from './modules/messages/messages.controller.js';
+import { createMessagesRepository } from './modules/messages/messages.repository.js';
+import { createMessagesRoutes } from './modules/messages/messages.routes.js';
+import { createMessagesService } from './modules/messages/messages.service.js';
 import { createProjectsController } from './modules/projects/projects.controller.js';
 import { createProjectsRepository } from './modules/projects/projects.repository.js';
 import { createProjectsRoutes } from './modules/projects/projects.routes.js';
@@ -37,6 +41,9 @@ export function createApp(database, bus) {
     bus
   );
   app.use('/api', createProjectsRoutes(createProjectsController(projectsService)));
+
+  const messagesService = createMessagesService(createMessagesRepository(database), bus);
+  app.use('/api', createMessagesRoutes(createMessagesController(messagesService)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
