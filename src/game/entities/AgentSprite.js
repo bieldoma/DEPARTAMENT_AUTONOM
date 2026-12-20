@@ -217,11 +217,12 @@ function buildIdleCanvas(scene, manifest, sheet, idleFrames) {
     SPRITE_FRAMES_PER_DIRECTION
   );
 
+  // Cada celda se recorta a su propia caja del personaje (dentro de su cuadrado magenta):
+  // las celdas pueden estar desplazadas respecto a la rejilla de 256 px, así que usar una
+  // caja común en coordenadas de celda arrastraba calles blancas y hacía temblar el sprite.
   const cells = [];
-  let unionMinX = Infinity;
-  let unionMinY = Infinity;
-  let unionMaxX = -1;
-  let unionMaxY = -1;
+  let maxWidth = 0;
+  let maxHeight = 0;
   for (let i = 0; i < idleFrames.length; i += 1) {
     let column = idleFrames[i] % framesPerDirection;
     if (column < 0) {
@@ -232,29 +233,21 @@ function buildIdleCanvas(scene, manifest, sheet, idleFrames) {
       return null;
     }
     cells.push(cell);
-    if (cell.minX < unionMinX) {
-      unionMinX = cell.minX;
+    const cellWidth = cell.maxX - cell.minX + 1;
+    const cellHeight = cell.maxY - cell.minY + 1;
+    if (cellWidth > maxWidth) {
+      maxWidth = cellWidth;
     }
-    if (cell.minY < unionMinY) {
-      unionMinY = cell.minY;
-    }
-    if (cell.maxX > unionMaxX) {
-      unionMaxX = cell.maxX;
-    }
-    if (cell.maxY > unionMaxY) {
-      unionMaxY = cell.maxY;
+    if (cellHeight > maxHeight) {
+      maxHeight = cellHeight;
     }
   }
-  if (cells.length === 0) {
+  if (cells.length === 0 || maxWidth < 1 || maxHeight < 1) {
     return null;
   }
 
-  const unionWidth = unionMaxX - unionMinX + 1;
-  const unionHeight = unionMaxY - unionMinY + 1;
-  if (unionWidth < 1 || unionHeight < 1) {
-    return null;
-  }
-  let targetWidth = Math.round((unionWidth * AGENT_SPRITE_HEIGHT) / unionHeight);
+  const scale = AGENT_SPRITE_HEIGHT / maxHeight;
+  let targetWidth = Math.round(maxWidth * scale);
   if (targetWidth < 1) {
     targetWidth = 1;
   }
@@ -268,16 +261,32 @@ function buildIdleCanvas(scene, manifest, sheet, idleFrames) {
   }
   context.imageSmoothingEnabled = false;
   for (let i = 0; i < cells.length; i += 1) {
+    const cell = cells[i];
+    const cellWidth = cell.maxX - cell.minX + 1;
+    const cellHeight = cell.maxY - cell.minY + 1;
+    let drawWidth = Math.round(cellWidth * scale);
+    if (drawWidth < 1) {
+      drawWidth = 1;
+    }
+    let drawHeight = Math.round(cellHeight * scale);
+    if (drawHeight < 1) {
+      drawHeight = 1;
+    }
+    let drawX = Math.round(((maxWidth - cellWidth) / 2) * scale);
+    if (drawX + drawWidth > targetWidth) {
+      drawX = targetWidth - drawWidth;
+    }
+    const drawY = AGENT_SPRITE_HEIGHT - drawHeight;
     context.drawImage(
-      cells[i].canvas,
-      unionMinX,
-      unionMinY,
-      unionWidth,
-      unionHeight,
-      i * targetWidth,
-      0,
-      targetWidth,
-      AGENT_SPRITE_HEIGHT
+      cell.canvas,
+      cell.minX,
+      cell.minY,
+      cellWidth,
+      cellHeight,
+      i * targetWidth + drawX,
+      drawY,
+      drawWidth,
+      drawHeight
     );
   }
   return {
