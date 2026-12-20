@@ -1,12 +1,12 @@
 // La posición y el sprite son decoración fija; el estado viene siempre de PostgreSQL.
 const DESK_LAYOUT = {
   'CEO': { x: 160, y: 120, sprite: null },
-  'Jefe de Análisis': { x: 120, y: 300, sprite: '/assets/sprites/heads/jefe-analisis.png' },
-  'Jefe Creativo': { x: 320, y: 300, sprite: '/assets/sprites/heads/jefe-creativo.png' },
-  'Jefe de Desarrollo': { x: 520, y: 300, sprite: '/assets/sprites/heads/jefe-desarrollo.png' },
-  'Jefe de Calidad': { x: 120, y: 460, sprite: '/assets/sprites/heads/jefe-calidad.png' },
-  'Jefe de Entregas': { x: 320, y: 460, sprite: '/assets/sprites/heads/jefe-entregas.png' },
-  'Jefe de Diseño 3D': { x: 520, y: 460, sprite: '/assets/sprites/heads/jefe-diseno-3d.png' },
+  'Jefe de Análisis': { x: 120, y: 300, sprite: '/assets/sprites/agents/analisis/analisis-down.png' },
+  'Jefe Creativo': { x: 320, y: 300, sprite: '/assets/sprites/agents/creativo/creativo-down.png' },
+  'Jefe de Desarrollo': { x: 520, y: 300, sprite: '/assets/sprites/agents/desarrollo/desarrollo-down.png' },
+  'Jefe de Calidad': { x: 120, y: 460, sprite: '/assets/sprites/agents/calidad/calidad-down.png' },
+  'Jefe de Entregas': { x: 320, y: 460, sprite: '/assets/sprites/agents/entregas/entregas-down.png' },
+  'Jefe de Diseño 3D': { x: 520, y: 460, sprite: '/assets/sprites/agents/diseno-3d/diseno-3d-down.png' },
 };
 
 export function createOfficeService(repository) {
