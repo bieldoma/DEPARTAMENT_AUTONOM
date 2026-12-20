@@ -2,11 +2,11 @@
 
 `DESIGN.md` es el contrato de diseño del proyecto: resume identidad, tokens, componentes y decisiones para que desarrollo (Vue 3.5 + CSS) y 3D puedan implementar sin adivinar. Se guarda como documento del proyecto junto al brandbook.
 
-## 1. Qué extraer de Stitch y qué no
+## 1. Qué extraer de OpenDesign y qué no
 
 - **Extrae**: decisiones visuales (paleta con roles, tipografía, espaciado, radios, estilo de componentes, jerarquía de pantallas) y el flujo elegido.
-- **No vuelques**: HTML/CSS generado por Stitch con estilos inline, hex sueltos o estructura arbitraria. Se traduce a tokens semánticos pensados para `design-systems`.
-- Anota siempre qué pantalla/versión de Stitch originó cada decisión.
+- **No vuelques**: HTML/CSS generado por OpenDesign con estilos inline, hex sueltos o estructura arbitraria. Se traduce a tokens semánticos pensados para `design-systems`.
+- Anota siempre qué pantalla/versión de OpenDesign originó cada decisión.
 
 ## 2. Estructura obligatoria
 
@@ -19,7 +19,7 @@
 7. **Pantallas y flujo**: lista ordenada, qué se ve en el primer viewport, comportamiento móvil y papel del canvas 3D si existe.
 8. **Uso en Vue/CSS**: variables CSS de referencia, convención de nombres y reglas de consumo.
 9. **Decisiones y descartes**: qué se eligió, alternativas rechazadas y por qué (una línea cada una).
-10. **Pendientes y riesgos**: MCP sin configurar, piezas 3D, textos por confirmar, deuda visual asumida.
+10. **Pendientes y riesgos**: MCP sin disponibilidad, piezas 3D, textos por confirmar, deuda visual asumida.
 
 ## 3. Plantilla mínima
 
@@ -69,7 +69,7 @@ Tokens: `--button-bg`, `--button-bg-hover`, `--button-radius`, `--button-padding
 
 ## 5. Errores típicos
 
-- Pegar capturas o código de Stitch como única documentación.
+- Pegar capturas o código de OpenDesign como única documentación.
 - Tokens con nombre genérico (`--color1`) o sin rol.
 - Describir componentes sin estados ni medidas.
 - Documento desactualizado respecto a lo implementado.

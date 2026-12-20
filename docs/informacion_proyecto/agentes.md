@@ -26,4 +26,4 @@ Resumen operativo generado a partir de `.opencode/agents/` (2026-12-19). Los pro
 - `implementador` y `revisor` deben cargar la skill `codigo-biel`.
 - Solo el `tester` tiene Playwright MCP.
 - Los permisos están configurados en cada `.md`; falta probarlos en una ejecución real.
-- Pendiente de definir el acceso del departamento Creativo (Design) al MCP Google Stitch. No existe todavía un agente de diseño.
+- El departamento Creativo (Design) usa el MCP OpenDesign a través de `agente-diseno.md` (subagente con permisos `open-design*`). Requiere OpenDesign abierto con el daemon local.
