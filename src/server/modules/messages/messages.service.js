@@ -89,7 +89,12 @@ export function createMessagesService(repository, bus, changeHandler) {
         if (typeof input.reason === 'string') {
           change.reason = input.reason;
         }
-        await changeHandler(projectId, change);
+        // La revisió és un efecte secundari: un fall no pot descartar un missatge ja desat.
+        try {
+          await changeHandler(projectId, change);
+        } catch (error) {
+          console.error('No s\'ha pogut generar la revisió del missatge:', error.message);
+        }
       }
     }
     return message;
