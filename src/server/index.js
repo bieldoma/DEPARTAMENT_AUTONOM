@@ -1,13 +1,30 @@
-import express from 'express';
+import { env } from './config/env.js';
+import { pool } from './db/pool.js';
+import { runMigrations } from './db/migrate.js';
+import { createApp } from './app.js';
 
-// shortcut: puerto fijo hasta que T002 conecte config/env.js
-const port = 3000;
-const app = express();
+async function start() {
+  try {
+    await runMigrations(pool);
+  } catch (error) {
+    console.error('No s\'han pogut aplicar les migracions:', error.message);
+  }
 
-app.get('/', function onRoot(req, res) {
-  res.send('AI Agency Office');
-});
+  const app = createApp(pool);
+  const server = app.listen(env.port, function onListen() {
+    console.log(`Servidor Express en http://localhost:${env.port}`);
+  });
 
-app.listen(port, function onListen() {
-  console.log(`Servidor Express en http://localhost:${port}`);
+  async function onShutdown() {
+    server.close();
+    await pool.end();
+  }
+
+  process.on('SIGINT', onShutdown);
+  process.on('SIGTERM', onShutdown);
+}
+
+start().catch(function onStartError(error) {
+  console.error('No s\'ha pogut arrencar el servidor:', error.message);
+  process.exitCode = 1;
 });
