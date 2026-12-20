@@ -28,7 +28,7 @@ Versiones fijadas. El parche exacto se fija en `package.json` en la tarea que in
 
 - `comfy-mcp`: local, ya configurado en el `opencode.jsonc` global; ComfyUI en `127.0.0.1:8188`. Lo usa `agente-comfy`.
 - **OpenDesign MCP**: configurado en el `opencode.jsonc` global desde el plan 007 (`od mcp install opencode`; bloque `open-design`, `type: "local"`, `command: ["od", "mcp", "--daemon-url", "http://127.0.0.1:7456"]`, sin secretos). Es una herramienta para los agentes IA del departamento de Diseño (brandbook y diseño de páginas web); el backend de la app no lo usa. Requiere la app de OpenDesign (open-design.ai) abierta o `od --no-open`, con el daemon en `127.0.0.1:7456`. No tiene API key propia.
-- Lanzador `scripts\opencode-opendesign.cmd`: comprobar/arranca el daemon local de OpenDesign y después abre OpenCode con los argumentos que se le pasen. Úsalo en lugar de `opencode` (doble clic o `scripts\opencode-opendesign.cmd`) para evitar el error del MCP al abrir la sesión.
+- Lanzador `scripts\opencode-opendesign.cmd`: comprueba y arranca el daemon local de OpenDesign y después abre OpenCode con los argumentos que se le pasen. Úsalo en lugar de `opencode` (doble clic o `scripts\opencode-opendesign.cmd`) para evitar el error del MCP al abrir la sesión.
 - `blender`: local, ya configurado en el `opencode.jsonc` global (`blender-mcp.exe`, puerto 9876). Requiere Blender abierto con el add-on MCP activado. Para el departamento de Diseño 3D.
 - Playwright MCP: solo el tester.
 
