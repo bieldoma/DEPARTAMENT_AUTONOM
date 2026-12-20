@@ -1,6 +1,6 @@
 # Plan 010 — Landing de nivel estudio con la directiva del propietario
 
-- estado: en curso
+- estado: completado
 - sprint: 2 (ajuste pedido por el propietario)
 - petición del propietario: ejecutar en la app, como encargo, la directiva «Creative Web Experience Studio» (experiencia web premium 3D interactiva) para **Cafè Ona**, y que la web quede **dentro del flujo de landing de la agencia**.
 
@@ -18,10 +18,10 @@ Para que un encargo con la directiva produzca una landing de calidad estudio:
 
 | Id | Tarea | Subagente | Criterio | Estado |
 | --- | --- | --- | --- | --- |
-| T001 | Prompts por etapa con ruta del proyecto y `deliver` que respeta la landing de los agentes | implementador | Con runner `opencode`, cada etapa recibe instrucciones de su departamento y `storage/projects/<id>/`; `deliver` conserva `storage/projects/<id>/landing/index.html` si existe y usa la plantilla solo como respaldo; con runner `test` los tests existentes siguen en verde | pendiente |
-| T002 | Tests del nuevo comportamiento | tester | Tests backend que cubren prompts por etapa y el respaldo/la conservación en `deliver`; E2E en verde | pendiente |
-| T003 | Revisión | revisor | Veredicto en `logs_revisor` sin incumplimientos | pendiente |
-| T004 | CI roja de nuevo tras el plan 009 (INT-001 en CI) | implementador | Causa raíz encontrada y corregida en la app (sin tocar `base.spec.js`); CI de `main` en verde | pendiente |
+| T001 | Prompts por etapa con ruta del proyecto y `deliver` que respeta la landing de los agentes | implementador | Con runner `opencode`, cada etapa recibe instrucciones de su departamento y `storage/projects/<id>/`; `deliver` conserva `storage/projects/<id>/landing/index.html` si existe y usa la plantilla solo como respaldo; con runner `test` los tests existentes siguen en verde | hecha (commit `60dec79`, CI verde `50677084645`) |
+| T002 | Tests del nuevo comportamiento | tester | Tests backend que cubren prompts por etapa y el respaldo/la conservación en `deliver`; E2E en verde | hecha (41 tests backend; E2E 3/3) |
+| T003 | Revisión | revisor | Veredicto en `logs_revisor` sin incumplimientos | hecha (APROBADA CON NOTAS) |
+| T004 | CI roja de nuevo tras el plan 009 (INT-001 en CI) | implementador | Causa raíz encontrada y corregida en la app (sin tocar `base.spec.js`); CI de `main` en verde | hecha (fusión por `id` en `agency.store.js`; E2E 60/60; CI verde `50676523659`) |
 
 ## Archivos
 
