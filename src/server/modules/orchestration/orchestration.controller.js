@@ -8,5 +8,10 @@ export function createOrchestrationController(service) {
     res.status(200).json({ data: result });
   }
 
-  return { plan: asyncHandler(planHandler) };
+  async function encargoHandler(req, res) {
+    const result = await service.encargo(req.body);
+    res.status(200).json({ data: result });
+  }
+
+  return { plan: asyncHandler(planHandler), encargo: asyncHandler(encargoHandler) };
 }

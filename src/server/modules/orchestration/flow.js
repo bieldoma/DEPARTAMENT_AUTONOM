@@ -13,17 +13,39 @@ export const FLOW = {
   stages: FLOW_STAGES,
 };
 
-// El encargo de negocio se declara como dato; su ejecución real corresponde al plan 002.
+// Identificadores de los agentes declarados en .opencode/agents/ que lanza el runner real.
+export const DECLARED_AGENTS = {
+  ceo: 'ceo',
+  executor: 'ejecutor',
+};
+
+// El encargo de negocio se declara como dato; su ejecución real la hace runEncargo.
+// `agent` es el agente declarado que ejecuta la etapa cuando el runner es OpenCode.
 export const FLOW_TEMPLATE = {
   name: 'prompt de empresa → landing page con 3D',
   stages: [
-    { department: 'Análisis', head: 'Jefe de Análisis', title: 'Anàlisi del mercat i els requisits' },
-    { department: 'Creativo', head: 'Jefe Creativo', title: 'Direcció creativa i identitat' },
-    { department: 'Desarrollo', head: 'Jefe de Desarrollo', title: 'Desenvolupament de la landing i la integració 3D' },
-    { department: 'Calidad', head: 'Jefe de Calidad', title: 'Validació funcional i visual' },
-    { department: 'Entregas', head: 'Jefe de Entregas', title: 'Documentació i entrega final' },
-    { department: 'Diseño 3D', head: 'Jefe de Diseño 3D', title: 'Modelat i optimització de l\'escena 3D' },
+    { department: 'Análisis', head: 'Jefe de Análisis', agent: 'jefe-analisis', title: 'Anàlisi del mercat i els requisits' },
+    { department: 'Creativo', head: 'Jefe Creativo', agent: 'agente-diseno', title: 'Direcció creativa i identitat' },
+    { department: 'Desarrollo', head: 'Jefe de Desarrollo', agent: 'jefe-desarrollo', title: 'Desenvolupament de la landing i la integració 3D' },
+    { department: 'Calidad', head: 'Jefe de Calidad', agent: 'jefe-calidad', title: 'Validació funcional i visual' },
+    { department: 'Entregas', head: 'Jefe de Entregas', agent: 'jefe-entregas', title: 'Documentació i entrega final' },
+    { department: 'Diseño 3D', head: 'Jefe de Diseño 3D', agent: 'agente-3d', title: 'Modelat i optimització de l\'escena 3D' },
   ],
 };
+
+// Etapa en la que el CEO clasifica un cambio pedido por el propietario.
+export const REVIEW_STAGE = 'revision';
+
+// Si el runner no nombra el departamento, se deduce de las palabras del cambio.
+export const CHANGE_DEPARTMENT_KEYWORDS = [
+  { department: 'Diseño 3D', keywords: ['3d', 'glb', 'model', 'escena', 'blender', 'llum', 'camara', 'animacio'] },
+  { department: 'Creativo', keywords: ['color', 'brand', 'logo', 'disseny', 'tipografia', 'estil', 'imatge'] },
+  { department: 'Desarrollo', keywords: ['codi', 'script', 'html', 'css', 'javascript', 'web', 'landing', 'boto', 'formulari'] },
+  { department: 'Calidad', keywords: ['prova', 'test', 'validacio', 'error', 'bug', 'revisio'] },
+  { department: 'Entregas', keywords: ['document', 'entrega', 'readme'] },
+  { department: 'Análisis', keywords: ['mercat', 'requisit', 'analisi', 'competencia'] },
+];
+
+export const DEFAULT_CHANGE_DEPARTMENT = 'Desarrollo';
 
 export const OWNER = 'owner';

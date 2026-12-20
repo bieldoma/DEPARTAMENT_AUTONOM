@@ -29,3 +29,5 @@ Departamento Creativo: dirección creativa, identidad y brandbook, y diseño vis
 ## Estado actual
 
 Sin implementar. Documentación base creada el 2026-12-19.
+
+2026-12-20 — plan 002-landing-3d (sprint 2): MCP local `stitch` (`@_davideast/stitch-mcp proxy`, clave solo por `{env:STITCH_API_KEY}`) en la configuración global de OpenCode y agente declarado `.opencode/agents/agente-diseno.md` (subagent, `opencode-go/deepseek-v4.1-flash#high`, permisos `stitch*`, sin shell ni delegación). Módulo `src/server/modules/design/` (`design.service.js`, `design.controller.js`, `design.routes.js`) cableado en `app.js`: `POST /api/projects/:id/design` con tipo `brand` o `design` guarda el brandbook en `storage/projects/<id>/brand/` y los diseños en `storage/projects/<id>/design/` (valida nombre de archivo, `../` devuelve 400 `VALIDATION_ERROR`, responde 201). `storage/` ignorado por git. Pendiente del propietario: autenticar Stitch (`npx @_davideast/stitch-mcp init` o `STITCH_API_KEY`).

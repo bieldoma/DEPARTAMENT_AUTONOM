@@ -14,6 +14,12 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const loading = ref(false);
   const error = ref('');
   const connected = ref(false);
+  const flowStage = ref('');
+  const flowProjectId = ref(null);
+  const ceoUpdate = ref('');
+  const encargoProjectId = ref(null);
+  const revisions = ref([]);
+  const revisionsProjectId = ref(null);
 
   function setError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -25,6 +31,14 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
 
   function setConnected(value) {
     connected.value = value;
+  }
+
+  // Los ids BIGINT llegan como string desde PostgreSQL; se comparan siempre como texto.
+  function sameId(left, right) {
+    if (left === null || left === undefined || right === null || right === undefined) {
+      return false;
+    }
+    return String(left) === String(right);
   }
 
   async function loadAgents() {
@@ -65,7 +79,7 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       const list = (await api.listTasks(projectId)) || [];
       const otherTasks = [];
       for (let i = 0; i < tasks.value.length; i += 1) {
-        if (tasks.value[i].projectId !== Number(projectId)) {
+        if (!sameId(tasks.value[i].projectId, projectId)) {
           otherTasks.push(tasks.value[i]);
         }
       }
@@ -159,17 +173,54 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     messages.value.push(message);
   }
 
-  async function sendMessage(body) {
+  async function sendMessage(body, projectId) {
     error.value = '';
     if (conversationId.value === null) {
       throw new Error('No hi ha una conversa amb el CEO.');
     }
-    const created = await api.createMessage(conversationId.value, {
-      body: body,
-      senderType: 'owner',
-    });
+    const input = { body: body, senderType: 'owner' };
+    const targetId = Number(projectId);
+    if (Number.isInteger(targetId) && targetId > 0) {
+      input.projectId = targetId;
+    }
+    const created = await api.createMessage(conversationId.value, input);
     appendMessage(created);
     return created;
+  }
+
+  // L'encàrrec crea el projecte i la conversa del CEO; refrescamos ambdues llistes.
+  async function createEncargo(prompt) {
+    error.value = '';
+    const result = await api.createEncargo({ prompt: prompt });
+    await loadProjects();
+    await loadConversations();
+    if (result && result.conversation) {
+      conversationId.value = result.conversation.id;
+    }
+    await loadMessages();
+    if (result && result.project) {
+      encargoProjectId.value = result.project.id;
+    }
+    let taskCount = 0;
+    if (result && Array.isArray(result.tasks)) {
+      taskCount = result.tasks.length;
+    }
+    ceoUpdate.value = 'Encàrrec acceptat. He repartit ' + taskCount
+      + ' tasques entre els departaments i he lliurat la landing.';
+    return result;
+  }
+
+  async function loadRevisions(rawId) {
+    const id = Number(rawId);
+    if (!Number.isInteger(id) || id <= 0) {
+      return;
+    }
+    revisionsProjectId.value = id;
+    try {
+      revisions.value = (await api.listRevisions(id)) || [];
+    } catch (err) {
+      setError(err);
+    }
   }
 
   function upsertById(items, incoming) {
@@ -182,8 +233,49 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     items.push(incoming);
   }
 
+  function onFlowEvent(type, payload) {
+    let projectId = null;
+    if (payload.projectId !== null && payload.projectId !== undefined) {
+      projectId = String(payload.projectId);
+    }
+    let stage = '';
+    if (typeof payload.stage === 'string') {
+      stage = payload.stage;
+    }
+    flowProjectId.value = projectId;
+    flowStage.value = stage;
+    if (type === 'flow.deliver') {
+      ceoUpdate.value = 'Encàrrec lliurat: la landing i l\'escena 3D són enllestides.';
+      return;
+    }
+    if (type === 'flow.revision') {
+      let text = 'El CEO ha assignat el canvi';
+      if (typeof payload.department === 'string' && payload.department.length > 0) {
+        text += ' a ' + payload.department;
+      }
+      if (typeof payload.version === 'number') {
+        text += ' (v' + payload.version + ')';
+      }
+      ceoUpdate.value = text + '.';
+      return;
+    }
+    if (type === 'flow.error' || type === 'flow.blocked') {
+      ceoUpdate.value = 'Hi ha hagut un problema en executar l\'encàrrec.';
+    }
+  }
+
   function handleEvent(type, payload) {
     if (!payload || typeof payload !== 'object') {
+      return;
+    }
+    if (type.indexOf('flow.') === 0) {
+      onFlowEvent(type, payload);
+      return;
+    }
+    if (type === 'revision.created' || type === 'revision.updated') {
+      if (sameId(payload.projectId, revisionsProjectId.value)) {
+        loadRevisions(revisionsProjectId.value);
+      }
       return;
     }
     if (type === 'task.updated') {
@@ -222,6 +314,12 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     loading,
     error,
     connected,
+    flowStage,
+    flowProjectId,
+    ceoUpdate,
+    encargoProjectId,
+    revisions,
+    revisionsProjectId,
     setError,
     setConnected,
     loadAll,
@@ -236,6 +334,8 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     createProject,
     createTask,
     sendMessage,
+    createEncargo,
+    loadRevisions,
     handleEvent,
   };
 });

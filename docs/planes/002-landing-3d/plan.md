@@ -1,6 +1,6 @@
 # Plan 002 — Flujo real: prompt de empresa → landing con 3D (sprint 2)
 
-- estado: pendiente de aprobación
+- estado: completado
 - sprint: 2
 
 ## Alcance
@@ -51,17 +51,17 @@ Modificar:
 
 ## Tareas
 
-| Id | Tarea | Subagente | Spec | Criterio de aceptación |
-| --- | --- | --- | --- | --- |
-| T001 | Runner real de OpenCode | implementador | [001](specs/001_runner-opencode.md) | `run()` lanza un agente declarado por OpenCode y devuelve su texto; los tests usan el runner de prueba |
-| T002 | Google Stitch MCP y agente de diseño | implementador | [002](specs/002_stitch-diseno.md) | MCP configurado; `agente-diseno.md` con permiso al MCP; brandbook de prueba guardado |
-| T003 | Blender MCP, agente 3D y modelo glTF | implementador | [003](specs/003_blender-3d.md) | `agente-3d.md` con permiso `blender*`; modelo `.glb` de prueba guardado |
-| T004 | Plantilla de landing con Three.js | implementador | [004](specs/004_landing-threejs.md) | La plantilla carga el `.glb` y renderiza la escena en Playwright |
-| T005 | Flujo completo prompt → landing con 3D | implementador | [005](specs/005_flujo-landing-3d.md) | `POST /api/encargos` recorre el flujo y deja landing, entregable y progreso por departamento |
-| T006 | Cambios por prompt del propietario | implementador | [006](specs/006_cambios-por-prompt.md) | Un mensaje al CEO registra la revisión, la asigna al departamento y genera una nueva versión |
-| T007 | Interfaz de progreso por departamento y chat | implementador | [007](specs/007_ui-progreso-depto.md) | Estado y último resultado de cada departamento en tiempo real; chat para encargar y pedir cambios |
-| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-2.md) | Todos los tests de la tabla pasan |
-| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` |
+| Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
+| --- | --- | --- | --- | --- | --- |
+| T001 | Runner real de OpenCode | implementador | [001](specs/001_runner-opencode.md) | `run()` lanza un agente declarado por OpenCode y devuelve su texto; los tests usan el runner de prueba | hecha |
+| T002 | Google Stitch MCP y agente de diseño | implementador | [002](specs/002_stitch-diseno.md) | MCP configurado; `agente-diseno.md` con permiso al MCP; brandbook de prueba guardado | hecha |
+| T003 | Blender MCP, agente 3D y modelo glTF | implementador | [003](specs/003_blender-3d.md) | `agente-3d.md` con permiso `blender*`; modelo `.glb` de prueba guardado | hecha (desviación: `.glb` por Blender headless, MCP bloqueado) |
+| T004 | Plantilla de landing con Three.js | implementador | [004](specs/004_landing-threejs.md) | La plantilla carga el `.glb` y renderiza la escena en Playwright | hecha |
+| T005 | Flujo completo prompt → landing con 3D | implementador | [005](specs/005_flujo-landing-3d.md) | `POST /api/encargos` recorre el flujo y deja landing, entregable y progreso por departamento | hecha |
+| T006 | Cambios por prompt del propietario | implementador | [006](specs/006_cambios-por-prompt.md) | Un mensaje al CEO registra la revisión, la asigna al departamento y genera una nueva versión | hecha |
+| T007 | Interfaz de progreso por departamento y chat | implementador | [007](specs/007_ui-progreso-depto.md) | Estado y último resultado de cada departamento en tiempo real; chat para encargar y pedir cambios | hecha |
+| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-2.md) | Todos los tests de la tabla pasan | hecha |
+| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | hecha |
 
 ## Modelos por rol
 

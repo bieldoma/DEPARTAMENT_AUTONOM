@@ -11,6 +11,12 @@ import { createApprovalsRoutes } from './modules/approvals/approvals.routes.js';
 import { createApprovalsService } from './modules/approvals/approvals.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
+import { createDesignController } from './modules/design/design.controller.js';
+import { createDesignRoutes } from './modules/design/design.routes.js';
+import { createDesignService } from './modules/design/design.service.js';
+import { createDesign3DController } from './modules/design-3d/design-3d.controller.js';
+import { createDesign3DRoutes } from './modules/design-3d/design-3d.routes.js';
+import { createDesign3DService } from './modules/design-3d/design-3d.service.js';
 import { createMessagesController } from './modules/messages/messages.controller.js';
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
@@ -22,6 +28,7 @@ import { createProjectsController } from './modules/projects/projects.controller
 import { createProjectsRepository } from './modules/projects/projects.repository.js';
 import { createProjectsRoutes } from './modules/projects/projects.routes.js';
 import { createProjectsService } from './modules/projects/projects.service.js';
+import { createRevisionsRepository } from './modules/projects/revisions.repository.js';
 import { createTasksRepository } from './modules/projects/tasks.repository.js';
 import { errorHandler, notFoundHandler } from './shared/errors.js';
 
@@ -43,16 +50,35 @@ export function createApp(database, bus, options) {
   const projectsService = createProjectsService(
     createProjectsRepository(database),
     createTasksRepository(database),
-    bus
+    bus,
+    createRevisionsRepository(database)
   );
   app.use('/api', createProjectsRoutes(createProjectsController(projectsService)));
 
-  const messagesService = createMessagesService(createMessagesRepository(database), bus);
+  const designService = createDesignService(projectsService);
+  app.use('/api', createDesignRoutes(createDesignController(designService)));
+
+  const design3DService = createDesign3DService(projectsService);
+  app.use('/api', createDesign3DRoutes(createDesign3DController(design3DService)));
+
+  // El servicio de mensajes dispara las revisiones; el de orchestration se crea después
+  // porque necesita el servicio de mensajes para abrir la conversación del encargo.
+  let orchestrationService = null;
+
+  function dispatchChange(projectId, change) {
+    if (orchestrationService === null) {
+      return null;
+    }
+    return orchestrationService.requestChange(projectId, change);
+  }
+
+  const messagesService = createMessagesService(createMessagesRepository(database), bus, dispatchChange);
   app.use('/api', createMessagesRoutes(createMessagesController(messagesService)));
 
-  const orchestrationService = createOrchestrationService({
+  orchestrationService = createOrchestrationService({
     projectsService,
     agentsService,
+    messagesService,
     bus,
     runner: options && options.runner,
   });

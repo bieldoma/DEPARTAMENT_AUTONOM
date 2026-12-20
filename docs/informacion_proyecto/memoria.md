@@ -1,6 +1,6 @@
 # Memoria del proyecto
 
-- Estado: sprint 1 completado (plan 001-fundacion-agencia)
+- Estado: sprint 2 completado (plan 002-landing-3d)
 - Fecha: 2026-12-20
 
 ## Repo
@@ -18,8 +18,8 @@
 ## Planes de cambio
 
 - [001-fundacion-agencia](planes/001-fundacion-agencia/plan.md) — sprint 1 — **completado** (rama `plan/001-fundacion-agencia`)
+- [002-landing-3d](planes/002-landing-3d/plan.md) — sprint 2 — **completado** (rama `plan/002-landing-3d`)
 - Resto, pendientes de aprobación:
-- [002-landing-3d](planes/002-landing-3d/plan.md) — sprint 2
 - [003-oficina-base](planes/003-oficina-base/plan.md) — sprint 3
 - [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4
 - [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) — sprint 5
@@ -29,3 +29,4 @@
 
 <!-- Una línea por plan cerrado. -->
 - 2026-12-20 — [001-fundacion-agencia](planes/001-fundacion-agencia/plan.md) (sprint 1): base Express + PostgreSQL + WebSocket, agentes declarados (CEO, 6 jefes, ejecutor) y seed, módulos projects, approvals, messages y orchestration (flujo con runner inyectable), frontend Vue 3 + Pinia (dashboard, agentes, proyectos, chat CEO) y tests (15 Vitest + INT-001 Playwright).
+- 2026-12-20 — [002-landing-3d](planes/002-landing-3d/plan.md) (sprint 2): runner real de OpenCode, MCP Stitch y Blender con agentes `agente-diseno` y `agente-3d`, módulos design y design-3d, plantilla de landing con Three.js, flujo `POST /api/encargos` con `FLOW_TEMPLATE`, revisiones por prompt al CEO (migración `003_revisions.sql`) y progreso por departamento en la interfaz; tests (23 Vitest + 3 E2E Playwright).

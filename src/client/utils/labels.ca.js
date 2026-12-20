@@ -19,6 +19,8 @@ const TASK_STATUSES = {
   pending: 'Pendent',
   hecha: 'Feta',
   done: 'Feta',
+  doing: 'En curs',
+  reabierta: 'Reoberta',
   in_progress: 'En curs',
   blocked: 'Bloquejada',
   review: 'En revisió',
@@ -37,6 +39,21 @@ const PROJECT_STATUSES = {
 const AGENT_TYPES = { ceo: 'CEO', head: 'Cap de departament', subagent: 'Subagent' };
 const PRIORITIES = { low: 'Baixa', medium: 'Mitjana', high: 'Alta' };
 const SENDERS = { owner: 'Propietari', agent: 'Agent' };
+const REVISION_STATUSES = {
+  pending: 'Pendent',
+  in_progress: 'En curs',
+  done: 'Feta',
+  blocked: 'Bloquejada',
+};
+const FLOW_STAGES = {
+  intake: 'Recepció de l\'encàrrec',
+  plan: 'Pla de treball',
+  delegate: 'Delegació',
+  execute: 'Execució',
+  validate: 'Validació',
+  deliver: 'Lliurament',
+  revision: 'Revisió',
+};
 
 function lookup(labels, value, fallback) {
   if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(labels, value)) {
@@ -67,6 +84,14 @@ export function priorityLabel(priority) {
 
 export function senderLabel(senderType) {
   return lookup(SENDERS, senderType, 'Remitent desconegut');
+}
+
+export function revisionStatusLabel(status) {
+  return lookup(REVISION_STATUSES, status, 'Estat desconegut');
+}
+
+export function flowStageLabel(stage) {
+  return lookup(FLOW_STAGES, stage, 'En curs');
 }
 
 export function departmentName(departments, departmentId) {

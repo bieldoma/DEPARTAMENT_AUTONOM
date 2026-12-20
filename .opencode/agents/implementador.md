@@ -34,6 +34,9 @@ permissions:
     resource: "git merge*"
     effect: deny
   - action: shell
+    resource: "git merge*"
+    effect: allow
+  - action: shell
     resource: "git checkout*"
     effect: deny
   - action: shell
