@@ -58,19 +58,19 @@ Modificar:
 
 ## Tareas
 
-| Id | Tarea | Subagente | Spec | Criterio de aceptación |
-| --- | --- | --- | --- | --- |
-| T001 | Estructura, dependencias y scripts | implementador | [001](specs/001_estructura-proyecto.md) | `npm run test:backend`, `npm run test:e2e` y `npm run dev` definidos; Vite y Express arrancan |
-| T002 | Core: Express, config, PostgreSQL y migración 001 | implementador | [002](specs/002_core-postgres.md) | `/api/health` responde ok con BD; migración idempotente |
-| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen |
-| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea |
-| T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas |
-| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) |
-| T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico |
-| T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado |
-| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API |
-| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan |
-| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves |
+| Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
+| --- | --- | --- | --- | --- | --- |
+| T001 | Estructura, dependencias y scripts | implementador | [001](specs/001_estructura-proyecto.md) | `npm run test:backend`, `npm run test:e2e` y `npm run dev` definidos; Vite y Express arrancan | hecha |
+| T002 | Core: Express, config, PostgreSQL y migración 001 | implementador | [002](specs/002_core-postgres.md) | `/api/health` responde ok con BD; migración idempotente | hecha |
+| T003 | Agentes declarados: 8 `.md` y seed de departamentos y agentes | implementador | [003](specs/003_agentes-declarados.md) | `GET /api/agents` devuelve CEO + 6 jefes; los `.md` existen | en curso |
+| T004 | Realtime: bus y WebSocket | implementador | [004](specs/004_realtime.md) | Un cliente WS recibe el evento al crear o cambiar una tarea | pendiente |
+| T005 | Projects: proyectos, tareas, subtareas, dependencias y progreso | implementador | [005](specs/005_projects.md) | API completa y progreso calculado desde las tareas | pendiente |
+| T006 | Approvals: modelo y API | implementador | [006](specs/006_approvals.md) | Crear, listar y resolver autorizaciones (pendiente/aprobada/rechazada) | pendiente |
+| T007 | Messages: chat CEO, mensajes e historial | implementador | [007](specs/007_messages.md) | Conversaciones y mensajes persistidos; historial cronológico | pendiente |
+| T008 | Orchestration: flujo declarado y runner inyectable | implementador | [008](specs/008_orchestration-flujo.md) | Flujo probado con runner falso; flujo "prompt empresa → landing con 3D" declarado | pendiente |
+| T009 | Frontend Vue 3 + Pinia: dashboard, agentes, proyectos y chat CEO | implementador | [009](specs/009_frontend-base.md) | Las cuatro vistas funcionan contra la API | pendiente |
+| T010 | Tests del sprint (Vitest + Playwright) | tester | [010](specs/010_tests-sprint-1.md) | Todos los tests de la tabla pasan | pendiente |
+| T011 | Revisión final del sprint | revisor | [011](specs/011_revision.md) | Veredicto en `logs_revisor`; sin incumplimientos graves | pendiente |
 
 ## Modelos por rol
 
