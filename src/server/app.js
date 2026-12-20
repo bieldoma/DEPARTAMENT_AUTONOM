@@ -5,6 +5,11 @@ import { createAgentsRoutes } from './modules/agents/agents.routes.js';
 import { createAgentsService } from './modules/agents/agents.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
+import { createProjectsController } from './modules/projects/projects.controller.js';
+import { createProjectsRepository } from './modules/projects/projects.repository.js';
+import { createProjectsRoutes } from './modules/projects/projects.routes.js';
+import { createProjectsService } from './modules/projects/projects.service.js';
+import { createTasksRepository } from './modules/projects/tasks.repository.js';
 import { errorHandler, notFoundHandler } from './shared/errors.js';
 
 export function createApp(database, bus) {
@@ -14,6 +19,13 @@ export function createApp(database, bus) {
 
   const agentsService = createAgentsService(createAgentsRepository(database), bus);
   app.use('/api', createAgentsRoutes(createAgentsController(agentsService)));
+
+  const projectsService = createProjectsService(
+    createProjectsRepository(database),
+    createTasksRepository(database),
+    bus
+  );
+  app.use('/api', createProjectsRoutes(createProjectsController(projectsService)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
