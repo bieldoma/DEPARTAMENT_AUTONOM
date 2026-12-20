@@ -1,6 +1,6 @@
 # Plan 009 — CI en rojo (INT-001) y diagnóstico del runner real
 
-- estado: en curso
+- estado: completado
 - sprint: 2 (ajuste tras fusionar el plan 008)
 - petición del propietario: quiere ver el diseño generado con OpenDesign; para eso el flujo real debe terminar y la CI debe estar en verde.
 
@@ -14,11 +14,11 @@
 | Id | Tarea | Subagente | Criterio | Estado |
 | --- | --- | --- | --- | --- |
 | T001 | Arreglar CI roja (INT-001 en CI) | implementador | La CI de `main` pasa en verde con la corrección en la app, sin tocar `tests/e2e/base.spec.js` ni debilitar aserciones | hecha (`playwright.config.js` `workers: 1`, causa: `afterEach` de un test borraba la BD del otro) |
-| T002 | Revisión del fix de CI | revisor | Veredicto en `logs_revisor` sin incumplimientos | pendiente |
+| T002 | Revisión del fix de CI | revisor | Veredicto en `logs_revisor` sin incumplimientos | hecha (APROBADA CON NOTAS) |
 | T003 | Diagnóstico del runner real `opencode` | implementador | Log en `logs_implementador` con evidencia (comandos, tiempos, salidas) de por qué `opencode run --agent <agente>` no termina en 300 s y qué haría falta para que funcione | hecha (causa: `opencode run` espera EOF en stdin; con `stdin.end()` los agentes responden en 1,7–3,1 s) |
-| T004 | Revisión del diagnóstico | revisor | Veredicto en `logs_revisor` | pendiente |
-| T005 | Arreglar `opencode-runner.js`: `spawn` con `stdin.end()` | implementador | Con `ORCHESTRATION_RUNNER=opencode` una ejecución de `run("ceo", …)` devuelve la respuesta en segundos (sin colgarse en stdin); timeout con `taskkill /T /F` en Windows; mensajes en catalán; tests backend en verde | pendiente |
-| T006 | Tests del runner real | tester | Tests de backend que cubren `spawn` + `stdin.end()` y el timeout/kill (con proceso simulado) | pendiente |
+| T004 | Revisión del diagnóstico | revisor | Veredicto en `logs_revisor` | hecha (APROBADA CON NOTAS) |
+| T005 | Arreglar `opencode-runner.js`: `spawn` con `stdin.end()` | implementador | Con `ORCHESTRATION_RUNNER=opencode` una ejecución de `run("ceo", …)` devuelve la respuesta en segundos (sin colgarse en stdin); timeout con `taskkill /T /F` en Windows; mensajes en catalán; tests backend en verde | hecha (llamada real `ceo`: 2589 ms; backend 30/30) |
+| T006 | Tests del runner real | tester | Tests de backend que cubren `spawn` + `stdin.end()` y el timeout/kill (con proceso simulado) | hecha (38 tests backend; E2E 3/3) |
 
 ## Archivos
 
