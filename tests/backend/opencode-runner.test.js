@@ -1,4 +1,4 @@
-// Tests del timeout configurable del runner real: se intercepta node:child_process para no lanzar OpenCode.
+// Tests del timeout configurable del runner real: se intercepta node:child_process.spawn para no lanzar OpenCode.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { run } from '../../src/server/modules/orchestration/opencode-runner.js';
@@ -8,11 +8,41 @@ const execState = vi.hoisted(function createExecState() {
 });
 
 vi.mock('node:child_process', function mockChildProcess() {
-  function execFile(command, args, options, callback) {
-    execState.calls.push({ command: command, args: args, options: options });
-    callback(null, { stdout: "Resposta de l'agent\n", stderr: '' });
+  function createEmitter() {
+    const handlers = {};
+    function on(type, handler) {
+      if (!Object.prototype.hasOwnProperty.call(handlers, type)) {
+        handlers[type] = [];
+      }
+      handlers[type].push(handler);
+    }
+    function emit(type, value) {
+      const list = handlers[type] || [];
+      for (let i = 0; i < list.length; i += 1) {
+        list[i](value);
+      }
+    }
+    return { on: on, emit: emit };
   }
-  return { execFile: execFile };
+
+  function spawn(command, args, options) {
+    execState.calls.push({ command: command, args: args, options: options });
+    const events = createEmitter();
+    const child = {
+      pid: 4242,
+      stdin: { end: function end() {} },
+      stdout: createEmitter(),
+      stderr: createEmitter(),
+      on: events.on,
+    };
+    queueMicrotask(function onNext() {
+      child.stdout.emit('data', Buffer.from("Resposta de l'agent\n"));
+      events.emit('close', 0);
+    });
+    return child;
+  }
+
+  return { spawn: spawn };
 });
 
 describe('runner real d\'OpenCode: timeout configurable', function () {
