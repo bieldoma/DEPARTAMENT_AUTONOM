@@ -11,6 +11,9 @@ import { createApprovalsRoutes } from './modules/approvals/approvals.routes.js';
 import { createApprovalsService } from './modules/approvals/approvals.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
+import { createDesignController } from './modules/design/design.controller.js';
+import { createDesignRoutes } from './modules/design/design.routes.js';
+import { createDesignService } from './modules/design/design.service.js';
 import { createMessagesController } from './modules/messages/messages.controller.js';
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
@@ -46,6 +49,9 @@ export function createApp(database, bus, options) {
     bus
   );
   app.use('/api', createProjectsRoutes(createProjectsController(projectsService)));
+
+  const designService = createDesignService(projectsService);
+  app.use('/api', createDesignRoutes(createDesignController(designService)));
 
   const messagesService = createMessagesService(createMessagesRepository(database), bus);
   app.use('/api', createMessagesRoutes(createMessagesController(messagesService)));
