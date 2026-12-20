@@ -1,15 +1,32 @@
 // Servicio de orchestration: recorre el flujo declarado con el runner inyectable y deja trazabilidad.
 
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { HttpError } from '../../shared/http-error.js';
 import { parseId } from '../../shared/validate.js';
-import { FLOW, FLOW_TEMPLATE, FLOW_STAGES, OWNER } from './flow.js';
+import { DECLARED_AGENTS, FLOW, FLOW_TEMPLATE, FLOW_STAGES, OWNER } from './flow.js';
 import { createRunner } from './runner.js';
 import { buildTrace, findAgentByName, findAgentIdByName, withTrace } from './utils/trace.js';
 
 const EXECUTOR = 'ejecutor';
 const TASK_DONE = 'hecha';
+const TASK_DOING = 'doing';
 const TASK_REOPENED = 'reabierta';
+const TASK_BLOCKED = 'bloqueada';
 const PROJECT_DELIVERED = 'delivered';
+const MAX_ATTEMPTS = 2;
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const templatesDir = path.resolve(currentDir, '../../../../templates/landing');
+const projectsDir = path.resolve(currentDir, '../../../../storage/projects');
+const LANDING_ASSETS = ['styles.css', 'scene.js'];
+const MODEL_PATH = '../3d/model.glb';
+const DEFAULT_SERVICES = [
+  'Disseny de marca i identitat visual',
+  'Experiències 3D interactives',
+  'Desenvolupament web a mida',
+];
 
 function readError(response) {
   if (response && typeof response.error === 'string' && response.error.length > 0) {
@@ -18,10 +35,34 @@ function readError(response) {
   return 'Error desconegut';
 }
 
+function readResult(response) {
+  if (response && typeof response.result === 'string') {
+    return response.result;
+  }
+  return '';
+}
+
+function collectDepartments(stages) {
+  const departments = [];
+  for (let i = 0; i < stages.length; i += 1) {
+    departments.push(stages[i].department);
+  }
+  return departments;
+}
+
+function collectAgents(stages) {
+  const agents = [];
+  for (let i = 0; i < stages.length; i += 1) {
+    agents.push(stages[i].agent);
+  }
+  return agents;
+}
+
 export function createOrchestrationService(options) {
   const config = options || {};
   const projectsService = config.projectsService;
   const agentsService = config.agentsService;
+  const messagesService = config.messagesService;
   const bus = config.bus;
   const runner = createRunner(config.runner);
 
@@ -76,7 +117,7 @@ export function createOrchestrationService(options) {
       return { status: 'done', tasks: [] };
     }
     if (response.status === 'error') {
-      emit('flow.error', withTrace({
+      emit('error', withTrace({
         stage, projectId, taskId, agentName, error: readError(response),
       }, buildTrace(OWNER, agentName)));
     }
@@ -92,6 +133,82 @@ export function createOrchestrationService(options) {
       }
     }
     return prompt;
+  }
+
+  // Escapa el prompt antes de inyectarlo en la plantilla HTML: es entrada del propietario.
+  function escapeHtml(value) {
+    let text = '';
+    if (typeof value === 'string') {
+      text = value;
+    }
+    const replacements = [
+      { from: '&', to: '&amp;' },
+      { from: '<', to: '&lt;' },
+      { from: '>', to: '&gt;' },
+      { from: '"', to: '&quot;' },
+      { from: "'", to: '&#39;' },
+    ];
+    for (let i = 0; i < replacements.length; i += 1) {
+      text = text.split(replacements[i].from).join(replacements[i].to);
+    }
+    return text;
+  }
+
+  function shorten(text, maximum) {
+    let value = '';
+    if (typeof text === 'string') {
+      value = text.trim();
+    }
+    if (value.length <= maximum) {
+      return value;
+    }
+    return value.slice(0, maximum - 1) + '…';
+  }
+
+  function fillMarkers(template, values) {
+    let output = template;
+    const keys = Object.keys(values);
+    for (let i = 0; i < keys.length; i += 1) {
+      output = output.split('{{' + keys[i] + '}}').join(values[keys[i]]);
+    }
+    return output;
+  }
+
+  function landingValues(prompt) {
+    return {
+      NOM_EMPRESA: escapeHtml(shorten(prompt, 48)),
+      TITOL_HERO: escapeHtml(shorten(prompt, 70)),
+      TEXT_HERO: escapeHtml('Landing generada a partir del teu encàrrec: ' + prompt),
+      SERVEI_1: escapeHtml(DEFAULT_SERVICES[0]),
+      SERVEI_2: escapeHtml(DEFAULT_SERVICES[1]),
+      SERVEI_3: escapeHtml(DEFAULT_SERVICES[2]),
+      CONTACTE: escapeHtml('Escriu-nos i parlem del teu projecte.'),
+      MODEL_GLB: MODEL_PATH,
+    };
+  }
+
+  async function writeLanding(projectId, prompt) {
+    const directory = path.join(projectsDir, String(projectId), 'landing');
+    await mkdir(directory, { recursive: true });
+    const template = await readFile(path.join(templatesDir, 'index.html'), 'utf8');
+    await writeFile(path.join(directory, 'index.html'), fillMarkers(template, landingValues(prompt)), 'utf8');
+    for (let i = 0; i < LANDING_ASSETS.length; i += 1) {
+      const asset = await readFile(path.join(templatesDir, LANDING_ASSETS[i]), 'utf8');
+      await writeFile(path.join(directory, LANDING_ASSETS[i]), asset, 'utf8');
+    }
+    return {
+      path: 'storage/projects/' + projectId + '/landing',
+      files: ['index.html'].concat(LANDING_ASSETS),
+      model: MODEL_PATH,
+    };
+  }
+
+  function departmentIdByName(agents, stage) {
+    const head = findAgentByName(agents, stage.head);
+    if (head !== null) {
+      return head.departmentId;
+    }
+    return null;
   }
 
   async function runFlow(rawId, input) {
@@ -220,9 +337,180 @@ export function createOrchestrationService(options) {
     };
   }
 
+  // Ejecuta FLOW_TEMPLATE de extremo a extremo: proyecto, conversación con el CEO, tareas por
+  // departamento, ejecución con los agentes declarados, validación, landing y entrega.
+  async function runEncargo(input) {
+    const prompt = readPrompt(input, '');
+    if (prompt.length === 0) {
+      throw new HttpError(400, 'VALIDATION_ERROR', "L'encàrrec és obligatori.");
+    }
+
+    const project = await projectsService.createFromPrompt(prompt);
+    let conversation = null;
+    if (messagesService && typeof messagesService.createConversation === 'function') {
+      conversation = await messagesService.createConversation({
+        type: 'ceo',
+        projectId: project.id,
+        title: 'Encàrrec: ' + shorten(prompt, 48),
+      });
+      if (typeof messagesService.createMessage === 'function') {
+        await messagesService.createMessage(conversation.id, { body: prompt });
+      }
+    }
+
+    const agents = await listAgents();
+    const stages = FLOW_TEMPLATE.stages;
+    const stageKeys = [];
+    for (let i = 0; i < FLOW_STAGES.length; i += 1) {
+      stageKeys.push(FLOW_STAGES[i].key);
+    }
+
+    // intake: el propietario entrega el encargo al CEO.
+    await setAgentStatus(agents, 'CEO', 'working');
+    emit('intake', withTrace(
+      { stage: 'intake', projectId: project.id, prompt },
+      buildTrace(OWNER, DECLARED_AGENTS.ceo)
+    ));
+
+    // plan: el CEO analiza y reparte el encargo entre los departamentos declarados.
+    const plan = await callRunner(DECLARED_AGENTS.ceo, prompt, 'plan', project.id, null);
+    const planLines = [];
+    for (let i = 0; i < stages.length; i += 1) {
+      planLines.push(stages[i].department + ': ' + stages[i].title);
+    }
+    await projectsService.update(project.id, { plan: planLines.join('\n') });
+    emit('plan', withTrace(
+      {
+        stage: 'plan',
+        projectId: project.id,
+        analysis: readResult(plan),
+        departments: collectDepartments(stages),
+      },
+      buildTrace(OWNER, DECLARED_AGENTS.ceo)
+    ));
+
+    // delegate: una tarea por departamento, asignada a su agente declarado.
+    const tasks = [];
+    for (let i = 0; i < stages.length; i += 1) {
+      const stage = stages[i];
+      const task = await projectsService.createTask(project.id, {
+        title: stage.title,
+        description: stage.department,
+        priority: 'medium',
+        departmentId: departmentIdByName(agents, stage),
+        requestedBy: OWNER,
+        executedBy: stage.agent,
+      });
+      tasks.push(task);
+    }
+    for (let i = 0; i < stages.length; i += 1) {
+      await setAgentStatus(agents, stages[i].head, 'working');
+      await projectsService.updateTask(tasks[i].id, { status: TASK_DOING, executedBy: stages[i].agent });
+    }
+    emit('delegate', withTrace(
+      { stage: 'delegate', projectId: project.id, taskIds: collectIds(tasks), agents: collectAgents(stages) },
+      buildTrace(OWNER, DECLARED_AGENTS.ceo)
+    ));
+
+    // execute: cada agente ejecuta su parte; un fallo reabre la tarea y se reintenta una vez.
+    const results = [];
+    for (let i = 0; i < stages.length; i += 1) {
+      const stage = stages[i];
+      let task = tasks[i];
+      let response = null;
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+        response = await callRunner(stage.agent, prompt, 'execute', project.id, task.id);
+        if (response.status !== 'error') {
+          break;
+        }
+        if (attempt < MAX_ATTEMPTS) {
+          task = await projectsService.updateTask(task.id, {
+            status: TASK_REOPENED,
+            result: readError(response),
+          });
+          emit('retry', withTrace(
+            { stage: 'execute', projectId: project.id, taskId: task.id, agentName: stage.agent, attempt },
+            buildTrace(OWNER, stage.agent)
+          ));
+        }
+      }
+      let status = TASK_DONE;
+      let result = readResult(response);
+      if (result.length === 0) {
+        result = 'Execució correcta.';
+      }
+      if (response.status === 'error') {
+        status = TASK_BLOCKED;
+        result = readError(response);
+        await setAgentStatus(agents, stage.head, 'blocked');
+        emit('blocked', withTrace(
+          { stage: 'execute', projectId: project.id, taskId: task.id, agentName: stage.agent },
+          buildTrace(OWNER, stage.agent)
+        ));
+      }
+      task = await projectsService.updateTask(task.id, { status, result, executedBy: stage.agent });
+      tasks[i] = task;
+      results.push(result);
+    }
+    emit('execute', withTrace(
+      { stage: 'execute', projectId: project.id, taskIds: collectIds(tasks), results },
+      buildTrace(OWNER, DECLARED_AGENTS.executor)
+    ));
+
+    // validate: el jefe de departamento revisa el resultado y cierra la tarea.
+    let validatedBy = null;
+    for (let i = 0; i < stages.length; i += 1) {
+      if (tasks[i].status !== TASK_DONE) {
+        continue;
+      }
+      const stage = stages[i];
+      await setAgentStatus(agents, stage.head, 'reviewing');
+      await callRunner(stage.agent, prompt, 'validate', project.id, tasks[i].id);
+      tasks[i] = await projectsService.updateTask(tasks[i].id, {
+        status: TASK_DONE,
+        validatedBy: stage.head,
+        result: 'Validat pel responsable de departament.',
+      });
+      if (validatedBy === null) {
+        validatedBy = stage.head;
+      }
+      await setAgentStatus(agents, stage.head, 'finished');
+    }
+    emit('validate', withTrace(
+      { stage: 'validate', projectId: project.id, taskIds: collectIds(tasks) },
+      buildTrace(OWNER, DECLARED_AGENTS.executor, validatedBy)
+    ));
+
+    // deliver: la landing se ensambla junto al modelo 3D y el CEO presenta la entrega.
+    const landing = await writeLanding(project.id, prompt);
+    const delivered = await projectsService.update(project.id, { status: PROJECT_DELIVERED });
+    await setAgentStatus(agents, 'CEO', 'finished');
+    emit('deliver', withTrace(
+      {
+        stage: 'deliver',
+        projectId: project.id,
+        status: delivered.status,
+        taskIds: collectIds(tasks),
+        landing: landing.path,
+      },
+      buildTrace(OWNER, DECLARED_AGENTS.ceo, validatedBy)
+    ));
+
+    return {
+      project: delivered,
+      conversation,
+      tasks,
+      stages: stageKeys,
+      landing,
+      progress: delivered.progress,
+      status: PROJECT_DELIVERED,
+      trace: buildTrace(OWNER, DECLARED_AGENTS.executor, validatedBy),
+    };
+  }
+
   function getFlow() {
     return { stages: FLOW.stages, template: FLOW_TEMPLATE };
   }
 
-  return { getFlow, runFlow, plan: runFlow };
+  return { getFlow, runFlow, runEncargo, plan: runFlow, encargo: runEncargo };
 }

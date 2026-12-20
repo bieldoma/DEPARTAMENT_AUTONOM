@@ -48,6 +48,19 @@ export function createProjectsService(projectsRepository, tasksRepository, bus) 
     return project;
   }
 
+  // El encargo al CEO se convierte en proyecto: el prompt da nombre, descripción y requisitos.
+  async function createFromPrompt(rawPrompt) {
+    let prompt = '';
+    if (typeof rawPrompt === 'string') {
+      prompt = rawPrompt.trim();
+    }
+    let name = prompt;
+    if (prompt.length > 60) {
+      name = prompt.slice(0, 59) + '…';
+    }
+    return create({ name, description: prompt, requirements: prompt });
+  }
+
   async function update(rawId, input) {
     const id = requireId(rawId);
     const result = validateProjectUpdate(input);
@@ -112,5 +125,5 @@ export function createProjectsService(projectsRepository, tasksRepository, bus) 
     return task;
   }
 
-  return { list, getById, create, update, listTasks, createTask, updateTask, removeTask };
+  return { list, getById, create, createFromPrompt, update, listTasks, createTask, updateTask, removeTask };
 }

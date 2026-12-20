@@ -65,6 +65,7 @@ export function createApp(database, bus, options) {
   const orchestrationService = createOrchestrationService({
     projectsService,
     agentsService,
+    messagesService,
     bus,
     runner: options && options.runner,
   });
