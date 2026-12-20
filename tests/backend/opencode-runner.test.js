@@ -1,0 +1,93 @@
+// Tests del timeout configurable del runner real: se intercepta node:child_process para no lanzar OpenCode.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { run } from '../../src/server/modules/orchestration/opencode-runner.js';
+
+const execState = vi.hoisted(function createExecState() {
+  return { calls: [] };
+});
+
+vi.mock('node:child_process', function mockChildProcess() {
+  function execFile(command, args, options, callback) {
+    execState.calls.push({ command: command, args: args, options: options });
+    callback(null, { stdout: "Resposta de l'agent\n", stderr: '' });
+  }
+  return { execFile: execFile };
+});
+
+describe('runner real d\'OpenCode: timeout configurable', function () {
+  let previousTimeout = '';
+
+  beforeEach(function onBeforeEach() {
+    previousTimeout = process.env.ORCHESTRATION_TIMEOUT_MS;
+    delete process.env.ORCHESTRATION_TIMEOUT_MS;
+    execState.calls.length = 0;
+  });
+
+  afterEach(function onAfterEach() {
+    if (typeof previousTimeout === 'string') {
+      process.env.ORCHESTRATION_TIMEOUT_MS = previousTimeout;
+    } else {
+      delete process.env.ORCHESTRATION_TIMEOUT_MS;
+    }
+    execState.calls.length = 0;
+  });
+
+  it('T001-sense ORCHESTRATION_TIMEOUT_MS usa el defecte de 300000 ms', async function () {
+    const result = await run('ceo', 'Hola', { stage: 'plan' });
+
+    expect(execState.calls.length).toBe(1);
+    expect(execState.calls[0].command).toBe('opencode');
+    expect(execState.calls[0].args).toEqual(['run', '--agent', 'ceo', 'Hola']);
+    expect(execState.calls[0].options.timeout).toBe(300000);
+    expect(result.status).toBe('done');
+    expect(result.agentName).toBe('ceo');
+    expect(result.stage).toBe('plan');
+    expect(result.result).toBe("Resposta de l'agent");
+  });
+
+  it('T001-usa el valor vàlid d\'ORCHESTRATION_TIMEOUT_MS en cada execució', async function () {
+    const values = ['1000', '45000', '299999'];
+
+    for (let i = 0; i < values.length; i += 1) {
+      process.env.ORCHESTRATION_TIMEOUT_MS = values[i];
+      execState.calls.length = 0;
+
+      const result = await run('ceo', 'Hola', {});
+
+      expect(result.status).toBe('done');
+      expect(execState.calls.length).toBe(1);
+      expect(execState.calls[0].options.timeout).toBe(Number(values[i]));
+    }
+  });
+
+  it('T001-un valor buit o invàlid cau al defecte de 300000 ms', async function () {
+    const values = ['', '   ', 'abc', '0', '-5', '1.5'];
+
+    for (let i = 0; i < values.length; i += 1) {
+      process.env.ORCHESTRATION_TIMEOUT_MS = values[i];
+      execState.calls.length = 0;
+
+      const result = await run('ceo', 'Hola', {});
+
+      expect(result.status).toBe('done');
+      expect(execState.calls.length).toBe(1);
+      expect(execState.calls[0].options.timeout).toBe(300000);
+    }
+  });
+
+  it('T001-aplica el sostre de 600000 ms', async function () {
+    const values = ['600000', '600001', '9999999'];
+
+    for (let i = 0; i < values.length; i += 1) {
+      process.env.ORCHESTRATION_TIMEOUT_MS = values[i];
+      execState.calls.length = 0;
+
+      const result = await run('ceo', 'Hola', {});
+
+      expect(result.status).toBe('done');
+      expect(execState.calls.length).toBe(1);
+      expect(execState.calls[0].options.timeout).toBe(600000);
+    }
+  });
+});
