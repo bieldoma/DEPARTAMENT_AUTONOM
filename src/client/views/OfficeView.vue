@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue';
 import { useOfficeStore } from '../stores/office.store.js';
+import { navigate } from '../router/index.js';
 import {
   createOfficeGame,
   destroyOfficeGame,
@@ -14,8 +15,9 @@ let game = null;
 let unsubscribeEvents = null;
 let unsubscribeSelection = null;
 
-function onAgentSelection(agentId) {
-  officeStore.selectAgent(agentId);
+async function onAgentSelection(agentId) {
+  await officeStore.selectAgent(agentId);
+  navigate('/agent');
 }
 
 function onOfficeEvent(message) {

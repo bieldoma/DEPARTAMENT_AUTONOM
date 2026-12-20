@@ -15,6 +15,7 @@ import AgentsView from './views/AgentsView.vue';
 import ProjectsView from './views/ProjectsView.vue';
 import CeoChatView from './views/CeoChatView.vue';
 import OfficeView from './views/OfficeView.vue';
+import AgentDetailView from './views/AgentDetailView.vue';
 
 const store = useAgencyStore();
 const mainElement = ref(null);
@@ -112,6 +113,7 @@ onBeforeUnmount(onBeforeUnmountApp);
     <AgentsView v-else-if="routeName === 'agents'" />
     <ProjectsView v-else-if="routeName === 'projects'" />
     <OfficeView v-else-if="routeName === 'office'" />
+    <AgentDetailView v-else-if="routeName === 'agent-detail'" />
     <CeoChatView v-else />
   </main>
 </template>
