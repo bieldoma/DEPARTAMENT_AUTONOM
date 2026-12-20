@@ -1,0 +1,90 @@
+# 001 — Tests del sprint 3 (backend de la oficina i INT-003)
+
+- Plan: 003-oficina-base
+- Tarea: T008
+- Agente: tester (deepseek-v4.1-flash high)
+- Fecha: 2026-12-20
+- Intento: 1 de 2
+
+## Qué se hizo
+
+Escribí los dos tests que asigna la tabla de tests de `plan.md` para T008 y los ejecuté completos:
+
+- `tests/backend/office.test.js` (`T003-`): `GET /api/office/state` contra PostgreSQL real (`agency_test`).
+- `tests/e2e/office.spec.js` (`INT-003-`): la vista `/office` monta el canvas Phaser, los 6 jefes responden al clic y abren la ficha.
+
+Todo pasa: backend 12 archivos / 43 tests; e2e 4/4 (incluido `INT-003-`).
+
+También levanté backend (puerto 3000) y Vite dev (puerto 5173) en segundo plano y verifiqué la oficina en un navegador real (Chrome vía Browser MCP):
+**URL exacta abierta: `http://localhost:5173/office`**.
+
+## Por qué
+
+- Los tests siguen el patrón existente: `startTestServer`/`closeTestServer` y `testPool` de `tests/backend/helpers/db.js`, y `playwright.config.js` (`baseURL http://localhost:3000`, `webServer` con `npm run build && npm run start`, BD `agency_test`).
+- En `office.test.js`:
+  - El primer test comprueba las 8 salas (despacho del CEO, 6 departamentos desde la tabla `departments`, sala de reuniones), los puestos y los 6 jefes con departamento, sala, posición, sprite y estado comparado con la fila real de `agents`. Bloquea con `SELECT ... FOR SHARE` las filas de agentes mientras compara para que los otros archivos de backend que reinician estados en paralelo no provoquen falsos fallos; el `afterEach` hace `ROLLBACK`.
+  - El segundo test inserta un agente de prueba con estado `reviewing`, comprueba que el endpoint lo devuelve con ese estado, lo cambia en PostgreSQL a `blocked` y comprueba que el endpoint refleja el cambio; lo borra en `afterEach`. Así el estado real de la BD queda verificado sin tocar los agentes semilla.
+  - El CEO se comprueba solo si el endpoint lo devuelve (hoy lo devuelve: sala `ceo-office`, `department: null`, estado real y puesto). No se exige en la spec.
+- En `office.spec.js`: Phaser dibuja en `<canvas>` dentro de `#office-canvas`, sin rol ni nombre accesible; se localiza con CSS y se comprueba `width === 960`. Se registran `pageerror`/`console.error` y se exige que queden vacíos. Para comprobar los 6 jefes de forma conductual se pulsa cada sprite en sus coordenadas de escena de `OfficeLayout.js` (el clic se reintenta con `expect.poll` hasta que aparece `/agent`, sin pausas fijas), se verifica la ficha (`h1 "Fitxa de l'agent"`, `h2` con el nombre y `Departament: <departamento>`) y se vuelve a la oficina con «Torna a l'oficina». El timeout del test se sube a 120 s por los 6 ciclos de carga de texturas.
+- Playwright MCP no está expuesto en este entorno (como ya pasó en el plan 002). La verificación en navegador real se hizo con Browser MCP sobre Chrome y la prueba versionada con Chromium de Playwright (`npm run test:e2e`).
+
+## Archivos
+
+- creado: `tests/backend/office.test.js`
+- creado: `tests/e2e/office.spec.js`
+- creado: `docs/planes/003-oficina-base/logs/logs_tester/001_tests-sprint-3.md`
+- leído: `docs/planes/003-oficina-base/specs/008_tests-sprint-3.md`, `docs/planes/003-oficina-base/plan.md`, `AGENTS.md`, `workflow.md`, `docs/informacion_proyecto/convenciones.md`, `stack.md`, `estructura-sprint-3.md`
+- leído: `src/server/modules/office/*`, `src/client/views/OfficeView.vue`, `AgentDetailView.vue`, `src/client/Router`, `src/client/stores/office.store.js`, `src/game/*`, `src/server/app.js`, `src/server/index.js`, `playwright.config.js`, `vite.config.js`, `vitest.config.js`, `public/assets/office-manifest.json`
+- leído: `tests/backend/helpers/db.js`, `tests/backend/agents.test.js`, `tests/e2e/base.spec.js`, `tests/e2e/landing-3d.spec.js`, log del tester del plan 002
+- sin cambios: `src/**`, `plan.md` (la modificación de `plan.md` en `git status` es previa del orquestador, no mía)
+
+## Comandos ejecutados
+
+1. `npx vitest run tests/backend/office.test.js` → `PASS (2) FAIL (0)`.
+2. `npm run test:backend` → `Test Files 12 passed (12) · Tests 43 passed (43)` (2.39 s). Incluye los 2 tests nuevos `T003-`.
+3. `$env:DATABASE_URL='postgres://agency:agency@localhost:5432/agency_test'; npx playwright test tests/e2e/office.spec.js --reporter=line` → `PASS (1) FAIL (0)` (19.9 s).
+4. `$env:DATABASE_URL='postgres://agency:agency@localhost:5432/agency_test'; npm run test:e2e` → `4 passed (28.6 s)`:
+   - `✓ INT-001-recórre el panell, els agents, els projectes i el xat amb el CEO`
+   - `✓ INT-002-la landing generada es obre amb el canvas WebGL i sense errors de consola`
+   - `✓ T007-llança l'encàrrec des del xat, mostra el progrés per departament i registra la revisió`
+   - `✓ INT-003-la oficina carrega el canvas Phaser amb els 6 caps i obre la fitxa en seleccionar-ne un` (13.3 s)
+5. `node --check tests/backend/office.test.js` y `node --check tests/e2e/office.spec.js` → OK.
+6. Comprobación de limpieza en `agency_test`: 7 agentes (solo los semilla), todos `available`; sin filas de prueba.
+
+## Verificación en navegador · INT-003 · 2026-12-20
+
+- Rol: tester (Playwright MCP no disponible en este entorno; verificación con Browser MCP sobre Chrome real y con Chromium de Playwright en `npm run test:e2e`)
+- URL: **http://localhost:5173/office** (Vite dev server con proxy `/api` y `/ws` al backend `http://localhost:3000`, BD `agency` con los estados reales: CEO `working`, Jefe de Análisis `reviewing`, resto `working`)
+- Criterio: la vista oficina carga el canvas Phaser con los 6 jefes y al seleccionar uno se abre la ficha
+- Pasos:
+  1. Abrir `http://localhost:5173/office` en Chrome (Browser MCP); título `Oficina — Agència`.
+  2. Comprobar el canvas: `#office-canvas canvas`, 960×640 internos, rectángulo visible ~980×653, `h1` «Oficina».
+  3. Hacer clic real (mousedown/mouseup) en el sprite de «Jefe de Análisis» (coordenadas de escena 165, 356 sobre el canvas).
+  4. Comprobar navegación a `http://localhost:5173/agent` y ficha (`h2` «Jefe de Análisis»); volver a `http://localhost:5173/office`.
+  5. Recorrer el canvas (scroll) y capturar pantalla: 6 jefes en sus puestos (Anàlisi, Creatiu, Desenvolupament, Qualitat, Lliuraments, Disseny 3D); dejé la pestaña en `http://localhost:5173/office` arriba.
+- Esperado: canvas Phaser visible con los 6 jefes y ficha al seleccionar.
+- Observado: todo lo esperado; el test automático `INT-003-` además selecciona los 6 jefes uno a uno y comprueba nombre y departamento en la ficha, sin errores de consola ni de página.
+- Evidencia: capturas del canvas con las 6 salas/jefes, URL `http://localhost:5173/agent` tras la selección y salida `PASS` de los tests.
+- Veredicto: **PASA**
+
+## Resultado
+
+Criterio de aceptación: **cumplido**.
+
+- Tabla de tests del plan:
+  - `tests/backend/office.test.js` → 2/2 pasan; suite backend 12 archivos / 43 tests en verde.
+  - `tests/e2e/office.spec.js` (`INT-003-`) → 1/1 pasa; suite e2e 4/4 en verde.
+- Servidores dejados en segundo plano para el usuario:
+  - Backend Express: `http://localhost:3000` (escucha en `::`, PID 42984), lanzado con `DATABASE_URL=postgres://agency:agency@localhost:5432/agency`.
+  - Vite dev: `http://localhost:5173` (escucha en `::1`, PID 41388), comando `npx vite --port 5173 --strictPort`.
+  - Oficina abierta: `http://localhost:5173/office`. Si se cierra el proceso de OpenCode, los procesos en segundo plano pueden terminar; para relanzarlos: `$env:DATABASE_URL='postgres://agency:agency@localhost:5432/agency'; node src/server/index.js` y `npx vite --port 5173 --strictPort`.
+- No hice commit ni push (permisos del rol tester lo prohíben). Rutas a commitear en `plan/003-oficina-base`:
+  - `tests/backend/office.test.js`
+  - `tests/e2e/office.spec.js`
+  - `docs/planes/003-oficina-base/logs/logs_tester/001_tests-sprint-3.md`
+
+## Problemas y pendientes
+
+- En la captura de Chrome se observan barras verticales blancas junto a varios jefes (Creatiu, Desenvolupament, Lliuraments, Disseny 3D), probablemente calles blancas de los spritesheets de T001 que la clave de croma/magenta de `AgentSprite.js` no elimina y entran en el recorte. No afecta al criterio de T008 (los jefes aparecen y son seleccionables y los tests pasan); lo dejo anotado para valoración del revisor/implementador.
+- En local, `npm run test:e2e` requiere `DATABASE_URL` de `agency_test` porque el entorno hereda otra `DATABASE_URL` (`iatrading_test`); en CI no está definida y `playwright.config.js` usa `agency_test` por defecto, como en planes anteriores.
+- Playwright MCP no está disponible en este entorno; se sustituyó por Browser MCP (Chrome) para el avistamiento real y por Chromium de Playwright para el test versionado.

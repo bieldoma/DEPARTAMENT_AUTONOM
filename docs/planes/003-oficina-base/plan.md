@@ -54,9 +54,9 @@ Modificar:
 | T004 | Escena Phaser: mapa y salas | agente-phaser | [004](specs/004_escena-phaser.md) | Se dibujan despacho del CEO, 6 departamentos y sala de reuniones | hecha (verificada en código; phaser y publicDir pendientes en T006) |
 | T005 | 6 jefes en reposo y selección | agente-phaser | [005](specs/005_jefes-phaser.md) | Los 6 jefes aparecen en su puesto, en reposo, y emiten el evento de selección | hecha (verificada en código; pendiente prueba en navegador) |
 | T006 | Vista oficina en Vue y alternancia | implementador | [006](specs/006_vista-oficina.md) | `Office.vue` monta el canvas y se alterna con las vistas de gestión | hecha (build OK; phaser instalado y publicDir configurado) |
-| T007 | Ficha de agente | implementador | [007](specs/007_ficha-agente.md) | Al seleccionar un agente se muestran todos los campos de la ficha | en curso |
-| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-3.md) | Todos los tests de la tabla pasan | pendiente |
-| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | pendiente |
+| T007 | Ficha de agente | implementador | [007](specs/007_ficha-agente.md) | Al seleccionar un agente se muestran todos los campos de la ficha | hecha (12 campos; build OK; sin verificar en navegador) |
+| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-3.md) | Todos los tests de la tabla pasan | hecha (43 tests backend + 4 E2E en verde; avistamiento real en http://localhost:5173/office) |
+| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | en curso |
 
 ## Modelos por rol
 
