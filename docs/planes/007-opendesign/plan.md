@@ -20,9 +20,10 @@ Sustituir el MCP Google Stitch (`stitch`, `@_davideast/stitch-mcp`) por el MCP O
 
 | Id | Tarea | Subagente | Criterio | Estado |
 | --- | --- | --- | --- | --- |
-| T001 | MCP OpenDesign, agente de diseño y skill migrada | implementador | `opencode.jsonc` sin `stitch` y con `opendesign` válido; `agente-diseno.md` con permisos del MCP OpenDesign; skill `opendesign` sin referencias a Stitch; docs vivas actualizadas | pendiente |
+| T001 | MCP OpenDesign, agente de diseño y skill migrada | implementador | `opencode.jsonc` sin `stitch` y con `opendesign` válido; `agente-diseno.md` con permisos del MCP OpenDesign; skill `opendesign` sin referencias a Stitch; docs vivas actualizadas | hecha |
 | T002 | Revisión | revisor | Veredicto en `logs_revisor` sin incumplimientos | pendiente |
-| T003 | Script de arranque: abrir OpenCode con OpenDesign en marcha | implementador | Un lanzador comprueba/arranca el daemon de OpenDesign (como Docker) antes de abrir OpenCode; documentado en el log | pendiente |
+| T003 | Script de arranque: abrir OpenCode con OpenDesign en marcha | implementador | Un lanzador comprueba/arranca el daemon de OpenDesign (como Docker) antes de abrir OpenCode; documentado en el log | hecha |
+| T004 | MCP `open-design` operativo: shim `od` en PATH y URL real del daemon | implementador | El servidor MCP configurado en `opencode.jsonc` arranca, responde al handshake MCP y lista sus herramientas | pendiente |
 
 ## Archivos
 
