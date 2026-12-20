@@ -33,4 +33,19 @@ export const FLOW_TEMPLATE = {
   ],
 };
 
+// Etapa en la que el CEO clasifica un cambio pedido por el propietario.
+export const REVIEW_STAGE = 'revision';
+
+// Si el runner no nombra el departamento, se deduce de las palabras del cambio.
+export const CHANGE_DEPARTMENT_KEYWORDS = [
+  { department: 'Diseño 3D', keywords: ['3d', 'glb', 'model', 'escena', 'blender', 'llum', 'camara', 'animacio'] },
+  { department: 'Creativo', keywords: ['color', 'brand', 'logo', 'disseny', 'tipografia', 'estil', 'imatge'] },
+  { department: 'Desarrollo', keywords: ['codi', 'script', 'html', 'css', 'javascript', 'web', 'landing', 'boto', 'formulari'] },
+  { department: 'Calidad', keywords: ['prova', 'test', 'validacio', 'error', 'bug', 'revisio'] },
+  { department: 'Entregas', keywords: ['document', 'entrega', 'readme'] },
+  { department: 'Análisis', keywords: ['mercat', 'requisit', 'analisi', 'competencia'] },
+];
+
+export const DEFAULT_CHANGE_DEPARTMENT = 'Desarrollo';
+
 export const OWNER = 'owner';

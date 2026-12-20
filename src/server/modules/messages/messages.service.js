@@ -5,13 +5,23 @@ import { parseId } from '../../shared/validate.js';
 import { mapConversation, validateConversationInput } from './conversation.model.js';
 import { mapMessage, validateMessageInput } from './message.model.js';
 
-export function createMessagesService(repository, bus) {
+export function createMessagesService(repository, bus, changeHandler) {
   function requireId(rawId) {
     const id = parseId(rawId);
     if (id === null) {
       throw new HttpError(400, 'VALIDATION_ERROR', "L'identificador no és vàlid.");
     }
     return id;
+  }
+
+  function readProjectId(input) {
+    if (input && Object.prototype.hasOwnProperty.call(input, 'projectId')) {
+      const id = Number(input.projectId);
+      if (Number.isInteger(id) && id > 0) {
+        return id;
+      }
+    }
+    return null;
   }
 
   function emit(type, payload) {
@@ -63,6 +73,25 @@ export function createMessagesService(repository, bus) {
     }
     const message = mapMessage(await repository.createMessage(id, result.data));
     emit('message.created', message);
+    // Solo un mensaje del propietario puede pedir un cambio; las respuestas del CEO no.
+    if (changeHandler && message.senderType === 'owner' && typeof repository.findConversationById === 'function') {
+      const conversation = await repository.findConversationById(id);
+      let projectId = null;
+      if (conversation && conversation.project_id !== null) {
+        projectId = conversation.project_id;
+      }
+      const explicitProjectId = readProjectId(input);
+      if (explicitProjectId !== null) {
+        projectId = explicitProjectId;
+      }
+      if (projectId !== null) {
+        const change = { prompt: message.body };
+        if (typeof input.reason === 'string') {
+          change.reason = input.reason;
+        }
+        await changeHandler(projectId, change);
+      }
+    }
     return message;
   }
 

@@ -19,6 +19,10 @@ export function createProjectsController(service) {
     res.status(200).json({ data: await service.update(req.params.id, req.body) });
   }
 
+  async function listRevisionsHandler(req, res) {
+    res.status(200).json({ data: await service.listRevisions(req.params.id) });
+  }
+
   async function listTasksHandler(req, res) {
     res.status(200).json({ data: await service.listTasks(req.params.id) });
   }
@@ -40,6 +44,7 @@ export function createProjectsController(service) {
     getById: asyncHandler(getByIdHandler),
     create: asyncHandler(createHandler),
     update: asyncHandler(updateHandler),
+    listRevisions: asyncHandler(listRevisionsHandler),
     listTasks: asyncHandler(listTasksHandler),
     createTask: asyncHandler(createTaskHandler),
     updateTask: asyncHandler(updateTaskHandler),

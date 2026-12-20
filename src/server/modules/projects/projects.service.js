@@ -3,9 +3,17 @@
 import { HttpError } from '../../shared/http-error.js';
 import { parseId } from '../../shared/validate.js';
 import { mapProject, validateProjectInput, validateProjectUpdate } from './project.model.js';
+import { mapRevision, validateRevisionInput } from './revision.model.js';
 import { mapTask, validateTaskInput, validateTaskUpdate } from './task.model.js';
 
-export function createProjectsService(projectsRepository, tasksRepository, bus) {
+const REVISION_UPDATE_FIELDS = {
+  departmentId: 'department_id',
+  taskId: 'task_id',
+  status: 'status',
+  artifactPath: 'artifact_path',
+};
+
+export function createProjectsService(projectsRepository, tasksRepository, bus, revisionsRepository) {
   function requireId(rawId) {
     const id = parseId(rawId);
     if (id === null) {
@@ -59,6 +67,53 @@ export function createProjectsService(projectsRepository, tasksRepository, bus) 
       name = prompt.slice(0, 59) + '…';
     }
     return create({ name, description: prompt, requirements: prompt });
+  }
+
+  async function listRevisions(rawId) {
+    const id = requireId(rawId);
+    await getById(id);
+    if (!revisionsRepository) {
+      return [];
+    }
+    const rows = await revisionsRepository.listByProject(id);
+    const revisions = [];
+    for (let i = 0; i < rows.length; i += 1) {
+      revisions.push(mapRevision(rows[i]));
+    }
+    return revisions;
+  }
+
+  async function createRevision(rawProjectId, input) {
+    const projectId = requireId(rawProjectId);
+    await getById(projectId);
+    const result = validateRevisionInput(input);
+    if (!result.valid) {
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Les dades de la revisió no són vàlides.', result.fields);
+    }
+    const data = result.data;
+    data.version = await revisionsRepository.nextVersion(projectId);
+    const revision = mapRevision(await revisionsRepository.create(projectId, data));
+    emit('revision.created', revision);
+    return revision;
+  }
+
+  async function updateRevision(rawId, input) {
+    const id = requireId(rawId);
+    const data = {};
+    const keys = Object.keys(REVISION_UPDATE_FIELDS);
+    for (let i = 0; i < keys.length; i += 1) {
+      const key = keys[i];
+      if (Object.prototype.hasOwnProperty.call(input, key)) {
+        data[REVISION_UPDATE_FIELDS[key]] = input[key];
+      }
+    }
+    const row = await revisionsRepository.update(id, data);
+    if (row === null) {
+      throw new HttpError(404, 'NOT_FOUND', 'La revisió no existeix.');
+    }
+    const revision = mapRevision(row);
+    emit('revision.updated', revision);
+    return revision;
   }
 
   async function update(rawId, input) {
@@ -125,5 +180,18 @@ export function createProjectsService(projectsRepository, tasksRepository, bus) 
     return task;
   }
 
-  return { list, getById, create, createFromPrompt, update, listTasks, createTask, updateTask, removeTask };
+  return {
+    list,
+    getById,
+    create,
+    createFromPrompt,
+    update,
+    listTasks,
+    createTask,
+    updateTask,
+    removeTask,
+    listRevisions,
+    createRevision,
+    updateRevision,
+  };
 }

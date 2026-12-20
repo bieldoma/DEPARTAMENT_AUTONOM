@@ -1,12 +1,19 @@
 // Servicio de orchestration: recorre el flujo declarado con el runner inyectable y deja trazabilidad.
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { HttpError } from '../../shared/http-error.js';
 import { parseId } from '../../shared/validate.js';
-import { DECLARED_AGENTS, FLOW, FLOW_TEMPLATE, FLOW_STAGES, OWNER } from './flow.js';
+import {
+  CHANGE_DEPARTMENT_KEYWORDS,
+  DEFAULT_CHANGE_DEPARTMENT,
+  DECLARED_AGENTS,
+  FLOW,
+  FLOW_TEMPLATE,
+  FLOW_STAGES,
+  OWNER,
+  REVIEW_STAGE,
+} from './flow.js';
 import { createRunner } from './runner.js';
+import { landingExists, shorten, writeLanding } from './utils/landing.js';
 import { buildTrace, findAgentByName, findAgentIdByName, withTrace } from './utils/trace.js';
 
 const EXECUTOR = 'ejecutor';
@@ -16,17 +23,6 @@ const TASK_REOPENED = 'reabierta';
 const TASK_BLOCKED = 'bloqueada';
 const PROJECT_DELIVERED = 'delivered';
 const MAX_ATTEMPTS = 2;
-
-const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const templatesDir = path.resolve(currentDir, '../../../../templates/landing');
-const projectsDir = path.resolve(currentDir, '../../../../storage/projects');
-const LANDING_ASSETS = ['styles.css', 'scene.js'];
-const MODEL_PATH = '../3d/model.glb';
-const DEFAULT_SERVICES = [
-  'Disseny de marca i identitat visual',
-  'Experiències 3D interactives',
-  'Desenvolupament web a mida',
-];
 
 function readError(response) {
   if (response && typeof response.error === 'string' && response.error.length > 0) {
@@ -133,74 +129,6 @@ export function createOrchestrationService(options) {
       }
     }
     return prompt;
-  }
-
-  // Escapa el prompt antes de inyectarlo en la plantilla HTML: es entrada del propietario.
-  function escapeHtml(value) {
-    let text = '';
-    if (typeof value === 'string') {
-      text = value;
-    }
-    const replacements = [
-      { from: '&', to: '&amp;' },
-      { from: '<', to: '&lt;' },
-      { from: '>', to: '&gt;' },
-      { from: '"', to: '&quot;' },
-      { from: "'", to: '&#39;' },
-    ];
-    for (let i = 0; i < replacements.length; i += 1) {
-      text = text.split(replacements[i].from).join(replacements[i].to);
-    }
-    return text;
-  }
-
-  function shorten(text, maximum) {
-    let value = '';
-    if (typeof text === 'string') {
-      value = text.trim();
-    }
-    if (value.length <= maximum) {
-      return value;
-    }
-    return value.slice(0, maximum - 1) + '…';
-  }
-
-  function fillMarkers(template, values) {
-    let output = template;
-    const keys = Object.keys(values);
-    for (let i = 0; i < keys.length; i += 1) {
-      output = output.split('{{' + keys[i] + '}}').join(values[keys[i]]);
-    }
-    return output;
-  }
-
-  function landingValues(prompt) {
-    return {
-      NOM_EMPRESA: escapeHtml(shorten(prompt, 48)),
-      TITOL_HERO: escapeHtml(shorten(prompt, 70)),
-      TEXT_HERO: escapeHtml('Landing generada a partir del teu encàrrec: ' + prompt),
-      SERVEI_1: escapeHtml(DEFAULT_SERVICES[0]),
-      SERVEI_2: escapeHtml(DEFAULT_SERVICES[1]),
-      SERVEI_3: escapeHtml(DEFAULT_SERVICES[2]),
-      CONTACTE: escapeHtml('Escriu-nos i parlem del teu projecte.'),
-      MODEL_GLB: MODEL_PATH,
-    };
-  }
-
-  async function writeLanding(projectId, prompt) {
-    const directory = path.join(projectsDir, String(projectId), 'landing');
-    await mkdir(directory, { recursive: true });
-    const template = await readFile(path.join(templatesDir, 'index.html'), 'utf8');
-    await writeFile(path.join(directory, 'index.html'), fillMarkers(template, landingValues(prompt)), 'utf8');
-    for (let i = 0; i < LANDING_ASSETS.length; i += 1) {
-      const asset = await readFile(path.join(templatesDir, LANDING_ASSETS[i]), 'utf8');
-      await writeFile(path.join(directory, LANDING_ASSETS[i]), asset, 'utf8');
-    }
-    return {
-      path: 'storage/projects/' + projectId + '/landing',
-      files: ['index.html'].concat(LANDING_ASSETS),
-      model: MODEL_PATH,
-    };
   }
 
   function departmentIdByName(agents, stage) {
@@ -508,9 +436,159 @@ export function createOrchestrationService(options) {
     };
   }
 
+  function findStageByDepartment(departmentName) {
+    const stages = FLOW_TEMPLATE.stages;
+    for (let i = 0; i < stages.length; i += 1) {
+      if (stages[i].department === departmentName) {
+        return stages[i];
+      }
+    }
+    return null;
+  }
+
+  function findStageByKeywords(prompt) {
+    const lower = prompt.toLowerCase();
+    for (let i = 0; i < CHANGE_DEPARTMENT_KEYWORDS.length; i += 1) {
+      const rule = CHANGE_DEPARTMENT_KEYWORDS[i];
+      for (let j = 0; j < rule.keywords.length; j += 1) {
+        if (lower.indexOf(rule.keywords[j]) !== -1) {
+          return findStageByDepartment(rule.department);
+        }
+      }
+    }
+    return findStageByDepartment(DEFAULT_CHANGE_DEPARTMENT);
+  }
+
+  // El CEO propone el departamento; si el runner no lo nombra, se deduce del cambio.
+  function resolveChangeStage(decision, prompt, agents) {
+    let stage = null;
+    if (decision && typeof decision.department === 'string') {
+      stage = findStageByDepartment(decision.department.trim());
+    }
+    if (stage === null && decision && typeof decision.departmentId === 'number') {
+      const stages = FLOW_TEMPLATE.stages;
+      for (let i = 0; i < stages.length; i += 1) {
+        const head = findAgentByName(agents, stages[i].head);
+        if (head !== null && head.departmentId === decision.departmentId) {
+          stage = stages[i];
+          break;
+        }
+      }
+    }
+    if (stage === null && decision && typeof decision.result === 'string') {
+      stage = findStageByDepartment(decision.result.trim());
+    }
+    if (stage === null) {
+      stage = findStageByKeywords(prompt);
+    }
+    return stage;
+  }
+
+  // Un mensaje del propietario sobre una landing existente crea la revisión, la asigna
+  // al departamento que decide el CEO y vuelve a ejecutar solo esa parte del flujo.
+  async function requestChange(rawProjectId, input) {
+    const projectId = requireId(rawProjectId);
+    await projectsService.getById(projectId);
+    if (!(await landingExists(projectId))) {
+      return null;
+    }
+    let prompt = '';
+    if (input && typeof input.prompt === 'string') {
+      prompt = input.prompt.trim();
+    }
+    if (prompt.length === 0 && input && typeof input.body === 'string') {
+      prompt = input.body.trim();
+    }
+    if (prompt.length === 0) {
+      throw new HttpError(400, 'VALIDATION_ERROR', "El canvi és obligatori.");
+    }
+    let reason = prompt;
+    if (input && typeof input.reason === 'string' && input.reason.trim().length > 0) {
+      reason = input.reason.trim();
+    }
+
+    const agents = await listAgents();
+    const decision = await callRunner(DECLARED_AGENTS.ceo, prompt, REVIEW_STAGE, projectId, null);
+    const stage = resolveChangeStage(decision, prompt, agents);
+    const departmentId = departmentIdByName(agents, stage);
+
+    const revision = await projectsService.createRevision(projectId, {
+      prompt,
+      reason,
+      departmentId,
+      status: 'in_progress',
+    });
+    const task = await projectsService.createTask(projectId, {
+      title: 'Revisió v' + revision.version + ': ' + shorten(prompt, 40),
+      description: prompt,
+      priority: 'medium',
+      departmentId,
+      requestedBy: OWNER,
+      executedBy: stage.agent,
+    });
+    await projectsService.updateTask(task.id, { status: TASK_DOING, executedBy: stage.agent });
+    const response = await callRunner(stage.agent, prompt, 'execute', projectId, task.id);
+
+    let finalTask = null;
+    let updatedRevision = null;
+    let landing = null;
+    let status = 'done';
+    if (response.status === 'error') {
+      status = 'blocked';
+      finalTask = await projectsService.updateTask(task.id, {
+        status: TASK_BLOCKED,
+        result: readError(response),
+      });
+      updatedRevision = await projectsService.updateRevision(revision.id, {
+        status: 'blocked',
+        taskId: task.id,
+      });
+    } else {
+      let result = readResult(response);
+      if (result.length === 0) {
+        result = 'Revisió executada.';
+      }
+      finalTask = await projectsService.updateTask(task.id, {
+        status: TASK_DONE,
+        result,
+        validatedBy: stage.head,
+      });
+      landing = await writeLanding(projectId, prompt, revision.version);
+      updatedRevision = await projectsService.updateRevision(revision.id, {
+        status: 'done',
+        taskId: task.id,
+        artifactPath: landing.path,
+      });
+    }
+    let artifact = null;
+    if (landing !== null) {
+      artifact = landing.path;
+    }
+    emit('revision', withTrace({
+      stage: 'revision',
+      projectId,
+      revisionId: revision.id,
+      taskId: task.id,
+      department: stage.department,
+      version: revision.version,
+      status,
+      artifact,
+    }, buildTrace(OWNER, stage.agent, stage.head)));
+
+    return { revision: updatedRevision, task: finalTask, landing, department: stage.department, status };
+  }
+
   function getFlow() {
     return { stages: FLOW.stages, template: FLOW_TEMPLATE };
   }
 
-  return { getFlow, runFlow, runEncargo, plan: runFlow, encargo: runEncargo };
+  return {
+    getFlow,
+    runFlow,
+    runEncargo,
+    requestChange,
+    plan: runFlow,
+    encargo: runEncargo,
+    change: requestChange,
+  };
 }
