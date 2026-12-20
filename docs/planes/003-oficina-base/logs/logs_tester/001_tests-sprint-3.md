@@ -88,3 +88,24 @@ Criterio de aceptación: **cumplido**.
 - En la captura de Chrome se observan barras verticales blancas junto a varios jefes (Creatiu, Desenvolupament, Lliuraments, Disseny 3D), probablemente calles blancas de los spritesheets de T001 que la clave de croma/magenta de `AgentSprite.js` no elimina y entran en el recorte. No afecta al criterio de T008 (los jefes aparecen y son seleccionables y los tests pasan); lo dejo anotado para valoración del revisor/implementador.
 - En local, `npm run test:e2e` requiere `DATABASE_URL` de `agency_test` porque el entorno hereda otra `DATABASE_URL` (`iatrading_test`); en CI no está definida y `playwright.config.js` usa `agency_test` por defecto, como en planes anteriores.
 - Playwright MCP no está disponible en este entorno; se sustituyó por Browser MCP (Chrome) para el avistamiento real y por Chromium de Playwright para el test versionado.
+
+## Verificación visual del ajuste T005
+
+- Fecha: 2026-12-20. Commit revisado: `37c01ea` (`fix(game): recorta cada frame del jefe dentro de su cuadrado magenta`).
+- URL: `http://localhost:5173/office` (Vite dev con HMR; backend `:3000` sigue levantado). Recargado en pestaña nueva y esperado el canvas Phaser 960×640.
+- Pasos: abrir/recargar `/office`, esperar la carga de las texturas, capturas del canvas y zoom sobre las 6 salas; clic en el sprite de «Jefe de Análisis» (escena 165, 356).
+- Esperado: los 6 jefes visibles y reconocibles, sin barras blancas, y la ficha al seleccionar.
+- Observado: **NO OK**. Las barras blancas ya no aparecen, pero los 6 jefes quedan reducidos a una franja vertical de ~3-4 px de ancho por ~18-20 px de alto sobre la silla; los personajes no se reconocen (igual tras recargar y en pestaña nueva, con el módulo nuevo servido por Vite). El clic en (165, 356) sigue abriendo `http://localhost:5173/agent` con `h2` «Jefe de Análisis», pero el área clicable visible queda reducida a esa franja.
+- Posible causa a revisar: cálculo de la caja propia por frame en `buildIdleCanvas`/`buildCellCanvas` de `src/game/entities/AgentSprite.js` (commit `37c01ea`), en `cellWidth`/`cellHeight` y `scale = AGENT_SPRITE_HEIGHT / maxHeight`.
+- Veredicto: **FALLA visual** (sin barras blancas, pero sprites recortados). No he tocado `src/` ni he ejecutado de nuevo la suite E2E (no se pidió; el puerto 3000 sirve el build previo al fix).
+
+## Verificación visual del ajuste T005 (intento 2)
+
+- Fecha: 2026-12-20. Revisado `src/game/entities/AgentSprite.js` en el árbol de trabajo (intento 2: `clearOpaqueBorderRegion` con flood-fill desde el borde, sin `findLongestRun`).
+- URL: `http://localhost:5173/office` (canvas Phaser 960×640, `h1` «Oficina», pestaña nueva).
+- Incidencia de entorno: la primera recarga seguía sirviendo de Vite un módulo en caché con `ReferenceError: SQUARE_COVERAGE is not defined` en `buildCellCanvas`; reinicié Vite (nuevo PID 32964 en `:5173`, backend `:3000` intacto) y comprobé que el módulo servido ya contiene `clearOpaqueBorderRegion`.
+- Pasos: abrir `/office` tras reiniciar Vite, esperar la carga (3 s), capturas arriba y con scroll; clic en la zona del puesto de «Jefe de Análisis» (escena 165, 356); revisar consola.
+- Esperado: 6 jefes completos (~31-37 × 56 px), sin barras blancas, y ficha al seleccionar.
+- Observado: **NO OK**. El canvas carga y la consola no muestra errores ni avisos, pero **no aparece ningún jefe** (0 de 6; las 6 sillas quedan vacías). No hay dimensiones que medir porque no se instancia ningún sprite. El clic en (165, 356) no abre nada: la URL sigue en `/office`.
+- Causa detectada al replicar el recorte sobre `jefe-analisis.png` (frame 0): tras anular el magenta quedan 38.318 píxeles opacos y `clearOpaqueBorderRegion` los elimina todos (0 restantes) porque el relleno desde el borde alcanza toda la región opaca; entonces `buildCellCanvas` devuelve `null` (`maxX < 0`), `prepareAgentSheet` devuelve `null` sin aviso y `OfficeScene.buildAgentSheets` no registra ninguna textura ni crea sprites.
+- Veredicto: **FALLA** (regresión: desaparecen los 6 jefes y la selección). No he tocado `src/` ni tests.
