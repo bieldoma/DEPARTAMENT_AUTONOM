@@ -113,6 +113,10 @@ function listRevisions(projectId) {
   return request('/projects/' + projectId + '/revisions');
 }
 
+function getOfficeState() {
+  return request('/office/state');
+}
+
 export const api = {
   listAgents,
   listDepartments,
@@ -128,4 +132,5 @@ export const api = {
   listActivity,
   createEncargo,
   listRevisions,
+  getOfficeState,
 };
