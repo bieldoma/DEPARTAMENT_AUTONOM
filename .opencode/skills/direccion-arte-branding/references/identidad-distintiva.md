@@ -9,7 +9,7 @@ Antes de proponer nada, reúne:
 - Qué vende el negocio y a quién.
 - Competencia directa (2-3 referencias) y qué hacen visualmente igual.
 - Emoción que debe provocar la marca (confianza, energía, calma, lujo, cercanía...).
-- Idioma del copy visible y restricciones técnicas: landing Vue 3.5 + Three.js r180+, 3D, Stitch pendiente de configurar.
+- Idioma del copy visible y restricciones técnicas: landing Vue 3.5 + Three.js r180+, 3D, OpenDesign con daemon local en `127.0.0.1:7456`.
 
 Si falta un dato que cambia decisiones, pregúntalo; no lo inventes.
 

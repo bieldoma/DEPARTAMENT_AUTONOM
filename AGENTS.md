@@ -31,7 +31,7 @@
 - Vue 3 como base de la interfaz (`src/client/`).
 - Phaser 3 solo dentro de la oficina, en `src/game/`. Solo `agente-phaser` edita esa carpeta.
 - Imágenes y assets con ComfyUI local, a través de `agente-comfy` (MCP `comfy-mcp`).
-- Brandbook y diseño web con el MCP Google Stitch.
+- Brandbook y diseño web con el MCP OpenDesign (CLI `od`).
 
 ## Git y GitHub
 

@@ -1,13 +1,13 @@
 ---
 name: direccion-arte-branding
-description: Define direcciones de arte e identidades con carácter propio (concepto, territorio visual, paleta, tipografía, voz y movimiento) y evita plantillas genéricas; úsala antes de diseñar con Google Stitch o de producir cualquier pieza de marca.
+description: Define direcciones de arte e identidades con carácter propio (concepto, territorio visual, paleta, tipografía, voz y movimiento) y evita plantillas genéricas; úsala antes de diseñar con OpenDesign o de producir cualquier pieza de marca.
 ---
 
 # Dirección de arte y branding
 
 ## Objetivo
 
-Convertir un brief de negocio en una identidad reconocible y coherente: un concepto que se explica en una frase, un territorio visual que no se confunde con una plantilla y reglas suficientes para aplicarla en web, 3D y motion. Alimenta a `google-stitch` (pantallas y `DESIGN.md`), a `design-systems` (tokens) y a `iluminacion-3d-web` (mood de la escena).
+Convertir un brief de negocio en una identidad reconocible y coherente: un concepto que se explica en una frase, un territorio visual que no se confunde con una plantilla y reglas suficientes para aplicarla en web, 3D y motion. Alimenta a `opendesign` (pantallas y `DESIGN.md`), a `design-systems` (tokens) y a `iluminacion-3d-web` (mood de la escena).
 
 ## Referencias
 
@@ -28,13 +28,13 @@ Convertir un brief de negocio en una identidad reconocible y coherente: un conce
 - El movimiento es parte de la marca: curva, duración y tono se definen una vez y se reutilizan.
 - Respeta `prefers-reduced-motion`: toda pieza con movimiento tiene versión estática equivalente.
 - Entrega decisiones aplicables (tokens, jerarquía, usos), no solo inspiración.
-- El brandbook debe poder volcarse a `DESIGN.md` (ver `google-stitch`) y a CSS variables (ver `design-systems`).
-- El MCP Google Stitch está pendiente de configurar en el proyecto: no asumas que responde; si no está, trabaja con documentos y registra el bloqueo.
+- El brandbook debe poder volcarse a `DESIGN.md` (ver `opendesign`) y a CSS variables (ver `design-systems`).
+- El MCP `open-design` depende de que OpenDesign esté abierto (o `od --no-open`) con el daemon en `127.0.0.1:7456`: no asumas que responde; si no está, trabaja con documentos y registra el bloqueo.
 - No amplíes el alcance: una identidad para una landing no es un manual de 80 páginas.
 
 ## Errores típicos
 
-- Empezar por la paleta o por generar pantallas en Stitch antes de definir el concepto.
+- Empezar por la paleta o por generar pantallas en OpenDesign antes de definir el concepto.
 - Elegir colores y tipografías por gusto personal sin relación con público ni sector.
 - Acumular recursos: 3 tipografías, 8 colores sin rol, degradados y sombras por defecto a la vez.
 - Presentar un moodboard sin traducirlo a decisiones que se puedan implementar.

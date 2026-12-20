@@ -10,7 +10,7 @@ Módulos (detalle en `informacion_proyecto/modulos/`): `core`, `realtime`, `orch
 
 ## 2. Stack fijado
 
-Ver `informacion_proyecto/stack.md`: Node.js 24 LTS, Express 5, PostgreSQL 17, pg 8, ws 8, Vue 3.5, Pinia 3, Vite 7, Phaser 3.90, Three.js r180+, Blender 4.5 LTS, Vitest 4, Playwright 1.5x, JavaScript, ComfyUI local + `comfy-mcp`, MCP Google Stitch (por configurar), OpenCode, Git.
+Ver `informacion_proyecto/stack.md`: Node.js 24 LTS, Express 5, PostgreSQL 17, pg 8, ws 8, Vue 3.5, Pinia 3, Vite 7, Phaser 3.90, Three.js r180+, Blender 4.5 LTS, Vitest 4, Playwright 1.5x, JavaScript, ComfyUI local + `comfy-mcp`, MCP OpenDesign (`od`, daemon local), OpenCode, Git.
 
 ## 3. Decisiones de arquitectura que no cambian sin plan explícito
 
@@ -21,7 +21,7 @@ Ver `informacion_proyecto/stack.md`: Node.js 24 LTS, Express 5, PostgreSQL 17, p
 5. Ejecución con OpenCode. No se crean agentes en tiempo de ejecución: se usan los `.md` de `.opencode/agents/`. Jerarquía CEO → 6 jefes → subagentes, con trazabilidad completa (quién encargó, quién ejecutó, resultado, quién validó).
 6. Los estados de la oficina son consecuencia de eventos reales; nada aleatorio.
 7. Las acciones sensibles requieren autorización del propietario.
-8. Recursos visuales con ComfyUI local (`agente-comfy` / `comfy-mcp`); el MCP Google Stitch es herramienta de los agentes del departamento de Diseño (el backend no lo usa); Playwright MCP solo el tester.
+8. Recursos visuales con ComfyUI local (`agente-comfy` / `comfy-mcp`); el MCP OpenDesign es herramienta de los agentes del departamento de Diseño (el backend no lo usa); Playwright MCP solo el tester.
 9. Tests: Vitest (backend) y Playwright (interfaz). El sprint 1 prueba que todo lo hecho funciona en backend y frontend.
 10. Documentación en español, interfaz y errores visibles en catalán, código en inglés con comentarios en español.
 11. Git y GitHub: repo en GitHub con rama base `main`; una rama por plan (`plan/NNN-nombre`) creada por el implementador, que hace commit y push; el revisor fusiona la rama en `main` (merge y push) con la revisión aprobada. Prohibido para todos: reset, rebase y stash. CI en GitHub Actions (`.github/workflows/ci.yml`): Vitest + PostgreSQL y Playwright. El plan no se marca `completado` con la CI en rojo.

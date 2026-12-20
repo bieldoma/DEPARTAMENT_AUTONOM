@@ -37,7 +37,7 @@ Regla: la interfaz y la oficina solo hablan con el backend; solo el backend habl
 | [messages](modulos/messages.md) | Chat CEO, mensajes entre agentes, notificaciones e historial |
 | [approvals](modulos/approvals.md) | Acciones sensibles pendientes de autorización |
 | [clients](modulos/clients.md) | Clientes, servicios y entregas |
-| [design](modulos/design.md) | Departamento Creativo: brandbook y diseño web con Google Stitch |
+| [design](modulos/design.md) | Departamento Creativo: brandbook y diseño web con OpenDesign |
 | [design-3d](modulos/design-3d.md) | Departamento de Diseño 3D: Blender y Three.js |
 | [media](modulos/media.md) | Recursos visuales con ComfyUI (sprites, tilesets, escenarios) |
 | [deliverables](modulos/deliverables.md) | Documentación, archivos y entregables |

@@ -26,7 +26,7 @@ tests/
 ## Agentes OpenCode — `.opencode/agents/`
 
 - Flujo de desarrollo: `refinador.md`, `bootstrap.md`, `orquestador.md`, `implementador.md`, `tester.md`, `revisor.md`, `analista.md`, `agente-phaser.md`, `agente-comfy.md`.
-- Agencia (los lanza el backend): `ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`, `agente-diseno.md` (Stitch), `agente-3d.md` (Blender).
+- Agencia (los lanza el backend): `ceo.md`, `jefe-analisis.md`, `jefe-creativo.md`, `jefe-desarrollo.md`, `jefe-calidad.md`, `jefe-entregas.md`, `jefe-diseno-3d.md`, `ejecutor.md`, `agente-diseno.md` (OpenDesign), `agente-3d.md` (Blender).
 
 ## Compartido — `src/shared/`
 

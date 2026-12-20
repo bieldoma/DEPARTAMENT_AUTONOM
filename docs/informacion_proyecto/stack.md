@@ -19,7 +19,7 @@ Versiones fijadas. El parche exacto se fija en `package.json` en la tarea que in
 | Tests backend | Vitest | 4.x |
 | Tests interfaz | Playwright (runner + MCP) | 1.5x |
 | Recursos visuales | ComfyUI local + MCP `comfy-mcp` | ComfyUI 0.49.x |
-| Diseño / brandbook | MCP Google Stitch | pendiente de configurar |
+| Diseño / brandbook | MCP OpenDesign (CLI `od`) | configurado; requiere daemon en 127.0.0.1:7456 |
 | Agentes | OpenCode (instalación global) | versión instalada |
 | Control de versiones | Git | instalado |
 | Lenguaje | JavaScript (sin TypeScript) | ES2023+ |
@@ -27,7 +27,7 @@ Versiones fijadas. El parche exacto se fija en `package.json` en la tarea que in
 ## Integraciones MCP
 
 - `comfy-mcp`: local, ya configurado en el `opencode.jsonc` global; ComfyUI en `127.0.0.1:8188`. Lo usa `agente-comfy`.
-- **Google Stitch MCP**: se añadirá al `opencode.jsonc`. Es una herramienta para los agentes IA del departamento de Diseño (brandbook y diseño de páginas web); el backend de la app no lo usa. Servidor elegido: `davideast/stitch-mcp` → https://github.com/davideast/stitch-mcp.git (paquete npm `@_davideast/stitch-mcp`, comando `proxy`; soporta OpenCode; autenticación con `npx @_davideast/stitch-mcp init`, con variables `STITCH_API_KEY` o gcloud). Estado: pendiente de configurar (plan 002, T002).
+- **OpenDesign MCP**: configurado en el `opencode.jsonc` global desde el plan 007 (`od mcp install opencode`; bloque `open-design`, `type: "local"`, `command: ["od", "mcp", "--daemon-url", "http://127.0.0.1:7456"]`, sin secretos). Es una herramienta para los agentes IA del departamento de Diseño (brandbook y diseño de páginas web); el backend de la app no lo usa. Requiere la app de OpenDesign (open-design.ai) abierta o `od --no-open`, con el daemon en `127.0.0.1:7456`. No tiene API key propia.
 - `blender`: local, ya configurado en el `opencode.jsonc` global (`blender-mcp.exe`, puerto 9876). Requiere Blender abierto con el add-on MCP activado. Para el departamento de Diseño 3D.
 - Playwright MCP: solo el tester.
 

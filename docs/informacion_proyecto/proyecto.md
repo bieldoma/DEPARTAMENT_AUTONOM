@@ -29,7 +29,7 @@ Departamentos: **Análisis** (mercado, competencia, requisitos, análisis funcio
 - **Progreso por departamento**: mientras se detalla un encargo (p. ej. una web), el propietario ve lo que va produciendo cada departamento y el estado de cada uno. Puede pedir un cambio por prompt al CEO; el departamento afectado lo implementa.
 - **Autonomía con límites**: autorización del propietario para gastos/pagos, credenciales sensibles, publicaciones externas, despliegues importantes, eliminaciones irreversibles y acciones que comprometan información o sistemas de clientes. Lista de acciones pendientes de aprobación.
 - **Interfaz de gestión** (Vue 3, independiente de Phaser): dashboard, oficina virtual, chat CEO, proyectos, clientes, departamentos, agentes, tareas y planificación, reuniones, historial y actividad, notificaciones, documentación y entregables, configuración y autorizaciones.
-- **Recursos visuales**: personajes, spritesheets, animaciones, tilesets, habitaciones, mobiliario, objetos y escenarios con ComfyUI local. Los agentes del departamento de Diseño usan el MCP Google Stitch para el brandbook y el diseño de la web.
+- **Recursos visuales**: personajes, spritesheets, animaciones, tilesets, habitaciones, mobiliario, objetos y escenarios con ComfyUI local. Los agentes del departamento de Diseño usan el MCP OpenDesign para el brandbook y el diseño de la web.
 
 ## Idiomas
 

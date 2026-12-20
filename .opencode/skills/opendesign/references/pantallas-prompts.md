@@ -1,11 +1,11 @@
-# Pantallas y prompts en Google Stitch
+# Pantallas y prompts en OpenDesign
 
-Guía para transformar el brief en pantallas concretas con el MCP Google Stitch, iterar sin dispersarse y elegir la versión definitiva.
+Guía para transformar el brief en pantallas concretas con el MCP OpenDesign, iterar sin dispersarse y elegir la versión definitiva.
 
 ## 1. Comprobar el MCP
 
-- Verifica si las herramientas `stitch*` están disponibles en tu sesión.
-- Si no lo están (estado habitual mientras el MCP siga pendiente de configurar), no simules pantallas: escribe el brief y los prompts en la documentación, indica el bloqueo y continúa con lo que no dependa de Stitch.
+- Verifica si las herramientas `open-design*` están disponibles en tu sesión.
+- Si no lo están (porque `od` no está instalado o el daemon de OpenDesign no responde en `127.0.0.1:7456`), no simules pantallas: escribe el brief y los prompts en la documentación, indica el bloqueo y continúa con lo que no dependa de OpenDesign.
 - Cuando estén disponibles, trabaja siempre dentro de un proyecto del MCP y guarda el identificador para recuperar pantallas después.
 
 ## 2. Brief de pantalla (antes del prompt)
@@ -70,7 +70,7 @@ Evitar: degradados morados, fotos de stock, carruseles, tipografías redondeadas
 - Prompts con "moderno, limpio, profesional" sin tokens ni concepto.
 - Mezclar tres pantallas en un prompt y obtener una sopa de secciones.
 - Aceptar el primer resultado o iterar sin registrar prompts y versiones.
-- Pedir en Stitch el modelo 3D en vez de describir el hueco y la atmósfera del canvas.
+- Pedir en OpenDesign el modelo 3D en vez de describir el hueco y la atmósfera del canvas.
 - Olvidar el idioma visible o dejar lorem ipsum en la selección final.
 
 ## Checklist
