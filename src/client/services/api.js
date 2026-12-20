@@ -105,6 +105,14 @@ function listActivity() {
   return request('/activity');
 }
 
+function createEncargo(input) {
+  return request('/encargos', { method: 'POST', body: input });
+}
+
+function listRevisions(projectId) {
+  return request('/projects/' + projectId + '/revisions');
+}
+
 export const api = {
   listAgents,
   listDepartments,
@@ -118,4 +126,6 @@ export const api = {
   listMessages,
   createMessage,
   listActivity,
+  createEncargo,
+  listRevisions,
 };
