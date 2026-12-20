@@ -14,6 +14,9 @@ import { createCoreRoutes } from './modules/core/core.routes.js';
 import { createDesignController } from './modules/design/design.controller.js';
 import { createDesignRoutes } from './modules/design/design.routes.js';
 import { createDesignService } from './modules/design/design.service.js';
+import { createDesign3DController } from './modules/design-3d/design-3d.controller.js';
+import { createDesign3DRoutes } from './modules/design-3d/design-3d.routes.js';
+import { createDesign3DService } from './modules/design-3d/design-3d.service.js';
 import { createMessagesController } from './modules/messages/messages.controller.js';
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
@@ -52,6 +55,9 @@ export function createApp(database, bus, options) {
 
   const designService = createDesignService(projectsService);
   app.use('/api', createDesignRoutes(createDesignController(designService)));
+
+  const design3DService = createDesign3DService(projectsService);
+  app.use('/api', createDesign3DRoutes(createDesign3DController(design3DService)));
 
   const messagesService = createMessagesService(createMessagesRepository(database), bus);
   app.use('/api', createMessagesRoutes(createMessagesController(messagesService)));
