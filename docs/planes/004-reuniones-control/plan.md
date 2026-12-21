@@ -1,6 +1,6 @@
 # Plan 004 — Reuniones, autorizaciones, clientes y entregables (sprint 4)
 
-- estado: pendiente de aprobación
+- estado: en curso
 - sprint: 4
 
 ## Alcance
@@ -49,17 +49,17 @@ Modificar:
 
 ## Tareas
 
-| Id | Tarea | Subagente | Spec | Criterio de aceptación |
-| --- | --- | --- | --- | --- |
-| T001 | Reuniones: backend y API | implementador | [001](specs/001_reuniones-backend.md) | Crear reunión, registrar conversación, decisiones, conclusiones y tareas resultantes |
-| T002 | Reuniones: vista | implementador | [002](specs/002_reuniones-ui.md) | Lista y detalle con historial; se puede crear una reunión |
-| T003 | Oficina: participantes a la sala | agente-phaser | [003](specs/003_oficina-reunion.md) | Con estado `en reunión` el participante va a la sala; al terminar vuelve a su puesto |
-| T004 | Autorizaciones: interfaz aprobar/rechazar | implementador | [004](specs/004_autorizaciones-ui.md) | Pendientes visibles y resolubles; el agente queda en espera hasta la respuesta |
-| T005 | Clientes y servicios | implementador | [005](specs/005_clientes.md) | Alta y edición de cliente con sus proyectos |
-| T006 | Entregables y documentación | implementador | [006](specs/006_entregables.md) | Documentos y entregables por proyecto; validación de Calidad |
-| T007 | Notificaciones e historial de actividad | implementador | [007](specs/007_notificaciones-historial.md) | Avisos de eventos y aprobaciones; historial cronológico |
-| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-4.md) | Todos los tests de la tabla pasan |
-| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` |
+| Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
+| --- | --- | --- | --- | --- | --- |
+| T001 | Reuniones: backend y API | implementador | [001](specs/001_reuniones-backend.md) | Crear reunión, registrar conversación, decisiones, conclusiones y tareas resultantes | pendiente |
+| T002 | Reuniones: vista | implementador | [002](specs/002_reuniones-ui.md) | Lista y detalle con historial; se puede crear una reunión | pendiente |
+| T003 | Oficina: participantes a la sala | agente-phaser | [003](specs/003_oficina-reunion.md) | Con estado `en reunión` el participante va a la sala; al terminar vuelve a su puesto | pendiente |
+| T004 | Autorizaciones: interfaz aprobar/rechazar | implementador | [004](specs/004_autorizaciones-ui.md) | Pendientes visibles y resolubles; el agente queda en espera hasta la respuesta | pendiente |
+| T005 | Clientes y servicios | implementador | [005](specs/005_clientes.md) | Alta y edición de cliente con sus proyectos | pendiente |
+| T006 | Entregables y documentación | implementador | [006](specs/006_entregables.md) | Documentos y entregables por proyecto; validación de Calidad | pendiente |
+| T007 | Notificaciones e historial de actividad | implementador | [007](specs/007_notificaciones-historial.md) | Avisos de eventos y aprobaciones; historial cronológico | pendiente |
+| T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-4.md) | Todos los tests de la tabla pasan | pendiente |
+| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | pendiente |
 
 ## Modelos por rol
 
