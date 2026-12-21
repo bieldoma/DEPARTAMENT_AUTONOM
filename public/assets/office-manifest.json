@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "imageSize": 1024,
   "characterHeight": 56,
   "directions": ["down", "left", "right", "up"],
@@ -42,5 +42,98 @@
       "up": "/assets/sprites/agents/diseno-3d/diseno-3d-up.png"
     }
   },
-  "notes": "Manifiesto v2: una imagen por dirección y agente, sin animación idle (la hoja 4x4 de 4 frames casi idénticos producía un efecto de gif raro). Cada PNG mide imageSize x imageSize y el personaje mide characterHeight px de alto dentro de la imagen; la escena escala la imagen usando esa altura. defaultDirection es la dirección inicial. Las 24 imágenes las genera agente-comfy en plan-011 y se copiarán a public/assets/sprites/agents/<agente>/ en un commit posterior; mientras tanto las hojas antiguas de public/assets/sprites/heads/ siguen en el repo y no deben usarse con esta versión del manifiesto."
+  "tiles": {
+    "suelo-oficina": "/assets/tilesets/tileset-suelo-oficina.png",
+    "suelo-madera": "/assets/tilesets/tileset-suelo-madera.png",
+    "suelo-reuniones": "/assets/tilesets/tileset-suelo-reuniones.png",
+    "pared-oficina": "/assets/tilesets/tileset-pared-oficina-v3.png",
+    "pared-ventana": "/assets/tilesets/tileset-pared-ventana.png",
+    "pared-reuniones": "/assets/tilesets/tileset-pared-reuniones.png"
+  },
+  "furniture": {
+    "mesa-oficina-v1": "/assets/furniture/mesa-oficina-v1-p005.png",
+    "silla-oficina-v1": "/assets/furniture/silla-oficina-v1-p005.png",
+    "ordenador-v1": "/assets/furniture/ordenador-v1-p005.png",
+    "mesa-reuniones-v1": "/assets/furniture/mesa-reuniones-v1-p005.png",
+    "silla-reuniones-v1": "/assets/furniture/silla-reuniones-v1-p005.png",
+    "planta-v1": "/assets/furniture/planta-v1-p005.png",
+    "planta-v2": "/assets/furniture/planta-v2-p005.png",
+    "cuadro-v1": "/assets/furniture/cuadro-v1-p005.png",
+    "cuadro-v2": "/assets/furniture/cuadro-v2-p005.png",
+    "pizarra-v1": "/assets/furniture/pizarra-v1-p005.png",
+    "pantalla-v1": "/assets/furniture/pantalla-v1-p005.png",
+    "proyector-v1": "/assets/furniture/proyector-v1-p005.png",
+    "altavoz-v1": "/assets/furniture/altavoz-v1-p005.png"
+  },
+  "animationNames": ["mover", "correr", "hablar", "typing", "saludar", "celebrar", "dormir", "interaccion"],
+  "animationGrid": {
+    "frameSize": 256,
+    "columns": 4,
+    "rows": 4,
+    "directions": ["down", "left", "right", "up"],
+    "framesPerDirection": 4
+  },
+  "animations": {
+    "jefe-analisis": {
+      "mover": "/assets/sprites/heads/anim-jefe-analisis-mover.png",
+      "correr": "/assets/sprites/heads/anim-jefe-analisis-correr.png",
+      "hablar": "/assets/sprites/heads/anim-jefe-analisis-hablar.png",
+      "typing": "/assets/sprites/heads/anim-jefe-analisis-typing.png",
+      "saludar": "/assets/sprites/heads/anim-jefe-analisis-saludar.png",
+      "celebrar": "/assets/sprites/heads/anim-jefe-analisis-celebrar.png",
+      "dormir": "/assets/sprites/heads/anim-jefe-analisis-dormir.png",
+      "interaccion": "/assets/sprites/heads/anim-jefe-analisis-interaccion.png"
+    },
+    "jefe-creativo": {
+      "mover": "/assets/sprites/heads/anim-jefe-creativo-mover.png",
+      "correr": "/assets/sprites/heads/anim-jefe-creativo-correr.png",
+      "hablar": "/assets/sprites/heads/anim-jefe-creativo-hablar.png",
+      "typing": "/assets/sprites/heads/anim-jefe-creativo-typing.png",
+      "saludar": "/assets/sprites/heads/anim-jefe-creativo-saludar.png",
+      "celebrar": "/assets/sprites/heads/anim-jefe-creativo-celebrar.png",
+      "dormir": "/assets/sprites/heads/anim-jefe-creativo-dormir.png",
+      "interaccion": "/assets/sprites/heads/anim-jefe-creativo-interaccion.png"
+    },
+    "jefe-desarrollo": {
+      "mover": "/assets/sprites/heads/anim-jefe-desarrollo-mover.png",
+      "correr": "/assets/sprites/heads/anim-jefe-desarrollo-correr.png",
+      "hablar": "/assets/sprites/heads/anim-jefe-desarrollo-hablar.png",
+      "typing": "/assets/sprites/heads/anim-jefe-desarrollo-typing.png",
+      "saludar": "/assets/sprites/heads/anim-jefe-desarrollo-saludar.png",
+      "celebrar": "/assets/sprites/heads/anim-jefe-desarrollo-celebrar.png",
+      "dormir": "/assets/sprites/heads/anim-jefe-desarrollo-dormir.png",
+      "interaccion": "/assets/sprites/heads/anim-jefe-desarrollo-interaccion.png"
+    },
+    "jefe-calidad": {
+      "mover": "/assets/sprites/heads/anim-jefe-calidad-mover.png",
+      "correr": "/assets/sprites/heads/anim-jefe-calidad-correr.png",
+      "hablar": "/assets/sprites/heads/anim-jefe-calidad-hablar.png",
+      "typing": "/assets/sprites/heads/anim-jefe-calidad-typing.png",
+      "saludar": "/assets/sprites/heads/anim-jefe-calidad-saludar.png",
+      "celebrar": "/assets/sprites/heads/anim-jefe-calidad-celebrar.png",
+      "dormir": "/assets/sprites/heads/anim-jefe-calidad-dormir.png",
+      "interaccion": "/assets/sprites/heads/anim-jefe-calidad-interaccion.png"
+    },
+    "jefe-entregas": {
+      "mover": "/assets/sprites/heads/anim-jefe-entregas-mover.png",
+      "correr": "/assets/sprites/heads/anim-jefe-entregas-correr.png",
+      "hablar": "/assets/sprites/heads/anim-jefe-entregas-hablar.png",
+      "typing": "/assets/sprites/heads/anim-jefe-entregas-typing.png",
+      "saludar": "/assets/sprites/heads/anim-jefe-entregas-saludar.png",
+      "celebrar": "/assets/sprites/heads/anim-jefe-entregas-celebrar.png",
+      "dormir": "/assets/sprites/heads/anim-jefe-entregas-dormir.png",
+      "interaccion": "/assets/sprites/heads/anim-jefe-entregas-interaccion.png"
+    },
+    "jefe-diseno-3d": {
+      "mover": "/assets/sprites/heads/anim-jefe-diseno-3d-mover.png",
+      "correr": "/assets/sprites/heads/anim-jefe-diseno-3d-correr.png",
+      "hablar": "/assets/sprites/heads/anim-jefe-diseno-3d-hablar.png",
+      "typing": "/assets/sprites/heads/anim-jefe-diseno-3d-typing.png",
+      "saludar": "/assets/sprites/heads/anim-jefe-diseno-3d-saludar.png",
+      "celebrar": "/assets/sprites/heads/anim-jefe-diseno-3d-celebrar.png",
+      "dormir": "/assets/sprites/heads/anim-jefe-diseno-3d-dormir.png",
+      "interaccion": "/assets/sprites/heads/anim-jefe-diseno-3d-interaccion.png"
+    }
+  },
+  "notes": "Manifiesto v3: mantiene v2 (una imagen fija por dirección y agente, sin animación idle; imageSize 1024 y characterHeight 56 para escalar en Phaser; defaultDirection down). Añade tiles (6 tilesets de suelo y pared), furniture (13 objetos y decorativos del plan 005, sufijo -p005 para no sobrescribir los del plan 003) y animations: 8 animaciones por jefe (mover, correr, hablar, typing, saludar, celebrar, dormir e interaccion) en sprites/heads/anim-<jefe>-<animacion>.png. Cada hoja mide 1024x1024 con rejilla 4x4 de celdas de frameSize 256: filas down/left/right/up y 4 frames por dirección. Los PNG se copian sin procesar (fondo magenta plano): el chroma-key y el recorte por celda los hace Phaser como en el plan 003."
 }
