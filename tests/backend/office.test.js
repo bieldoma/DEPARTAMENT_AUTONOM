@@ -160,7 +160,7 @@ describe('estat de la oficina', function () {
       expect(agent.position).not.toBeNull();
       expect(typeof agent.position.x).toBe('number');
       expect(typeof agent.position.y).toBe('number');
-      expect(agent.sprite.indexOf('/assets/sprites/heads/')).toBe(0);
+      expect(agent.sprite.indexOf('/assets/sprites/agents/')).toBe(0);
 
       const roomId = findDepartmentRoomId(state.rooms, departmentName);
       expect(roomId).not.toBeNull();
