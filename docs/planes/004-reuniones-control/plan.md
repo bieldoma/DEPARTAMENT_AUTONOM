@@ -51,7 +51,7 @@ Modificar:
 
 | Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
 | --- | --- | --- | --- | --- | --- |
-| T001 | Reuniones: backend y API | implementador | [001](specs/001_reuniones-backend.md) | Crear reunión, registrar conversación, decisiones, conclusiones y tareas resultantes | pendiente |
+| T001 | Reuniones: backend y API | implementador | [001](specs/001_reuniones-backend.md) | Crear reunión, registrar conversación, decisiones, conclusiones y tareas resultantes | hecha (commits `129f934`, `6f12be0`, `4adbd4f`; verificado por HTTP real en BD nueva) |
 | T002 | Reuniones: vista | implementador | [002](specs/002_reuniones-ui.md) | Lista y detalle con historial; se puede crear una reunión | pendiente |
 | T003 | Oficina: participantes a la sala | agente-phaser | [003](specs/003_oficina-reunion.md) | Con estado `en reunión` el participante va a la sala; al terminar vuelve a su puesto | pendiente |
 | T004 | Autorizaciones: interfaz aprobar/rechazar | implementador | [004](specs/004_autorizaciones-ui.md) | Pendientes visibles y resolubles; el agente queda en espera hasta la respuesta | pendiente |
