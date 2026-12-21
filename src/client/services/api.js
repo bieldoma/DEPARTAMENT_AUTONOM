@@ -153,6 +153,34 @@ function rejectApproval(approvalId) {
   return request('/approvals/' + approvalId + '/reject', { method: 'POST' });
 }
 
+function listClients() {
+  return request('/clients');
+}
+
+function createClient(input) {
+  return request('/clients', { method: 'POST', body: input });
+}
+
+function updateClient(clientId, input) {
+  return request('/clients/' + clientId, { method: 'PATCH', body: input });
+}
+
+function listServices() {
+  return request('/services');
+}
+
+function createService(input) {
+  return request('/services', { method: 'POST', body: input });
+}
+
+function updateService(serviceId, input) {
+  return request('/services/' + serviceId, { method: 'PATCH', body: input });
+}
+
+function updateProject(projectId, input) {
+  return request('/projects/' + projectId, { method: 'PATCH', body: input });
+}
+
 export const api = {
   listAgents,
   getAgent,
@@ -178,4 +206,11 @@ export const api = {
   listApprovals,
   approveApproval,
   rejectApproval,
+  listClients,
+  createClient,
+  updateClient,
+  listServices,
+  createService,
+  updateService,
+  updateProject,
 };

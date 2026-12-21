@@ -18,6 +18,7 @@ import OfficeView from './views/OfficeView.vue';
 import MeetingsView from './views/MeetingsView.vue';
 import MeetingDetailView from './views/MeetingDetailView.vue';
 import ApprovalsView from './views/ApprovalsView.vue';
+import ClientsView from './views/ClientsView.vue';
 import AgentDetailView from './views/AgentDetailView.vue';
 
 const store = useAgencyStore();
@@ -85,6 +86,10 @@ function goApprovals() {
   navigate('/approvals');
 }
 
+function goClients() {
+  navigate('/clients');
+}
+
 async function onMountedApp() {
   startRouter();
   document.title = getTitle(currentPath.value) + ' — Agència';
@@ -113,6 +118,7 @@ onBeforeUnmount(onBeforeUnmountApp);
         <li><a href="/ceo-chat" :aria-current="navAria('ceo-chat')" @click.prevent="goCeoChat">Xat amb el CEO</a></li>
         <li><a href="/office" :aria-current="navAria('office')" @click.prevent="goOffice">Oficina</a></li>
         <li><a href="/meetings" :aria-current="navAria('meetings')" @click.prevent="goMeetings">Reunions</a></li>
+        <li><a href="/clients" :aria-current="navAria('clients')" @click.prevent="goClients">Clients i serveis</a></li>
         <li>
           <a href="/approvals" :aria-current="navAria('approvals')" @click.prevent="goApprovals">
             Autoritzacions
@@ -134,6 +140,7 @@ onBeforeUnmount(onBeforeUnmountApp);
     <MeetingsView v-else-if="routeName === 'meetings'" />
     <MeetingDetailView v-else-if="routeName === 'meeting-detail'" />
     <ApprovalsView v-else-if="routeName === 'approvals'" />
+    <ClientsView v-else-if="routeName === 'clients'" />
     <AgentDetailView v-else-if="routeName === 'agent-detail'" />
     <CeoChatView v-else />
   </main>

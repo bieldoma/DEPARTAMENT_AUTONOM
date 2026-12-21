@@ -27,6 +27,18 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const approvals = ref([]);
   const approvalsLoading = ref(false);
   const approvalsError = ref('');
+  const clients = ref([]);
+  const services = ref([]);
+  const clientsLoading = ref(false);
+  const clientsError = ref('');
+
+  function setClientsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      clientsError.value = err.message;
+      return;
+    }
+    clientsError.value = 'S\'ha produït un error inesperat.';
+  }
 
   function setApprovalsError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -403,6 +415,68 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     return resolveApproval(rawId, 'rejected');
   }
 
+  async function loadClients() {
+    clientsLoading.value = true;
+    clientsError.value = '';
+    try {
+      clients.value = (await api.listClients()) || [];
+    } catch (err) {
+      setClientsError(err);
+    } finally {
+      clientsLoading.value = false;
+    }
+  }
+
+  async function createClient(input) {
+    clientsError.value = '';
+    const created = await api.createClient(input);
+    clients.value.push(created);
+    return created;
+  }
+
+  async function updateClient(rawId, input) {
+    clientsError.value = '';
+    const updated = await api.updateClient(rawId, input);
+    await loadClients();
+    return updated;
+  }
+
+  async function loadServices() {
+    clientsError.value = '';
+    try {
+      services.value = (await api.listServices()) || [];
+    } catch (err) {
+      setClientsError(err);
+    }
+  }
+
+  async function createService(input) {
+    clientsError.value = '';
+    const created = await api.createService(input);
+    services.value.push(created);
+    return created;
+  }
+
+  async function updateService(rawId, input) {
+    clientsError.value = '';
+    const updated = await api.updateService(rawId, input);
+    for (let i = 0; i < services.value.length; i += 1) {
+      if (sameId(services.value[i].id, rawId)) {
+        Object.assign(services.value[i], updated);
+        break;
+      }
+    }
+    return updated;
+  }
+
+  async function assignProjectToClient(rawClientId, rawProjectId) {
+    clientsError.value = '';
+    const updated = await api.updateProject(rawProjectId, { clientId: Number(rawClientId) });
+    await loadProjects();
+    await loadClients();
+    return updated;
+  }
+
   function upsertById(items, incoming) {
     for (let i = 0; i < items.length; i += 1) {
       if (items[i].id === incoming.id) {
@@ -508,6 +582,10 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     approvals,
     approvalsLoading,
     approvalsError,
+    clients,
+    services,
+    clientsLoading,
+    clientsError,
     pendingApprovals,
     pendingApprovalCount,
     setError,
@@ -535,6 +613,13 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     loadApprovals,
     approveApproval,
     rejectApproval,
+    loadClients,
+    createClient,
+    updateClient,
+    loadServices,
+    createService,
+    updateService,
+    assignProjectToClient,
     handleEvent,
   };
 });

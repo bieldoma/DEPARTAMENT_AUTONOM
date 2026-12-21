@@ -11,6 +11,7 @@ export const routes = [
   { path: '/meetings', name: 'meetings', title: 'Reunions' },
   { path: '/meeting', name: 'meeting-detail', title: 'Detall de la reunió' },
   { path: '/approvals', name: 'approvals', title: 'Autoritzacions' },
+  { path: '/clients', name: 'clients', title: 'Clients i serveis' },
   { path: '/agent', name: 'agent-detail', title: "Fitxa de l'agent" },
 ];
 
