@@ -9,6 +9,10 @@ import { createApprovalsController } from './modules/approvals/approvals.control
 import { createApprovalsRepository } from './modules/approvals/approvals.repository.js';
 import { createApprovalsRoutes } from './modules/approvals/approvals.routes.js';
 import { createApprovalsService } from './modules/approvals/approvals.service.js';
+import { createClientsController } from './modules/clients/clients.controller.js';
+import { createClientsRepository } from './modules/clients/clients.repository.js';
+import { createClientsRoutes } from './modules/clients/clients.routes.js';
+import { createClientsService } from './modules/clients/clients.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
 import { createDesignController } from './modules/design/design.controller.js';
@@ -65,6 +69,9 @@ export function createApp(database, bus, options) {
 
   const meetingsService = createMeetingsService(createMeetingsRepository(database), bus);
   app.use('/api', createMeetingsRoutes(createMeetingsController(meetingsService)));
+
+  const clientsService = createClientsService(createClientsRepository(database), bus);
+  app.use('/api', createClientsRoutes(createClientsController(clientsService)));
 
   const designService = createDesignService(projectsService);
   app.use('/api', createDesignRoutes(createDesignController(designService)));

@@ -39,3 +39,39 @@ CREATE INDEX IF NOT EXISTS idx_meeting_messages_meeting_id ON meeting_messages (
 -- Las tareas resultantes viven en `tasks` y se enlazan con la reunión que las originó.
 ALTER TABLE tasks ADD COLUMN IF NOT EXISTS meeting_id BIGINT REFERENCES meetings(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS idx_tasks_meeting_id ON tasks (meeting_id);
+
+-- Clientes y catálogo de servicios de la agencia.
+CREATE TABLE IF NOT EXISTS clients (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  contact TEXT,
+  notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS services (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  description TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Catálogo inicial en catalán; se puede editar después desde /api/services.
+INSERT INTO services (name) VALUES
+  ('Llocs web corporatius'),
+  ('Landing pages'),
+  ('Frontend'),
+  ('Backend'),
+  ('Formularis'),
+  ('Integracions'),
+  ('Automatitzacions'),
+  ('Identitat creativa'),
+  ('Recursos'),
+  ('Experiències 3D')
+ON CONFLICT (name) DO NOTHING;
+
+-- Un proyecto pertenece a un cliente; al borrar el cliente queda sin asignar.
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS client_id BIGINT REFERENCES clients(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_projects_client_id ON projects (client_id);

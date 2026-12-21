@@ -1,6 +1,6 @@
 // Acceso a PostgreSQL de proyectos; el progreso se deriva de las tareas en la propia consulta.
 
-const PROJECT_COLUMNS = 'p.id, p.name, p.description, p.client, p.objectives, p.requirements, p.responsible_department_id, p.plan, p.status';
+const PROJECT_COLUMNS = 'p.id, p.name, p.description, p.client, p.objectives, p.requirements, p.responsible_department_id, p.client_id, p.plan, p.status';
 
 // shortcut: se excluyen las subtareas directas de una tarea hecha; no se recursa sobre nietos
 const PROGRESS_SQL = `COALESCE((
@@ -23,6 +23,7 @@ const COLUMN_BY_FIELD = {
   plan: 'plan',
   status: 'status',
   responsible_department_id: 'responsible_department_id',
+  client_id: 'client_id',
 };
 
 export function createProjectsRepository(pool) {
