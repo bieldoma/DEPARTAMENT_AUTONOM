@@ -181,6 +181,30 @@ function updateProject(projectId, input) {
   return request('/projects/' + projectId, { method: 'PATCH', body: input });
 }
 
+function listDocuments(projectId) {
+  return request('/projects/' + projectId + '/documents');
+}
+
+function createDocument(projectId, input) {
+  return request('/projects/' + projectId + '/documents', { method: 'POST', body: input });
+}
+
+function updateDocument(projectId, documentId, input) {
+  return request('/projects/' + projectId + '/documents/' + documentId, { method: 'PATCH', body: input });
+}
+
+function listDeliverables(projectId) {
+  return request('/projects/' + projectId + '/deliverables');
+}
+
+function createDeliverable(projectId, input) {
+  return request('/projects/' + projectId + '/deliverables', { method: 'POST', body: input });
+}
+
+function updateDeliverable(projectId, deliverableId, input) {
+  return request('/projects/' + projectId + '/deliverables/' + deliverableId, { method: 'PATCH', body: input });
+}
+
 export const api = {
   listAgents,
   getAgent,
@@ -213,4 +237,10 @@ export const api = {
   createService,
   updateService,
   updateProject,
+  listDocuments,
+  createDocument,
+  updateDocument,
+  listDeliverables,
+  createDeliverable,
+  updateDeliverable,
 };

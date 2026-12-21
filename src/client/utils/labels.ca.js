@@ -42,6 +42,13 @@ const MEETING_STATUSES = {
   closed: 'Tancada',
 };
 
+const DELIVERABLE_STATUSES = {
+  draft: 'Esborrany',
+  in_review: 'En revisió',
+  validated: 'Validat',
+  delivered: 'Lliurat',
+};
+
 const APPROVAL_STATUSES = {
   pending: 'Pendent',
   approved: 'Aprovada',
@@ -97,6 +104,14 @@ export function projectStatusLabel(status) {
 
 export function meetingStatusLabel(status) {
   return lookup(MEETING_STATUSES, status, 'Estat desconegut');
+}
+
+export function documentStatusLabel(status) {
+  return lookup(DELIVERABLE_STATUSES, status, 'Estat desconegut');
+}
+
+export function deliverableStatusLabel(status) {
+  return lookup(DELIVERABLE_STATUSES, status, 'Estat desconegut');
 }
 
 export function approvalStatusLabel(status) {

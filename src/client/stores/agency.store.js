@@ -31,6 +31,19 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const services = ref([]);
   const clientsLoading = ref(false);
   const clientsError = ref('');
+  const documents = ref([]);
+  const deliverables = ref([]);
+  const deliverablesProjectId = ref(null);
+  const deliverablesLoading = ref(false);
+  const deliverablesError = ref('');
+
+  function setDeliverablesError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      deliverablesError.value = err.message;
+      return;
+    }
+    deliverablesError.value = "S'ha produït un error inesperat.";
+  }
 
   function setClientsError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -477,6 +490,62 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     return updated;
   }
 
+  async function loadDeliverables(rawProjectId) {
+    const id = Number(rawProjectId);
+    if (!Number.isInteger(id) || id <= 0) {
+      return;
+    }
+    deliverablesProjectId.value = id;
+    deliverablesLoading.value = true;
+    deliverablesError.value = '';
+    try {
+      documents.value = (await api.listDocuments(id)) || [];
+      deliverables.value = (await api.listDeliverables(id)) || [];
+    } catch (err) {
+      setDeliverablesError(err);
+    } finally {
+      deliverablesLoading.value = false;
+    }
+  }
+
+  async function createDocument(rawProjectId, input) {
+    deliverablesError.value = '';
+    const created = await api.createDocument(rawProjectId, input);
+    documents.value.push(created);
+    return created;
+  }
+
+  async function updateDocument(rawProjectId, rawId, input) {
+    deliverablesError.value = '';
+    const updated = await api.updateDocument(rawProjectId, rawId, input);
+    for (let i = 0; i < documents.value.length; i += 1) {
+      if (sameId(documents.value[i].id, rawId)) {
+        documents.value[i] = updated;
+        break;
+      }
+    }
+    return updated;
+  }
+
+  async function createDeliverable(rawProjectId, input) {
+    deliverablesError.value = '';
+    const created = await api.createDeliverable(rawProjectId, input);
+    deliverables.value.push(created);
+    return created;
+  }
+
+  async function updateDeliverable(rawProjectId, rawId, input) {
+    deliverablesError.value = '';
+    const updated = await api.updateDeliverable(rawProjectId, rawId, input);
+    for (let i = 0; i < deliverables.value.length; i += 1) {
+      if (sameId(deliverables.value[i].id, rawId)) {
+        deliverables.value[i] = updated;
+        break;
+      }
+    }
+    return updated;
+  }
+
   function upsertById(items, incoming) {
     for (let i = 0; i < items.length; i += 1) {
       if (items[i].id === incoming.id) {
@@ -586,6 +655,11 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     services,
     clientsLoading,
     clientsError,
+    documents,
+    deliverables,
+    deliverablesProjectId,
+    deliverablesLoading,
+    deliverablesError,
     pendingApprovals,
     pendingApprovalCount,
     setError,
@@ -620,6 +694,11 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     createService,
     updateService,
     assignProjectToClient,
+    loadDeliverables,
+    createDocument,
+    updateDocument,
+    createDeliverable,
+    updateDeliverable,
     handleEvent,
   };
 });
