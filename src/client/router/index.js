@@ -16,6 +16,7 @@ export const routes = [
   { path: '/notifications', name: 'notifications', title: 'Notificacions' },
   { path: '/activity', name: 'activity', title: "Historial d'activitat" },
   { path: '/agent', name: 'agent-detail', title: "Fitxa de l'agent" },
+  { path: '/settings', name: 'settings', title: 'Configuració' },
 ];
 
 const aliases = { '/chat': '/ceo-chat', '/chat-ceo': '/ceo-chat', '/dashboard': '/' };
