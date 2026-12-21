@@ -50,8 +50,8 @@ Modificar:
 | T003 | Assets y manifiesto actualizados | implementador | [003](specs/003_assets-manifiesto.md) | Copiados a `public/assets/` y manifiesto actualizado | hecha |
 | T004 | Phaser: animaciones y movimiento por eventos reales | agente-phaser | [004](specs/004_phaser-animaciones.md) | Cada estado real dispara su animación; sin animaciones aleatorias | hecha |
 | T005 | Subagentes dinámicos en la oficina | agente-phaser | [005](specs/005_subagentes-oficina.md) | Un subagente asignado aparece en la oficina y se retira al terminar su tarea | hecha |
-| T006 | Tests del sprint | tester | [006](specs/006_tests-sprint-5.md) | Todos los tests de la tabla pasan | en curso |
-| T007 | Revisión final | revisor | [007](specs/007_revision.md) | Veredicto en `logs_revisor` | pendiente |
+| T006 | Tests del sprint | tester | [006](specs/006_tests-sprint-5.md) | Todos los tests de la tabla pasan | hecha |
+| T007 | Revisión final | revisor | [007](specs/007_revision.md) | Veredicto en `logs_revisor` | en curso |
 
 ## Modelos por rol
 
