@@ -56,7 +56,7 @@ Modificar:
 | T003 | Oficina: participantes a la sala | agente-phaser | [003](specs/003_oficina-reunion.md) | Con estado `en reunión` el participante va a la sala; al terminar vuelve a su puesto | hecha (verificada en resumen; pendiente prueba en navegador en T008; incluye fix de `Bridge.js` para `agent.updated`) |
 | T004 | Autorizaciones: interfaz aprobar/rechazar | implementador | [004](specs/004_autorizaciones-ui.md) | Pendientes visibles y resolubles; el agente queda en espera hasta la respuesta | hecha (commits `d5d9076`, `e95461c`, `57d8a19`; build OK y HTTP real en BD nueva) |
 | T005 | Clientes y servicios | implementador | [005](specs/005_clientes.md) | Alta y edición de cliente con sus proyectos | hecha (commits `b82a4cf`, `3627f06`, `e925e09`, `bee3e13`; build OK, 43 tests backend OK y smoke HTTP real) |
-| T006 | Entregables y documentación | implementador | [006](specs/006_entregables.md) | Documentos y entregables por proyecto; validación de Calidad | pendiente |
+| T006 | Entregables y documentación | implementador | [006](specs/006_entregables.md) | Documentos y entregables por proyecto; validación de Calidad | hecha (commits `1d999e4`, `00f98c6`, `f02eb6e`, `ec952aa`; build OK, 43 tests backend OK y smoke HTTP real) |
 | T007 | Notificaciones e historial de actividad | implementador | [007](specs/007_notificaciones-historial.md) | Avisos de eventos y aprobaciones; historial cronológico | pendiente |
 | T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-4.md) | Todos los tests de la tabla pasan | pendiente |
 | T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | pendiente |
