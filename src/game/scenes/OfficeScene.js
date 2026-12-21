@@ -9,7 +9,12 @@ import {
   OFFICE_ROOMS,
 } from '../systems/OfficeLayout.js';
 import { createOfficeBridge, OFFICE_EVENTS } from '../systems/Bridge.js';
-import { createAgentSprite, prepareAgentSheet } from '../entities/AgentSprite.js';
+import { getDefaultDirection, getDirectionSpritePath } from '../utils/assets.js';
+import {
+  createAgentSprite,
+  getAgentTextureKey,
+  prepareAgentSprite,
+} from '../entities/AgentSprite.js';
 
 const LABEL_STYLE = {
   fontFamily: 'Arial, sans-serif',
@@ -25,7 +30,9 @@ function onSceneShutdown() {
     this.bridge = null;
   }
   this.agentSprites = null;
-  this.sheetsByPath = null;
+  this.spriteLoadRequests = null;
+  this.pendingSpriteLoads = null;
+  this.loadingSprite = false;
 }
 
 function findDeskByRoomId(roomId) {
@@ -48,17 +55,23 @@ export default class OfficeScene extends Phaser.Scene {
       this.manifest = data.manifest;
     }
     this.agentSprites = {};
-    this.sheetsByPath = {};
+    this.spriteLoadRequests = {};
+    this.pendingSpriteLoads = [];
+    this.loadingSprite = false;
   }
 
+  // Precarga las 6 imágenes de la dirección por defecto desde el manifiesto v2; las demás
+  // direcciones se cargan bajo demanda si el estado las pide.
   preload() {
-    if (!this.manifest || !Array.isArray(this.manifest.sprites)) {
+    if (!this.manifest || !this.manifest.agents || typeof this.manifest.agents !== 'object') {
       return;
     }
-    for (let i = 0; i < this.manifest.sprites.length; i += 1) {
-      const sheet = this.manifest.sprites[i];
-      if (sheet && typeof sheet.id === 'string' && typeof sheet.path === 'string') {
-        this.load.image(sheet.path, sheet.path);
+    const direction = getDefaultDirection(this.manifest);
+    const ids = Object.keys(this.manifest.agents);
+    for (let i = 0; i < ids.length; i += 1) {
+      const entry = this.manifest.agents[ids[i]];
+      if (entry && typeof entry[direction] === 'string') {
+        this.load.image(entry[direction], entry[direction]);
       }
     }
   }
@@ -68,7 +81,9 @@ export default class OfficeScene extends Phaser.Scene {
     this.events.once('shutdown', onSceneShutdown, this);
     this.game.events.on(OFFICE_EVENTS.state, this.onOfficeState, this);
     this.drawLayout();
-    this.buildAgentSheets();
+    if (!this.manifest || !this.manifest.agents) {
+      console.warn('OfficeScene: office-manifest.json v2 no cargado; no se muestran los jefes.');
+    }
     this.syncAgentSprites();
   }
 
@@ -76,23 +91,8 @@ export default class OfficeScene extends Phaser.Scene {
     this.syncAgentSprites();
   }
 
-  buildAgentSheets() {
-    this.sheetsByPath = {};
-    if (!this.manifest || !Array.isArray(this.manifest.sprites) || this.manifest.sprites.length === 0) {
-      console.warn('OfficeScene: office-manifest.json no cargado; no se muestran los jefes.');
-      return;
-    }
-    for (let i = 0; i < this.manifest.sprites.length; i += 1) {
-      const sheet = this.manifest.sprites[i];
-      const info = prepareAgentSheet(this, this.manifest, sheet);
-      if (info) {
-        this.sheetsByPath[sheet.path] = info;
-      }
-    }
-  }
-
   syncAgentSprites() {
-    if (!this.bridge || !this.sheetsByPath) {
+    if (!this.bridge || !this.agentSprites) {
       return;
     }
     const state = this.bridge.getState();
@@ -109,8 +109,23 @@ export default class OfficeScene extends Phaser.Scene {
   }
 
   spawnAgentSprite(agent) {
-    const sheetInfo = this.sheetsByPath[agent.sprite];
-    if (!sheetInfo) {
+    const defaultDirection = getDefaultDirection(this.manifest);
+    let direction = defaultDirection;
+    if (typeof agent.direction === 'string') {
+      direction = agent.direction;
+    }
+    const spritePath = getDirectionSpritePath(this.manifest, agent.sprite, direction);
+    if (!spritePath) {
+      return;
+    }
+    const ready =
+      this.textures.exists(spritePath) || this.textures.exists(getAgentTextureKey(spritePath));
+    if (!ready && direction !== defaultDirection && !this.spriteLoadRequests[spritePath]) {
+      this.queueSpriteLoad(spritePath);
+      return;
+    }
+    const textureKey = prepareAgentSprite(this, this.manifest, spritePath);
+    if (!textureKey) {
       return;
     }
     let roomId = null;
@@ -127,13 +142,38 @@ export default class OfficeScene extends Phaser.Scene {
     const y = desk.y + DESK_SIZE.height / 2 + 16 + CHAIR_SIZE.height / 2;
     const sprite = createAgentSprite(this, {
       agentId: agent.id,
-      sheetKey: sheetInfo.sheetKey,
-      animationKey: sheetInfo.animationKey,
+      textureKey: textureKey,
       x: x,
       y: y,
       onSelect: this.bridge.selectAgent,
     });
     this.agentSprites[agent.id] = sprite;
+  }
+
+  queueSpriteLoad(spritePath) {
+    this.spriteLoadRequests[spritePath] = true;
+    this.pendingSpriteLoads.push(spritePath);
+    this.loadNextSprite();
+  }
+
+  loadNextSprite() {
+    if (this.loadingSprite || this.pendingSpriteLoads.length === 0) {
+      return;
+    }
+    const spritePath = this.pendingSpriteLoads.shift();
+    this.loadingSprite = true;
+    this.load.image(spritePath, spritePath);
+    this.load.once('complete', this.onSpriteLoadComplete, this);
+    this.load.start();
+  }
+
+  onSpriteLoadComplete() {
+    if (!this.agentSprites) {
+      return;
+    }
+    this.loadingSprite = false;
+    this.syncAgentSprites();
+    this.loadNextSprite();
   }
 
   // Mapa estático de T004: 8 zonas con puestos y mobiliario básico; T005 añade los jefes.

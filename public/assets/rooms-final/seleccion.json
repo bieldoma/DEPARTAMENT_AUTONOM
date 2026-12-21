@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "notes": [
+    "Primera pasada: se prefirió v1; donde v1 no estaba presente en disco se usó la variante más baja disponible.",
+    "CEO: sus v1 de suelo, pared, mesa, ordenador, silla y ventana no están en disco; se usaron suelo-v9, pared-v4, mesa-v2, ordenador-v2, silla-v5 y ventana-v3 como base compartida.",
+    "Luz, mesa, ordenador, silla y ventana usan la base del CEO con un tinte de acento del 10% en los seis departamentos.",
+    "CEO y sala de reuniones sin tinte. El CEO no tiene sprite propio: solo aparece su puesto.",
+    "Chroma-key magenta con tolerancia 36 por canal, igual que AgentSprite.js; recorte a caja opaca.",
+    "Los mockups son una propuesta visual, no una integración en Phaser."
+  ],
+  "rooms": {
+    "ceo-office": {
+      "folder": "ceo",
+      "label": "Despatx del CEO",
+      "selected": {
+        "suelo": {
+          "variant": "v9",
+          "path": "/assets/rooms/ceo/suelo-v9.png"
+        },
+        "pared": {
+          "variant": "v4",
+          "path": "/assets/rooms/ceo/pared-v4.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/detalle-v5.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        }
+      },
+      "notes": []
+    },
+    "meeting-room": {
+      "folder": "sala-reuniones",
+      "label": "Sala de reunions",
+      "selected": {
+        "suelo": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/suelo-v1.png"
+        },
+        "pared": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/pared-v1.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/detalle-v1.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/ventana-v1.png",
+          "base": "/assets/rooms/ceo/ventana-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "mesa": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/mesa-v1.png",
+          "base": "/assets/rooms/ceo/mesa-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "silla": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/silla-v1.png",
+          "base": "/assets/rooms/ceo/silla-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        },
+        "ordenador": {
+          "variant": "v1",
+          "path": "/assets/rooms/sala-reuniones/ordenador-v1.png",
+          "base": "/assets/rooms/ceo/ordenador-v1.png",
+          "touch": "sin tinte; usa su propia variante de sala"
+        }
+      },
+      "notes": [
+        "Sin acento de departamento; comparte base del CEO sin tinte."
+      ]
+    },
+    "department-1": {
+      "folder": "departamento-analisis",
+      "label": "Anàlisi",
+      "selected": {
+        "suelo": {
+          "variant": "v5",
+          "path": "/assets/rooms/departamento-analisis/suelo-v5.png"
+        },
+        "pared": {
+          "variant": "v5",
+          "path": "/assets/rooms/departamento-analisis/pared-v5.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-analisis/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v4",
+          "path": "/assets/rooms/departamento-analisis/detalle-v4.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v3.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (91, 143, 249)"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (91, 143, 249)"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (91, 143, 249)"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v5.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (91, 143, 249)"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (91, 143, 249)"
+        }
+      },
+      "notes": []
+    },
+    "department-2": {
+      "folder": "departamento-creativo",
+      "label": "Creatiu",
+      "selected": {
+        "suelo": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-creativo/suelo-v1.png"
+        },
+        "pared": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-creativo/pared-v1.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-creativo/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-creativo/detalle-v1.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v3.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (179, 127, 235)"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (179, 127, 235)"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (179, 127, 235)"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v5.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (179, 127, 235)"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (179, 127, 235)"
+        }
+      },
+      "notes": []
+    },
+    "department-3": {
+      "folder": "departamento-desarrollo",
+      "label": "Desenvolupament",
+      "selected": {
+        "suelo": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-desarrollo/suelo-v1.png"
+        },
+        "pared": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-desarrollo/pared-v1.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-desarrollo/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-desarrollo/detalle-v1.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v3.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (82, 196, 26)"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (82, 196, 26)"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (82, 196, 26)"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v5.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (82, 196, 26)"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (82, 196, 26)"
+        }
+      },
+      "notes": []
+    },
+    "department-4": {
+      "folder": "departamento-calidad",
+      "label": "Qualitat",
+      "selected": {
+        "suelo": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-calidad/suelo-v1.png"
+        },
+        "pared": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-calidad/pared-v1.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-calidad/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-calidad/detalle-v1.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v3.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (250, 173, 20)"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (250, 173, 20)"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (250, 173, 20)"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v5.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (250, 173, 20)"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (250, 173, 20)"
+        }
+      },
+      "notes": []
+    },
+    "department-5": {
+      "folder": "departamento-entregas",
+      "label": "Lliuraments",
+      "selected": {
+        "suelo": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-entregas/suelo-v1.png"
+        },
+        "pared": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-entregas/pared-v1.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-entregas/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-entregas/detalle-v1.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v3.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (19, 194, 194)"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (19, 194, 194)"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (19, 194, 194)"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v5.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (19, 194, 194)"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (19, 194, 194)"
+        }
+      },
+      "notes": []
+    },
+    "department-6": {
+      "folder": "departamento-diseno-3d",
+      "label": "Disseny 3D",
+      "selected": {
+        "suelo": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-diseno-3d/suelo-v1.png"
+        },
+        "pared": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-diseno-3d/pared-v1.png"
+        },
+        "puerta": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-diseno-3d/puerta-v1.png"
+        },
+        "detalle": {
+          "variant": "v1",
+          "path": "/assets/rooms/departamento-diseno-3d/detalle-v1.png"
+        }
+      },
+      "shared": {
+        "ventana": {
+          "variant": "v3",
+          "path": "/assets/rooms/ceo/ventana-v3.png",
+          "base": "/assets/rooms/ceo/ventana-v3.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (255, 133, 192)"
+        },
+        "luz": {
+          "variant": "v1",
+          "path": "/assets/rooms/ceo/luz-v1.png",
+          "base": "/assets/rooms/ceo/luz-v1.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (255, 133, 192)"
+        },
+        "mesa": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/mesa-v2.png",
+          "base": "/assets/rooms/ceo/mesa-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (255, 133, 192)"
+        },
+        "silla": {
+          "variant": "v5",
+          "path": "/assets/rooms/ceo/silla-v5.png",
+          "base": "/assets/rooms/ceo/silla-v5.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (255, 133, 192)"
+        },
+        "ordenador": {
+          "variant": "v2",
+          "path": "/assets/rooms/ceo/ordenador-v2.png",
+          "base": "/assets/rooms/ceo/ordenador-v2.png",
+          "touch": "misma PNG del CEO con tinte de acento 10% RGB (255, 133, 192)"
+        }
+      },
+      "notes": []
+    }
+  }
+}

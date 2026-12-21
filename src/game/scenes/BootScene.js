@@ -4,7 +4,7 @@ import { ASSETS_MANIFEST_PATH } from '../utils/assets.js';
 
 const MANIFEST_KEY = 'office-manifest';
 
-// Escena de arranque: carga el manifiesto de T002 y lo pasa a OfficeScene, que carga los sprites.
+// Escena de arranque: carga el manifiesto v2 y lo pasa a OfficeScene, que precarga los sprites.
 export default class BootScene extends Phaser.Scene {
   constructor() {
     super(SCENE_KEYS.boot);

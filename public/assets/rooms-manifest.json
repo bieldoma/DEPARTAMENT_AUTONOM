@@ -1,0 +1,497 @@
+{
+  "version": 1,
+  "rooms": {
+    "ceo-office": {
+      "folder": "ceo",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/ceo/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/ceo/luz-v1.png"
+        ],
+        "mesa": [
+          "/assets/rooms/ceo/mesa-v2.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/ceo/ordenador-v2.png"
+        ],
+        "pared": [
+          "/assets/rooms/ceo/pared-v4.png"
+        ],
+        "puerta": [
+          "/assets/rooms/ceo/puerta-v1.png"
+        ],
+        "silla": [
+          "/assets/rooms/ceo/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/ceo/suelo-v9.png"
+        ],
+        "ventana": [
+          "/assets/rooms/ceo/ventana-v3.png"
+        ]
+      }
+    },
+    "meeting-room": {
+      "folder": "sala-reuniones",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/sala-reuniones/detalle-v1.png",
+          "/assets/rooms/sala-reuniones/detalle-v2.png",
+          "/assets/rooms/sala-reuniones/detalle-v3.png",
+          "/assets/rooms/sala-reuniones/detalle-v4.png",
+          "/assets/rooms/sala-reuniones/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/sala-reuniones/luz-v1.png",
+          "/assets/rooms/sala-reuniones/luz-v2.png",
+          "/assets/rooms/sala-reuniones/luz-v3.png",
+          "/assets/rooms/sala-reuniones/luz-v4.png",
+          "/assets/rooms/sala-reuniones/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/sala-reuniones/mesa-v1.png",
+          "/assets/rooms/sala-reuniones/mesa-v2.png",
+          "/assets/rooms/sala-reuniones/mesa-v3.png",
+          "/assets/rooms/sala-reuniones/mesa-v4.png",
+          "/assets/rooms/sala-reuniones/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/sala-reuniones/ordenador-v1.png",
+          "/assets/rooms/sala-reuniones/ordenador-v2.png",
+          "/assets/rooms/sala-reuniones/ordenador-v3.png",
+          "/assets/rooms/sala-reuniones/ordenador-v4.png",
+          "/assets/rooms/sala-reuniones/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/sala-reuniones/pared-v1.png",
+          "/assets/rooms/sala-reuniones/pared-v2.png",
+          "/assets/rooms/sala-reuniones/pared-v3.png",
+          "/assets/rooms/sala-reuniones/pared-v4.png",
+          "/assets/rooms/sala-reuniones/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/sala-reuniones/puerta-v1.png",
+          "/assets/rooms/sala-reuniones/puerta-v2.png",
+          "/assets/rooms/sala-reuniones/puerta-v3.png",
+          "/assets/rooms/sala-reuniones/puerta-v4.png",
+          "/assets/rooms/sala-reuniones/puerta-v5.png"
+        ],
+        "silla": [
+          "/assets/rooms/sala-reuniones/silla-v1.png",
+          "/assets/rooms/sala-reuniones/silla-v2.png",
+          "/assets/rooms/sala-reuniones/silla-v3.png",
+          "/assets/rooms/sala-reuniones/silla-v4.png",
+          "/assets/rooms/sala-reuniones/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/sala-reuniones/suelo-v1.png",
+          "/assets/rooms/sala-reuniones/suelo-v2.png",
+          "/assets/rooms/sala-reuniones/suelo-v3.png",
+          "/assets/rooms/sala-reuniones/suelo-v4.png",
+          "/assets/rooms/sala-reuniones/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/sala-reuniones/ventana-v1.png",
+          "/assets/rooms/sala-reuniones/ventana-v2.png",
+          "/assets/rooms/sala-reuniones/ventana-v3.png",
+          "/assets/rooms/sala-reuniones/ventana-v4.png",
+          "/assets/rooms/sala-reuniones/ventana-v5.png"
+        ]
+      }
+    },
+    "department-1": {
+      "folder": "departamento-analisis",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/departamento-analisis/detalle-v4.png"
+        ],
+        "luz": [
+          "/assets/rooms/departamento-analisis/luz-v1.png",
+          "/assets/rooms/departamento-analisis/luz-v2.png",
+          "/assets/rooms/departamento-analisis/luz-v3.png",
+          "/assets/rooms/departamento-analisis/luz-v4.png",
+          "/assets/rooms/departamento-analisis/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/departamento-analisis/mesa-v1.png",
+          "/assets/rooms/departamento-analisis/mesa-v2.png",
+          "/assets/rooms/departamento-analisis/mesa-v3.png",
+          "/assets/rooms/departamento-analisis/mesa-v4.png",
+          "/assets/rooms/departamento-analisis/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/departamento-analisis/ordenador-v1.png",
+          "/assets/rooms/departamento-analisis/ordenador-v2.png",
+          "/assets/rooms/departamento-analisis/ordenador-v3.png",
+          "/assets/rooms/departamento-analisis/ordenador-v4.png",
+          "/assets/rooms/departamento-analisis/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/departamento-analisis/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/departamento-analisis/puerta-v1.png"
+        ],
+        "silla": [
+          "/assets/rooms/departamento-analisis/silla-v1.png",
+          "/assets/rooms/departamento-analisis/silla-v2.png",
+          "/assets/rooms/departamento-analisis/silla-v3.png",
+          "/assets/rooms/departamento-analisis/silla-v4.png",
+          "/assets/rooms/departamento-analisis/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/departamento-analisis/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/departamento-analisis/ventana-v1.png",
+          "/assets/rooms/departamento-analisis/ventana-v2.png",
+          "/assets/rooms/departamento-analisis/ventana-v3.png",
+          "/assets/rooms/departamento-analisis/ventana-v4.png",
+          "/assets/rooms/departamento-analisis/ventana-v5.png"
+        ]
+      }
+    },
+    "department-2": {
+      "folder": "departamento-creativo",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/departamento-creativo/detalle-v1.png",
+          "/assets/rooms/departamento-creativo/detalle-v2.png",
+          "/assets/rooms/departamento-creativo/detalle-v3.png",
+          "/assets/rooms/departamento-creativo/detalle-v4.png",
+          "/assets/rooms/departamento-creativo/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/departamento-creativo/luz-v1.png",
+          "/assets/rooms/departamento-creativo/luz-v2.png",
+          "/assets/rooms/departamento-creativo/luz-v3.png",
+          "/assets/rooms/departamento-creativo/luz-v4.png",
+          "/assets/rooms/departamento-creativo/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/departamento-creativo/mesa-v1.png",
+          "/assets/rooms/departamento-creativo/mesa-v2.png",
+          "/assets/rooms/departamento-creativo/mesa-v3.png",
+          "/assets/rooms/departamento-creativo/mesa-v4.png",
+          "/assets/rooms/departamento-creativo/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/departamento-creativo/ordenador-v1.png",
+          "/assets/rooms/departamento-creativo/ordenador-v2.png",
+          "/assets/rooms/departamento-creativo/ordenador-v3.png",
+          "/assets/rooms/departamento-creativo/ordenador-v4.png",
+          "/assets/rooms/departamento-creativo/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/departamento-creativo/pared-v1.png",
+          "/assets/rooms/departamento-creativo/pared-v2.png",
+          "/assets/rooms/departamento-creativo/pared-v3.png",
+          "/assets/rooms/departamento-creativo/pared-v4.png",
+          "/assets/rooms/departamento-creativo/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/departamento-creativo/puerta-v1.png",
+          "/assets/rooms/departamento-creativo/puerta-v2.png",
+          "/assets/rooms/departamento-creativo/puerta-v3.png",
+          "/assets/rooms/departamento-creativo/puerta-v4.png",
+          "/assets/rooms/departamento-creativo/puerta-v5.png"
+        ],
+        "silla": [
+          "/assets/rooms/departamento-creativo/silla-v1.png",
+          "/assets/rooms/departamento-creativo/silla-v2.png",
+          "/assets/rooms/departamento-creativo/silla-v3.png",
+          "/assets/rooms/departamento-creativo/silla-v4.png",
+          "/assets/rooms/departamento-creativo/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/departamento-creativo/suelo-v1.png",
+          "/assets/rooms/departamento-creativo/suelo-v2.png",
+          "/assets/rooms/departamento-creativo/suelo-v3.png",
+          "/assets/rooms/departamento-creativo/suelo-v4.png",
+          "/assets/rooms/departamento-creativo/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/departamento-creativo/ventana-v1.png",
+          "/assets/rooms/departamento-creativo/ventana-v2.png",
+          "/assets/rooms/departamento-creativo/ventana-v3.png",
+          "/assets/rooms/departamento-creativo/ventana-v4.png",
+          "/assets/rooms/departamento-creativo/ventana-v5.png"
+        ]
+      }
+    },
+    "department-3": {
+      "folder": "departamento-desarrollo",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/departamento-desarrollo/detalle-v1.png",
+          "/assets/rooms/departamento-desarrollo/detalle-v2.png",
+          "/assets/rooms/departamento-desarrollo/detalle-v3.png",
+          "/assets/rooms/departamento-desarrollo/detalle-v4.png",
+          "/assets/rooms/departamento-desarrollo/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/departamento-desarrollo/luz-v1.png",
+          "/assets/rooms/departamento-desarrollo/luz-v2.png",
+          "/assets/rooms/departamento-desarrollo/luz-v3.png",
+          "/assets/rooms/departamento-desarrollo/luz-v4.png",
+          "/assets/rooms/departamento-desarrollo/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/departamento-desarrollo/mesa-v1.png",
+          "/assets/rooms/departamento-desarrollo/mesa-v2.png",
+          "/assets/rooms/departamento-desarrollo/mesa-v3.png",
+          "/assets/rooms/departamento-desarrollo/mesa-v4.png",
+          "/assets/rooms/departamento-desarrollo/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/departamento-desarrollo/ordenador-v1.png",
+          "/assets/rooms/departamento-desarrollo/ordenador-v2.png",
+          "/assets/rooms/departamento-desarrollo/ordenador-v3.png",
+          "/assets/rooms/departamento-desarrollo/ordenador-v4.png",
+          "/assets/rooms/departamento-desarrollo/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/departamento-desarrollo/pared-v1.png",
+          "/assets/rooms/departamento-desarrollo/pared-v2.png",
+          "/assets/rooms/departamento-desarrollo/pared-v3.png",
+          "/assets/rooms/departamento-desarrollo/pared-v4.png",
+          "/assets/rooms/departamento-desarrollo/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/departamento-desarrollo/puerta-v1.png",
+          "/assets/rooms/departamento-desarrollo/puerta-v2.png",
+          "/assets/rooms/departamento-desarrollo/puerta-v3.png",
+          "/assets/rooms/departamento-desarrollo/puerta-v4.png",
+          "/assets/rooms/departamento-desarrollo/puerta-v5.png"
+        ],
+        "silla": [
+          "/assets/rooms/departamento-desarrollo/silla-v1.png",
+          "/assets/rooms/departamento-desarrollo/silla-v2.png",
+          "/assets/rooms/departamento-desarrollo/silla-v3.png",
+          "/assets/rooms/departamento-desarrollo/silla-v4.png",
+          "/assets/rooms/departamento-desarrollo/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/departamento-desarrollo/suelo-v1.png",
+          "/assets/rooms/departamento-desarrollo/suelo-v2.png",
+          "/assets/rooms/departamento-desarrollo/suelo-v3.png",
+          "/assets/rooms/departamento-desarrollo/suelo-v4.png",
+          "/assets/rooms/departamento-desarrollo/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/departamento-desarrollo/ventana-v1.png",
+          "/assets/rooms/departamento-desarrollo/ventana-v2.png",
+          "/assets/rooms/departamento-desarrollo/ventana-v3.png",
+          "/assets/rooms/departamento-desarrollo/ventana-v4.png",
+          "/assets/rooms/departamento-desarrollo/ventana-v5.png"
+        ]
+      }
+    },
+    "department-4": {
+      "folder": "departamento-calidad",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/departamento-calidad/detalle-v1.png",
+          "/assets/rooms/departamento-calidad/detalle-v2.png",
+          "/assets/rooms/departamento-calidad/detalle-v3.png",
+          "/assets/rooms/departamento-calidad/detalle-v4.png",
+          "/assets/rooms/departamento-calidad/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/departamento-calidad/luz-v1.png",
+          "/assets/rooms/departamento-calidad/luz-v2.png",
+          "/assets/rooms/departamento-calidad/luz-v3.png",
+          "/assets/rooms/departamento-calidad/luz-v4.png",
+          "/assets/rooms/departamento-calidad/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/departamento-calidad/mesa-v1.png",
+          "/assets/rooms/departamento-calidad/mesa-v2.png",
+          "/assets/rooms/departamento-calidad/mesa-v3.png",
+          "/assets/rooms/departamento-calidad/mesa-v4.png",
+          "/assets/rooms/departamento-calidad/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/departamento-calidad/ordenador-v1.png",
+          "/assets/rooms/departamento-calidad/ordenador-v2.png",
+          "/assets/rooms/departamento-calidad/ordenador-v3.png",
+          "/assets/rooms/departamento-calidad/ordenador-v4.png",
+          "/assets/rooms/departamento-calidad/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/departamento-calidad/pared-v1.png",
+          "/assets/rooms/departamento-calidad/pared-v2.png",
+          "/assets/rooms/departamento-calidad/pared-v3.png",
+          "/assets/rooms/departamento-calidad/pared-v4.png",
+          "/assets/rooms/departamento-calidad/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/departamento-calidad/puerta-v1.png",
+          "/assets/rooms/departamento-calidad/puerta-v2.png",
+          "/assets/rooms/departamento-calidad/puerta-v3.png",
+          "/assets/rooms/departamento-calidad/puerta-v4.png",
+          "/assets/rooms/departamento-calidad/puerta-v5.png"
+        ],
+        "silla": [
+          "/assets/rooms/departamento-calidad/silla-v1.png",
+          "/assets/rooms/departamento-calidad/silla-v2.png",
+          "/assets/rooms/departamento-calidad/silla-v3.png",
+          "/assets/rooms/departamento-calidad/silla-v4.png",
+          "/assets/rooms/departamento-calidad/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/departamento-calidad/suelo-v1.png",
+          "/assets/rooms/departamento-calidad/suelo-v2.png",
+          "/assets/rooms/departamento-calidad/suelo-v3.png",
+          "/assets/rooms/departamento-calidad/suelo-v4.png",
+          "/assets/rooms/departamento-calidad/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/departamento-calidad/ventana-v1.png",
+          "/assets/rooms/departamento-calidad/ventana-v2.png",
+          "/assets/rooms/departamento-calidad/ventana-v3.png",
+          "/assets/rooms/departamento-calidad/ventana-v4.png",
+          "/assets/rooms/departamento-calidad/ventana-v5.png"
+        ]
+      }
+    },
+    "department-5": {
+      "folder": "departamento-entregas",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/departamento-entregas/detalle-v1.png",
+          "/assets/rooms/departamento-entregas/detalle-v2.png",
+          "/assets/rooms/departamento-entregas/detalle-v3.png",
+          "/assets/rooms/departamento-entregas/detalle-v4.png",
+          "/assets/rooms/departamento-entregas/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/departamento-entregas/luz-v1.png",
+          "/assets/rooms/departamento-entregas/luz-v2.png",
+          "/assets/rooms/departamento-entregas/luz-v3.png",
+          "/assets/rooms/departamento-entregas/luz-v4.png",
+          "/assets/rooms/departamento-entregas/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/departamento-entregas/mesa-v1.png",
+          "/assets/rooms/departamento-entregas/mesa-v2.png",
+          "/assets/rooms/departamento-entregas/mesa-v3.png",
+          "/assets/rooms/departamento-entregas/mesa-v4.png",
+          "/assets/rooms/departamento-entregas/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/departamento-entregas/ordenador-v1.png",
+          "/assets/rooms/departamento-entregas/ordenador-v2.png",
+          "/assets/rooms/departamento-entregas/ordenador-v3.png",
+          "/assets/rooms/departamento-entregas/ordenador-v4.png",
+          "/assets/rooms/departamento-entregas/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/departamento-entregas/pared-v1.png",
+          "/assets/rooms/departamento-entregas/pared-v2.png",
+          "/assets/rooms/departamento-entregas/pared-v3.png",
+          "/assets/rooms/departamento-entregas/pared-v4.png",
+          "/assets/rooms/departamento-entregas/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/departamento-entregas/puerta-v1.png",
+          "/assets/rooms/departamento-entregas/puerta-v2.png",
+          "/assets/rooms/departamento-entregas/puerta-v3.png",
+          "/assets/rooms/departamento-entregas/puerta-v4.png",
+          "/assets/rooms/departamento-entregas/puerta-v5.png"
+        ],
+        "silla": [
+          "/assets/rooms/departamento-entregas/silla-v1.png",
+          "/assets/rooms/departamento-entregas/silla-v2.png",
+          "/assets/rooms/departamento-entregas/silla-v3.png",
+          "/assets/rooms/departamento-entregas/silla-v4.png",
+          "/assets/rooms/departamento-entregas/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/departamento-entregas/suelo-v1.png",
+          "/assets/rooms/departamento-entregas/suelo-v2.png",
+          "/assets/rooms/departamento-entregas/suelo-v3.png",
+          "/assets/rooms/departamento-entregas/suelo-v4.png",
+          "/assets/rooms/departamento-entregas/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/departamento-entregas/ventana-v1.png",
+          "/assets/rooms/departamento-entregas/ventana-v2.png",
+          "/assets/rooms/departamento-entregas/ventana-v3.png",
+          "/assets/rooms/departamento-entregas/ventana-v4.png",
+          "/assets/rooms/departamento-entregas/ventana-v5.png"
+        ]
+      }
+    },
+    "department-6": {
+      "folder": "departamento-diseno-3d",
+      "elements": {
+        "detalle": [
+          "/assets/rooms/departamento-diseno-3d/detalle-v1.png",
+          "/assets/rooms/departamento-diseno-3d/detalle-v2.png",
+          "/assets/rooms/departamento-diseno-3d/detalle-v3.png",
+          "/assets/rooms/departamento-diseno-3d/detalle-v4.png",
+          "/assets/rooms/departamento-diseno-3d/detalle-v5.png"
+        ],
+        "luz": [
+          "/assets/rooms/departamento-diseno-3d/luz-v1.png",
+          "/assets/rooms/departamento-diseno-3d/luz-v2.png",
+          "/assets/rooms/departamento-diseno-3d/luz-v3.png",
+          "/assets/rooms/departamento-diseno-3d/luz-v4.png",
+          "/assets/rooms/departamento-diseno-3d/luz-v5.png"
+        ],
+        "mesa": [
+          "/assets/rooms/departamento-diseno-3d/mesa-v1.png",
+          "/assets/rooms/departamento-diseno-3d/mesa-v2.png",
+          "/assets/rooms/departamento-diseno-3d/mesa-v3.png",
+          "/assets/rooms/departamento-diseno-3d/mesa-v4.png",
+          "/assets/rooms/departamento-diseno-3d/mesa-v5.png"
+        ],
+        "ordenador": [
+          "/assets/rooms/departamento-diseno-3d/ordenador-v1.png",
+          "/assets/rooms/departamento-diseno-3d/ordenador-v2.png",
+          "/assets/rooms/departamento-diseno-3d/ordenador-v3.png",
+          "/assets/rooms/departamento-diseno-3d/ordenador-v4.png",
+          "/assets/rooms/departamento-diseno-3d/ordenador-v5.png"
+        ],
+        "pared": [
+          "/assets/rooms/departamento-diseno-3d/pared-v1.png",
+          "/assets/rooms/departamento-diseno-3d/pared-v2.png",
+          "/assets/rooms/departamento-diseno-3d/pared-v3.png",
+          "/assets/rooms/departamento-diseno-3d/pared-v4.png",
+          "/assets/rooms/departamento-diseno-3d/pared-v5.png"
+        ],
+        "puerta": [
+          "/assets/rooms/departamento-diseno-3d/puerta-v1.png",
+          "/assets/rooms/departamento-diseno-3d/puerta-v2.png",
+          "/assets/rooms/departamento-diseno-3d/puerta-v3.png",
+          "/assets/rooms/departamento-diseno-3d/puerta-v4.png",
+          "/assets/rooms/departamento-diseno-3d/puerta-v5.png"
+        ],
+        "silla": [
+          "/assets/rooms/departamento-diseno-3d/silla-v1.png",
+          "/assets/rooms/departamento-diseno-3d/silla-v2.png",
+          "/assets/rooms/departamento-diseno-3d/silla-v3.png",
+          "/assets/rooms/departamento-diseno-3d/silla-v4.png",
+          "/assets/rooms/departamento-diseno-3d/silla-v5.png"
+        ],
+        "suelo": [
+          "/assets/rooms/departamento-diseno-3d/suelo-v1.png",
+          "/assets/rooms/departamento-diseno-3d/suelo-v2.png",
+          "/assets/rooms/departamento-diseno-3d/suelo-v3.png",
+          "/assets/rooms/departamento-diseno-3d/suelo-v4.png",
+          "/assets/rooms/departamento-diseno-3d/suelo-v5.png"
+        ],
+        "ventana": [
+          "/assets/rooms/departamento-diseno-3d/ventana-v1.png",
+          "/assets/rooms/departamento-diseno-3d/ventana-v2.png",
+          "/assets/rooms/departamento-diseno-3d/ventana-v3.png",
+          "/assets/rooms/departamento-diseno-3d/ventana-v4.png",
+          "/assets/rooms/departamento-diseno-3d/ventana-v5.png"
+        ]
+      }
+    }
+  }
+}
