@@ -1,4 +1,5 @@
 const AGENT_COLUMNS = 'a.id, a.name, a.department_id, d.name AS department_name, a.type, a.status';
+const ACTIVE_SUBAGENT_COLUMNS = 'DISTINCT a.id, a.name, d.name AS department_name, a.status';
 
 export function createOfficeRepository(pool) {
   async function listDepartments() {
@@ -10,5 +11,16 @@ export function createOfficeRepository(pool) {
     return (await pool.query(sql)).rows;
   }
 
-  return { listDepartments, listAgents };
+  async function listActiveSubagents() {
+    // Un subagente está activo mientras tenga alguna tarea todavía no terminada.
+    const sql = 'SELECT ' + ACTIVE_SUBAGENT_COLUMNS
+      + ' FROM agents a'
+      + ' INNER JOIN tasks t ON t.assignee_id = a.id'
+      + ' LEFT JOIN departments d ON d.id = a.department_id'
+      + " WHERE a.type = 'subagent' AND t.status <> 'hecha'"
+      + ' ORDER BY a.id';
+    return (await pool.query(sql)).rows;
+  }
+
+  return { listDepartments, listAgents, listActiveSubagents };
 }
