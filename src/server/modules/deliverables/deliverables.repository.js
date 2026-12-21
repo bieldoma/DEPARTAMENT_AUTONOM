@@ -53,8 +53,10 @@ export function createDeliverablesRepository(pool) {
       assignments.push(columnByField[fields[i]] + ' = $' + (i + 1));
       values.push(data[fields[i]]);
     }
+    // El project_id va en el WHERE: un id de otro proyecto no debe modificar la fila.
     const sql = 'UPDATE ' + table + ' SET ' + assignments.join(', ')
-      + ', updated_at = now() WHERE id = $' + (fields.length + 1) + ' RETURNING ' + returning;
+      + ', updated_at = now() WHERE id = $' + (fields.length + 1)
+      + ' AND project_id = $' + (fields.length + 2) + ' RETURNING ' + returning;
     return { sql: sql, values: values };
   }
 
@@ -95,12 +97,12 @@ export function createDeliverablesRepository(pool) {
     return (await run(query.sql, query.values)).rows[0];
   }
 
-  async function updateDocument(id, data) {
+  async function updateDocument(projectId, id, data) {
     if (Object.keys(data).length === 0) {
       return findDocumentById(id);
     }
     const query = buildUpdate('documents', data, DOCUMENT_COLUMN_BY_FIELD, DOCUMENT_COLUMNS);
-    query.values.push(id);
+    query.values.push(id, projectId);
     const result = await run(query.sql, query.values);
     if (result.rows.length === 0) {
       return null;
@@ -129,12 +131,12 @@ export function createDeliverablesRepository(pool) {
     return (await run(query.sql, query.values)).rows[0];
   }
 
-  async function updateDeliverable(id, data) {
+  async function updateDeliverable(projectId, id, data) {
     if (Object.keys(data).length === 0) {
       return findDeliverableById(id);
     }
     const query = buildUpdate('deliverables', data, DELIVERABLE_COLUMN_BY_FIELD, DELIVERABLE_COLUMNS);
-    query.values.push(id);
+    query.values.push(id, projectId);
     const result = await run(query.sql, query.values);
     if (result.rows.length === 0) {
       return null;

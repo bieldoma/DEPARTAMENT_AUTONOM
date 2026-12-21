@@ -70,7 +70,7 @@ export function createDeliverablesService(repository, bus) {
       throw new HttpError(400, 'VALIDATION_ERROR', 'Les dades del document no són vàlides.', result.fields);
     }
     await applyValidation(result.data);
-    const row = await repository.updateDocument(id, result.data);
+    const row = await repository.updateDocument(projectId, id, result.data);
     if (row === null || String(row.project_id) !== String(projectId)) {
       throw new HttpError(404, 'NOT_FOUND', 'El document no existeix.');
     }
@@ -107,7 +107,7 @@ export function createDeliverablesService(repository, bus) {
     if (!result.valid) {
       throw new HttpError(400, 'VALIDATION_ERROR', 'Les dades de l\'entregable no són vàlides.', result.fields);
     }
-    const row = await repository.updateDeliverable(id, result.data);
+    const row = await repository.updateDeliverable(projectId, id, result.data);
     if (row === null || String(row.project_id) !== String(projectId)) {
       throw new HttpError(404, 'NOT_FOUND', 'L\'entregable no existeix.');
     }
