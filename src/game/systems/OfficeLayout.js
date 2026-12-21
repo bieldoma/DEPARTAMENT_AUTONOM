@@ -1,14 +1,15 @@
-// Mapa estático de la oficina (960x640): despacho del CEO, 6 departamentos y sala de reuniones.
+// Mapa estático de la oficina (960x640 = 30x20 tiles de 32 px): despacho del CEO, 6 departamentos
+// y sala de reuniones, con los límites alineados a la rejilla de tiles.
 // Los ids de sala coinciden con los de GET /api/office/state (T003).
 export const OFFICE_ROOMS = [
-  { id: 'ceo-office', type: 'office', label: 'Despatx del CEO', x: 16, y: 16, width: 456, height: 200 },
-  { id: 'meeting-room', type: 'meeting', label: 'Sala de reunions', x: 488, y: 16, width: 456, height: 200 },
-  { id: 'department-1', type: 'department', label: 'Anàlisi', x: 16, y: 232, width: 298, height: 188 },
-  { id: 'department-2', type: 'department', label: 'Creatiu', x: 331, y: 232, width: 298, height: 188 },
-  { id: 'department-3', type: 'department', label: 'Desenvolupament', x: 646, y: 232, width: 298, height: 188 },
-  { id: 'department-4', type: 'department', label: 'Qualitat', x: 16, y: 436, width: 298, height: 188 },
-  { id: 'department-5', type: 'department', label: 'Lliuraments', x: 331, y: 436, width: 298, height: 188 },
-  { id: 'department-6', type: 'department', label: 'Disseny 3D', x: 646, y: 436, width: 298, height: 188 },
+  { id: 'ceo-office', type: 'office', label: 'Despatx del CEO', x: 0, y: 0, width: 448, height: 192 },
+  { id: 'meeting-room', type: 'meeting', label: 'Sala de reunions', x: 480, y: 0, width: 480, height: 192 },
+  { id: 'department-1', type: 'department', label: 'Anàlisi', x: 0, y: 224, width: 288, height: 192 },
+  { id: 'department-2', type: 'department', label: 'Creatiu', x: 320, y: 224, width: 288, height: 192 },
+  { id: 'department-3', type: 'department', label: 'Desenvolupament', x: 640, y: 224, width: 288, height: 192 },
+  { id: 'department-4', type: 'department', label: 'Qualitat', x: 0, y: 448, width: 288, height: 192 },
+  { id: 'department-5', type: 'department', label: 'Lliuraments', x: 320, y: 448, width: 288, height: 192 },
+  { id: 'department-6', type: 'department', label: 'Disseny 3D', x: 640, y: 448, width: 288, height: 192 },
 ];
 
 // Un puesto por agente: CEO en su despacho y cada jefe en su departamento.
