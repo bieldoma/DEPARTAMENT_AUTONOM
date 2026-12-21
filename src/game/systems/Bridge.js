@@ -27,9 +27,10 @@ function copyState(rawState) {
   return state;
 }
 
+// Los ids llegan como string desde PostgreSQL y como número en algunos eventos: se comparan como texto.
 function findAgentIndex(agents, agentId) {
   for (let i = 0; i < agents.length; i += 1) {
-    if (agents[i].id === agentId) {
+    if (String(agents[i].id) === String(agentId)) {
       return i;
     }
   }
@@ -55,7 +56,10 @@ export function createOfficeBridge(scene) {
     if (index === -1) {
       return;
     }
-    state.agents[index] = Object.assign({}, state.agents[index], event.payload);
+    const updated = Object.assign({}, state.agents[index], event.payload);
+    // Conserva el id del estado para no cambiar su tipo (string) con el del evento.
+    updated.id = state.agents[index].id;
+    state.agents[index] = updated;
   }
 
   function onStateEvent(nextState) {
