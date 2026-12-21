@@ -13,6 +13,10 @@ import { createClientsController } from './modules/clients/clients.controller.js
 import { createClientsRepository } from './modules/clients/clients.repository.js';
 import { createClientsRoutes } from './modules/clients/clients.routes.js';
 import { createClientsService } from './modules/clients/clients.service.js';
+import { createDeliverablesController } from './modules/deliverables/deliverables.controller.js';
+import { createDeliverablesRepository } from './modules/deliverables/deliverables.repository.js';
+import { createDeliverablesRoutes } from './modules/deliverables/deliverables.routes.js';
+import { createDeliverablesService } from './modules/deliverables/deliverables.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
 import { createDesignController } from './modules/design/design.controller.js';
@@ -72,6 +76,9 @@ export function createApp(database, bus, options) {
 
   const clientsService = createClientsService(createClientsRepository(database), bus);
   app.use('/api', createClientsRoutes(createClientsController(clientsService)));
+
+  const deliverablesService = createDeliverablesService(createDeliverablesRepository(database), bus);
+  app.use('/api', createDeliverablesRoutes(createDeliverablesController(deliverablesService)));
 
   const designService = createDesignService(projectsService);
   app.use('/api', createDesignRoutes(createDesignController(designService)));

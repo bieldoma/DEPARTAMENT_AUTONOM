@@ -75,3 +75,32 @@ ON CONFLICT (name) DO NOTHING;
 -- Un proyecto pertenece a un cliente; al borrar el cliente queda sin asignar.
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS client_id BIGINT REFERENCES clients(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS idx_projects_client_id ON projects (client_id);
+
+-- Documentación y entregables del proyecto. Ambos comparten el ciclo de estados;
+-- validated_by registra al agente de Calidad cuando se valida un documento.
+CREATE TABLE IF NOT EXISTS documents (
+  id BIGSERIAL PRIMARY KEY,
+  project_id BIGINT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  path TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'document',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'in_review', 'validated', 'delivered')),
+  validated_by BIGINT REFERENCES agents(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_documents_project_id ON documents (project_id);
+CREATE INDEX IF NOT EXISTS idx_documents_project_status ON documents (project_id, status);
+
+CREATE TABLE IF NOT EXISTS deliverables (
+  id BIGSERIAL PRIMARY KEY,
+  project_id BIGINT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  path TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'in_review', 'validated', 'delivered')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_deliverables_project_id ON deliverables (project_id);
+CREATE INDEX IF NOT EXISTS idx_deliverables_project_status ON deliverables (project_id, status);
