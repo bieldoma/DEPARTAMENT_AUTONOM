@@ -45,8 +45,8 @@ Modificar:
 | Id | Tarea | Subagente | Spec | Criterio de aceptación | Estado |
 | --- | --- | --- | --- | --- | --- |
 | T001 | Dashboard completo y vista de configuración | implementador | [001](specs/001_dashboard-config.md) | Dashboard con todos los contadores; configuración muestra versión, repo y estado de los MCP | hecha |
-| T002 | Scripts finales, build de producción y CI | implementador | [002](specs/002_scripts-ci.md) | `npm run build` y `npm start` sirven la app completa; la CI pasa en verde | pendiente |
-| T003 | E2E completos del MVP | tester | [003](specs/003_e2e-mvp.md) | `INT-006` pasa de extremo a extremo | pendiente |
+| T002 | Scripts finales, build de producción y CI | implementador | [002](specs/002_scripts-ci.md) | `npm run build` y `npm start` sirven la app completa; la CI pasa en verde | hecha |
+| T003 | E2E completos del MVP | tester | [003](specs/003_e2e-mvp.md) | `INT-006` pasa de extremo a extremo | hecha |
 | T004 | Revisión final del MVP | revisor | [004](specs/004_revision-mvp.md) | Veredicto en `logs_revisor`; todos los módulos con su Estado actual al día | pendiente |
 
 ## Modelos por rol
