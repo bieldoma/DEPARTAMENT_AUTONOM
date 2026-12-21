@@ -121,6 +121,26 @@ function getOfficeState() {
   return request('/office/state');
 }
 
+function listMeetings() {
+  return request('/meetings');
+}
+
+function getMeeting(meetingId) {
+  return request('/meetings/' + meetingId);
+}
+
+function createMeeting(input) {
+  return request('/meetings', { method: 'POST', body: input });
+}
+
+function addMeetingMessage(meetingId, input) {
+  return request('/meetings/' + meetingId + '/messages', { method: 'POST', body: input });
+}
+
+function closeMeeting(meetingId, input) {
+  return request('/meetings/' + meetingId + '/close', { method: 'POST', body: input });
+}
+
 export const api = {
   listAgents,
   getAgent,
@@ -138,4 +158,9 @@ export const api = {
   createEncargo,
   listRevisions,
   getOfficeState,
+  listMeetings,
+  getMeeting,
+  createMeeting,
+  addMeetingMessage,
+  closeMeeting,
 };

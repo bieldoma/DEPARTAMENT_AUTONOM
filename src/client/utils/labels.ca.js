@@ -36,6 +36,11 @@ const PROJECT_STATUSES = {
   blocked: 'Bloquejat',
 };
 
+const MEETING_STATUSES = {
+  open: 'Oberta',
+  closed: 'Tancada',
+};
+
 const AGENT_TYPES = { ceo: 'CEO', head: 'Cap de departament', subagent: 'Subagent' };
 const PRIORITIES = { low: 'Baixa', medium: 'Mitjana', high: 'Alta' };
 const SENDERS = { owner: 'Propietari', agent: 'Agent' };
@@ -72,6 +77,10 @@ export function taskStatusLabel(status) {
 
 export function projectStatusLabel(status) {
   return lookup(PROJECT_STATUSES, status, 'Estat desconegut');
+}
+
+export function meetingStatusLabel(status) {
+  return lookup(MEETING_STATUSES, status, 'Estat desconegut');
 }
 
 export function agentTypeLabel(type) {

@@ -20,6 +20,18 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const encargoProjectId = ref(null);
   const revisions = ref([]);
   const revisionsProjectId = ref(null);
+  const meetings = ref([]);
+  const currentMeeting = ref(null);
+  const meetingsLoading = ref(false);
+  const meetingsError = ref('');
+
+  function setMeetingsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      meetingsError.value = err.message;
+      return;
+    }
+    meetingsError.value = 'S\'ha produït un error inesperat.';
+  }
 
   function setError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -250,6 +262,75 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     }
   }
 
+  async function loadMeetings() {
+    meetingsLoading.value = true;
+    meetingsError.value = '';
+    try {
+      const list = (await api.listMeetings()) || [];
+      // El listat de l'API no inclou participants: es completa amb el detall de cada reunió.
+      const enriched = [];
+      for (let i = 0; i < list.length; i += 1) {
+        const detail = await api.getMeeting(list[i].id);
+        if (detail) {
+          enriched.push(detail);
+        } else {
+          enriched.push(list[i]);
+        }
+      }
+      meetings.value = enriched;
+    } catch (err) {
+      setMeetingsError(err);
+    } finally {
+      meetingsLoading.value = false;
+    }
+  }
+
+  async function loadMeeting(rawId) {
+    meetingsLoading.value = true;
+    meetingsError.value = '';
+    try {
+      currentMeeting.value = await api.getMeeting(rawId);
+    } catch (err) {
+      setMeetingsError(err);
+    } finally {
+      meetingsLoading.value = false;
+    }
+  }
+
+  function selectMeeting(meeting) {
+    currentMeeting.value = meeting;
+  }
+
+  async function createMeeting(input) {
+    meetingsError.value = '';
+    const created = await api.createMeeting(input);
+    meetings.value.push(created);
+    currentMeeting.value = created;
+    return created;
+  }
+
+  async function addMeetingMessage(rawId, input) {
+    meetingsError.value = '';
+    const message = await api.addMeetingMessage(rawId, input);
+    if (currentMeeting.value && sameId(currentMeeting.value.id, rawId)) {
+      currentMeeting.value.messages.push(message);
+    }
+    return message;
+  }
+
+  async function closeMeeting(rawId, input) {
+    meetingsError.value = '';
+    const closed = await api.closeMeeting(rawId, input);
+    currentMeeting.value = closed;
+    for (let i = 0; i < meetings.value.length; i += 1) {
+      if (sameId(meetings.value[i].id, rawId)) {
+        meetings.value[i] = closed;
+        break;
+      }
+    }
+    return closed;
+  }
+
   function upsertById(items, incoming) {
     for (let i = 0; i < items.length; i += 1) {
       if (items[i].id === incoming.id) {
@@ -347,6 +428,10 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     encargoProjectId,
     revisions,
     revisionsProjectId,
+    meetings,
+    currentMeeting,
+    meetingsLoading,
+    meetingsError,
     setError,
     setConnected,
     loadAll,
@@ -363,6 +448,12 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     sendMessage,
     createEncargo,
     loadRevisions,
+    loadMeetings,
+    loadMeeting,
+    selectMeeting,
+    createMeeting,
+    addMeetingMessage,
+    closeMeeting,
     handleEvent,
   };
 });
