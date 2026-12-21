@@ -17,6 +17,10 @@ import { createDesignService } from './modules/design/design.service.js';
 import { createDesign3DController } from './modules/design-3d/design-3d.controller.js';
 import { createDesign3DRoutes } from './modules/design-3d/design-3d.routes.js';
 import { createDesign3DService } from './modules/design-3d/design-3d.service.js';
+import { createMeetingsController } from './modules/meetings/meetings.controller.js';
+import { createMeetingsRepository } from './modules/meetings/meetings.repository.js';
+import { createMeetingsRoutes } from './modules/meetings/meetings.routes.js';
+import { createMeetingsService } from './modules/meetings/meetings.service.js';
 import { createMessagesController } from './modules/messages/messages.controller.js';
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
@@ -58,6 +62,9 @@ export function createApp(database, bus, options) {
     createRevisionsRepository(database)
   );
   app.use('/api', createProjectsRoutes(createProjectsController(projectsService)));
+
+  const meetingsService = createMeetingsService(createMeetingsRepository(database), bus);
+  app.use('/api', createMeetingsRoutes(createMeetingsController(meetingsService)));
 
   const designService = createDesignService(projectsService);
   app.use('/api', createDesignRoutes(createDesignController(designService)));

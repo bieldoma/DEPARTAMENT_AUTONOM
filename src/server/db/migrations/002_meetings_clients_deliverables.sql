@@ -1,0 +1,41 @@
+-- Reuniones internas: participantes, conversación, decisiones y tareas resultantes.
+-- Se ordena antes que 002_projects_plan.sql: depende solo de 001_init.sql.
+
+CREATE TABLE IF NOT EXISTS meetings (
+  id BIGSERIAL PRIMARY KEY,
+  project_id BIGINT REFERENCES projects(id) ON DELETE SET NULL,
+  department_id BIGINT REFERENCES departments(id) ON DELETE SET NULL,
+  objective TEXT NOT NULL,
+  reason TEXT,
+  context TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+  conclusions TEXT,
+  decisions TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_meetings_project_id ON meetings (project_id);
+CREATE INDEX IF NOT EXISTS idx_meetings_status ON meetings (status);
+
+CREATE TABLE IF NOT EXISTS meeting_participants (
+  id BIGSERIAL PRIMARY KEY,
+  meeting_id BIGINT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  agent_id BIGINT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  previous_status TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (meeting_id, agent_id)
+);
+CREATE INDEX IF NOT EXISTS idx_meeting_participants_meeting_id ON meeting_participants (meeting_id);
+
+CREATE TABLE IF NOT EXISTS meeting_messages (
+  id BIGSERIAL PRIMARY KEY,
+  meeting_id BIGINT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  sender_id BIGINT REFERENCES agents(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_meeting_messages_meeting_id ON meeting_messages (meeting_id, created_at);
+
+-- Las tareas resultantes viven en `tasks` y se enlazan con la reunión que las originó.
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS meeting_id BIGINT REFERENCES meetings(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_tasks_meeting_id ON tasks (meeting_id);
