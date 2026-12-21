@@ -242,4 +242,63 @@ describe('documents i lliurables', function () {
     expect(otherDeliverablesResponse.status).toBe(200);
     expect(otherDeliverablesResponse.body.data).toEqual([]);
   });
+
+  it("T006-retorna 404 i no modifica el document ni el lliurable d'un altre projecte", async function () {
+    const project = await createProject();
+    const otherProject = await createProject();
+
+    const documentResponse = await ctx.request('/api/projects/' + project.id + '/documents', {
+      method: 'POST',
+      body: { title: uniqueName('Acta') },
+    });
+    expect(documentResponse.status).toBe(201);
+    const document = documentResponse.body.data;
+
+    const reviewResponse = await ctx.request('/api/projects/' + project.id + '/documents/' + document.id, {
+      method: 'PATCH',
+      body: { status: 'in_review' },
+    });
+    expect(reviewResponse.status).toBe(200);
+    expect(reviewResponse.body.data.status).toBe('in_review');
+
+    const deliverableResponse = await ctx.request('/api/projects/' + project.id + '/deliverables', {
+      method: 'POST',
+      body: { title: uniqueName('Paquet') },
+    });
+    expect(deliverableResponse.status).toBe(201);
+    const deliverable = deliverableResponse.body.data;
+
+    const wrongDocument = await ctx.request('/api/projects/' + otherProject.id + '/documents/' + document.id, {
+      method: 'PATCH',
+      body: { status: 'validated', title: 'Títol canviat' },
+    });
+    expect(wrongDocument.status).toBe(404);
+    expect(wrongDocument.body.error).toEqual({
+      code: 'NOT_FOUND',
+      message: 'El document no existeix.',
+    });
+
+    const wrongDeliverable = await ctx.request('/api/projects/' + otherProject.id + '/deliverables/' + deliverable.id, {
+      method: 'PATCH',
+      body: { status: 'delivered', title: 'Títol canviat' },
+    });
+    expect(wrongDeliverable.status).toBe(404);
+    expect(wrongDeliverable.body.error).toEqual({
+      code: 'NOT_FOUND',
+      message: "L'entregable no existeix.",
+    });
+
+    const projectDocuments = await ctx.request('/api/projects/' + project.id + '/documents');
+    expect(projectDocuments.status).toBe(200);
+    expect(projectDocuments.body.data.length).toBe(1);
+    expect(projectDocuments.body.data[0].title).toBe(document.title);
+    expect(projectDocuments.body.data[0].status).toBe('in_review');
+    expect(projectDocuments.body.data[0].validatedBy).toBeNull();
+
+    const projectDeliverables = await ctx.request('/api/projects/' + project.id + '/deliverables');
+    expect(projectDeliverables.status).toBe(200);
+    expect(projectDeliverables.body.data.length).toBe(1);
+    expect(projectDeliverables.body.data[0].title).toBe(deliverable.title);
+    expect(projectDeliverables.body.data[0].status).toBe('draft');
+  });
 });
