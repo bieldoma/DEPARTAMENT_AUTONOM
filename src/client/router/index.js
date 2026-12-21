@@ -8,6 +8,8 @@ export const routes = [
   { path: '/projects', name: 'projects', title: 'Projectes' },
   { path: '/ceo-chat', name: 'ceo-chat', title: 'Xat amb el CEO' },
   { path: '/office', name: 'office', title: 'Oficina' },
+  { path: '/meetings', name: 'meetings', title: 'Reunions' },
+  { path: '/meeting', name: 'meeting-detail', title: 'Detall de la reunió' },
   { path: '/agent', name: 'agent-detail', title: "Fitxa de l'agent" },
 ];
 
