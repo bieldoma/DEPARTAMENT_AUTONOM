@@ -7,6 +7,7 @@ import {
   MONITOR_SIZE,
   OFFICE_DESKS,
   OFFICE_ROOMS,
+  getMeetingSeatPosition,
 } from '../systems/OfficeLayout.js';
 import { createOfficeBridge, OFFICE_EVENTS } from '../systems/Bridge.js';
 import { getDefaultDirection, getDirectionSpritePath } from '../utils/assets.js';
@@ -23,8 +24,12 @@ const LABEL_STYLE = {
   color: OFFICE_COLORS.label,
 };
 
+const MEETING_STATUS = 'in_meeting';
+const MOVE_DURATION = 400;
+
 function onSceneShutdown() {
   this.game.events.off(OFFICE_EVENTS.state, this.onOfficeState, this);
+  this.game.events.off(OFFICE_EVENTS.event, this.onOfficeEvent, this);
   if (this.bridge) {
     this.bridge.destroy();
     this.bridge = null;
@@ -80,6 +85,7 @@ export default class OfficeScene extends Phaser.Scene {
     this.bridge = createOfficeBridge(this);
     this.events.once('shutdown', onSceneShutdown, this);
     this.game.events.on(OFFICE_EVENTS.state, this.onOfficeState, this);
+    this.game.events.on(OFFICE_EVENTS.event, this.onOfficeEvent, this);
     this.drawLayout();
     if (!this.manifest || !this.manifest.agents) {
       console.warn('OfficeScene: office-manifest.json v2 no cargado; no se muestran los jefes.');
@@ -91,24 +97,74 @@ export default class OfficeScene extends Phaser.Scene {
     this.syncAgentSprites();
   }
 
+  // Re-sincroniza tras cada evento real del backend (agent.updated, meeting.*, ...).
+  onOfficeEvent() {
+    this.syncAgentSprites();
+  }
+
   syncAgentSprites() {
     if (!this.bridge || !this.agentSprites) {
       return;
     }
     const state = this.bridge.getState();
+    let meetingSeat = 0;
     for (let i = 0; i < state.agents.length; i += 1) {
       const agent = state.agents[i];
       if (!agent || typeof agent.id !== 'string' || typeof agent.sprite !== 'string') {
         continue;
       }
-      if (this.agentSprites[agent.id]) {
+      const target = this.getAgentTarget(agent, meetingSeat);
+      if (!target) {
         continue;
       }
-      this.spawnAgentSprite(agent);
+      if (agent.status === MEETING_STATUS) {
+        meetingSeat += 1;
+      }
+      const existing = this.agentSprites[agent.id];
+      if (existing) {
+        this.moveAgentSprite(existing, target.x, target.y);
+        continue;
+      }
+      this.spawnAgentSprite(agent, target);
     }
   }
 
-  spawnAgentSprite(agent) {
+  // Destino del sprite: silla de la sala si el agente está en reunión; si no, su puesto.
+  getAgentTarget(agent, meetingSeat) {
+    let roomId = null;
+    if (typeof agent.roomId === 'string') {
+      roomId = agent.roomId;
+    } else if (typeof agent.room === 'string') {
+      roomId = agent.room;
+    }
+    const desk = findDeskByRoomId(roomId);
+    if (!desk) {
+      return null;
+    }
+    if (agent.status === MEETING_STATUS) {
+      return getMeetingSeatPosition(meetingSeat);
+    }
+    return { x: desk.x, y: desk.y + DESK_SIZE.height / 2 + 16 + CHAIR_SIZE.height / 2 };
+  }
+
+  moveAgentSprite(sprite, x, y) {
+    if (sprite.x === x && sprite.y === y) {
+      return;
+    }
+    this.tweens.killTweensOf(sprite);
+    function onComplete() {
+      sprite.setDepth(Math.round(sprite.y));
+    }
+    this.tweens.add({
+      targets: sprite,
+      x: x,
+      y: y,
+      duration: MOVE_DURATION,
+      onComplete: onComplete,
+    });
+  }
+
+  spawnAgentSprite(agent, target) {
     const defaultDirection = getDefaultDirection(this.manifest);
     let direction = defaultDirection;
     if (typeof agent.direction === 'string') {
@@ -128,23 +184,11 @@ export default class OfficeScene extends Phaser.Scene {
     if (!textureKey) {
       return;
     }
-    let roomId = null;
-    if (typeof agent.roomId === 'string') {
-      roomId = agent.roomId;
-    } else if (typeof agent.room === 'string') {
-      roomId = agent.room;
-    }
-    const desk = findDeskByRoomId(roomId);
-    if (!desk) {
-      return;
-    }
-    const x = desk.x;
-    const y = desk.y + DESK_SIZE.height / 2 + 16 + CHAIR_SIZE.height / 2;
     const sprite = createAgentSprite(this, {
       agentId: agent.id,
       textureKey: textureKey,
-      x: x,
-      y: y,
+      x: target.x,
+      y: target.y,
       onSelect: this.bridge.selectAgent,
     });
     this.agentSprites[agent.id] = sprite;

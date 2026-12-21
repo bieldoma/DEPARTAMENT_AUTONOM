@@ -24,4 +24,4 @@ Reuniones internas entre agentes.
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-21 — plan 004-reuniones-control (T001, T002): módulo `src/server/modules/meetings/` (model, repository, service, controller, routes) con tablas `meetings`, `meeting_participants` (con `previous_status`) y `meeting_messages` en `002_meetings_clients_deliverables.sql`, más `tasks.meeting_id`; endpoints `POST/GET /api/meetings`, `GET /api/meetings/:id`, `POST /api/meetings/:id/messages`, `POST /api/meetings/:id/close`; alta y cierre en transacción con restauración de estados y creación de tareas resultantes; eventos `meeting.*`, `task.updated` y `agent.updated`. Vistas `MeetingsView.vue`, `MeetingDetailView.vue` y componente `MeetingChat.vue` (rutas `/meetings` y `/meeting`) en catalán; la lista completa participantes con `GET /:id`. En la oficina, ver módulo `office`. Probado por `tests/backend/meetings.test.js` e `INT-004`.

@@ -105,8 +105,29 @@ function createMessage(conversationId, input) {
   return request('/conversations/' + conversationId + '/messages', { method: 'POST', body: input });
 }
 
-function listActivity() {
-  return request('/activity');
+function listActivity(filters) {
+  let path = '/activity';
+  if (filters) {
+    const params = [];
+    if (filters.projectId !== null && filters.projectId !== undefined && filters.projectId !== '') {
+      params.push('projectId=' + encodeURIComponent(filters.projectId));
+    }
+    if (filters.agentId !== null && filters.agentId !== undefined && filters.agentId !== '') {
+      params.push('agentId=' + encodeURIComponent(filters.agentId));
+    }
+    if (params.length > 0) {
+      path += '?' + params.join('&');
+    }
+  }
+  return request(path);
+}
+
+function listNotifications() {
+  return request('/notifications');
+}
+
+function markNotificationRead(notificationId) {
+  return request('/notifications/' + notificationId + '/read', { method: 'POST' });
 }
 
 function createEncargo(input) {
@@ -119,6 +140,90 @@ function listRevisions(projectId) {
 
 function getOfficeState() {
   return request('/office/state');
+}
+
+function listMeetings() {
+  return request('/meetings');
+}
+
+function getMeeting(meetingId) {
+  return request('/meetings/' + meetingId);
+}
+
+function createMeeting(input) {
+  return request('/meetings', { method: 'POST', body: input });
+}
+
+function addMeetingMessage(meetingId, input) {
+  return request('/meetings/' + meetingId + '/messages', { method: 'POST', body: input });
+}
+
+function closeMeeting(meetingId, input) {
+  return request('/meetings/' + meetingId + '/close', { method: 'POST', body: input });
+}
+
+function listApprovals() {
+  return request('/approvals');
+}
+
+function approveApproval(approvalId) {
+  return request('/approvals/' + approvalId + '/approve', { method: 'POST' });
+}
+
+function rejectApproval(approvalId) {
+  return request('/approvals/' + approvalId + '/reject', { method: 'POST' });
+}
+
+function listClients() {
+  return request('/clients');
+}
+
+function createClient(input) {
+  return request('/clients', { method: 'POST', body: input });
+}
+
+function updateClient(clientId, input) {
+  return request('/clients/' + clientId, { method: 'PATCH', body: input });
+}
+
+function listServices() {
+  return request('/services');
+}
+
+function createService(input) {
+  return request('/services', { method: 'POST', body: input });
+}
+
+function updateService(serviceId, input) {
+  return request('/services/' + serviceId, { method: 'PATCH', body: input });
+}
+
+function updateProject(projectId, input) {
+  return request('/projects/' + projectId, { method: 'PATCH', body: input });
+}
+
+function listDocuments(projectId) {
+  return request('/projects/' + projectId + '/documents');
+}
+
+function createDocument(projectId, input) {
+  return request('/projects/' + projectId + '/documents', { method: 'POST', body: input });
+}
+
+function updateDocument(projectId, documentId, input) {
+  return request('/projects/' + projectId + '/documents/' + documentId, { method: 'PATCH', body: input });
+}
+
+function listDeliverables(projectId) {
+  return request('/projects/' + projectId + '/deliverables');
+}
+
+function createDeliverable(projectId, input) {
+  return request('/projects/' + projectId + '/deliverables', { method: 'POST', body: input });
+}
+
+function updateDeliverable(projectId, deliverableId, input) {
+  return request('/projects/' + projectId + '/deliverables/' + deliverableId, { method: 'PATCH', body: input });
 }
 
 export const api = {
@@ -135,7 +240,30 @@ export const api = {
   listMessages,
   createMessage,
   listActivity,
+  listNotifications,
+  markNotificationRead,
   createEncargo,
   listRevisions,
   getOfficeState,
+  listMeetings,
+  getMeeting,
+  createMeeting,
+  addMeetingMessage,
+  closeMeeting,
+  listApprovals,
+  approveApproval,
+  rejectApproval,
+  listClients,
+  createClient,
+  updateClient,
+  listServices,
+  createService,
+  updateService,
+  updateProject,
+  listDocuments,
+  createDocument,
+  updateDocument,
+  listDeliverables,
+  createDeliverable,
+  updateDeliverable,
 };

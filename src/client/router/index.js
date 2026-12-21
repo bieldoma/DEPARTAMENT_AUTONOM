@@ -8,6 +8,13 @@ export const routes = [
   { path: '/projects', name: 'projects', title: 'Projectes' },
   { path: '/ceo-chat', name: 'ceo-chat', title: 'Xat amb el CEO' },
   { path: '/office', name: 'office', title: 'Oficina' },
+  { path: '/meetings', name: 'meetings', title: 'Reunions' },
+  { path: '/meeting', name: 'meeting-detail', title: 'Detall de la reunió' },
+  { path: '/approvals', name: 'approvals', title: 'Autoritzacions' },
+  { path: '/clients', name: 'clients', title: 'Clients i serveis' },
+  { path: '/deliverables', name: 'deliverables', title: 'Documentació i lliurables' },
+  { path: '/notifications', name: 'notifications', title: 'Notificacions' },
+  { path: '/activity', name: 'activity', title: "Historial d'activitat" },
   { path: '/agent', name: 'agent-detail', title: "Fitxa de l'agent" },
 ];
 

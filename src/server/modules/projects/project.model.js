@@ -12,6 +12,7 @@ const TEXT_FIELDS = [
 
 const REFERENCE_FIELDS = [
   { key: 'departmentId', column: 'responsible_department_id' },
+  { key: 'clientId', column: 'client_id' },
 ];
 
 function readText(input, field, partial, fields, data) {
@@ -91,6 +92,7 @@ export function mapProject(row) {
     goals: row.objectives,
     requirements: row.requirements,
     departmentId: row.responsible_department_id,
+    clientId: row.client_id,
     plan: row.plan,
     status: row.status,
     progress: row.progress,

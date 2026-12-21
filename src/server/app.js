@@ -9,6 +9,14 @@ import { createApprovalsController } from './modules/approvals/approvals.control
 import { createApprovalsRepository } from './modules/approvals/approvals.repository.js';
 import { createApprovalsRoutes } from './modules/approvals/approvals.routes.js';
 import { createApprovalsService } from './modules/approvals/approvals.service.js';
+import { createClientsController } from './modules/clients/clients.controller.js';
+import { createClientsRepository } from './modules/clients/clients.repository.js';
+import { createClientsRoutes } from './modules/clients/clients.routes.js';
+import { createClientsService } from './modules/clients/clients.service.js';
+import { createDeliverablesController } from './modules/deliverables/deliverables.controller.js';
+import { createDeliverablesRepository } from './modules/deliverables/deliverables.repository.js';
+import { createDeliverablesRoutes } from './modules/deliverables/deliverables.routes.js';
+import { createDeliverablesService } from './modules/deliverables/deliverables.service.js';
 import { createCoreController } from './modules/core/core.controller.js';
 import { createCoreRoutes } from './modules/core/core.routes.js';
 import { createDesignController } from './modules/design/design.controller.js';
@@ -17,6 +25,14 @@ import { createDesignService } from './modules/design/design.service.js';
 import { createDesign3DController } from './modules/design-3d/design-3d.controller.js';
 import { createDesign3DRoutes } from './modules/design-3d/design-3d.routes.js';
 import { createDesign3DService } from './modules/design-3d/design-3d.service.js';
+import { createMeetingsController } from './modules/meetings/meetings.controller.js';
+import { createMeetingsRepository } from './modules/meetings/meetings.repository.js';
+import { createMeetingsRoutes } from './modules/meetings/meetings.routes.js';
+import { createMeetingsService } from './modules/meetings/meetings.service.js';
+import { createNotificationsController } from './modules/notifications/notifications.controller.js';
+import { createNotificationsRepository } from './modules/notifications/notifications.repository.js';
+import { createNotificationsRoutes } from './modules/notifications/notifications.routes.js';
+import { createNotificationsService } from './modules/notifications/notifications.service.js';
 import { createMessagesController } from './modules/messages/messages.controller.js';
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
@@ -58,6 +74,26 @@ export function createApp(database, bus, options) {
     createRevisionsRepository(database)
   );
   app.use('/api', createProjectsRoutes(createProjectsController(projectsService)));
+
+  const meetingsService = createMeetingsService(createMeetingsRepository(database), bus);
+  app.use('/api', createMeetingsRoutes(createMeetingsController(meetingsService)));
+
+  const notificationsService = createNotificationsService(createNotificationsRepository(database));
+  app.use('/api', createNotificationsRoutes(createNotificationsController(notificationsService)));
+
+  // El bus ya persiste cada evento en `events`; aquí solo se añade el aviso al propietario.
+  function onNotifiableEvent(message) {
+    notificationsService.recordEvent(message);
+  }
+  if (bus && typeof bus.subscribe === 'function') {
+    bus.subscribe(onNotifiableEvent);
+  }
+
+  const clientsService = createClientsService(createClientsRepository(database), bus);
+  app.use('/api', createClientsRoutes(createClientsController(clientsService)));
+
+  const deliverablesService = createDeliverablesService(createDeliverablesRepository(database), bus);
+  app.use('/api', createDeliverablesRoutes(createDeliverablesController(deliverablesService)));
 
   const designService = createDesignService(projectsService);
   app.use('/api', createDesignRoutes(createDesignController(designService)));

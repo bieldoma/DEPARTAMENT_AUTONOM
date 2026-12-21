@@ -23,4 +23,4 @@ Clientes, servicios y entregas.
 
 ## Estado actual
 
-Sin implementar. Documentación base creada el 2026-12-19.
+2026-12-21 — plan 004-reuniones-control (T005): módulo `src/server/modules/clients/` con tablas `clients`, `services` (catálogo editable con los 10 servicios sembrados en catalán) y columna `projects.client_id` en `002_meetings_clients_deliverables.sql`; endpoints `GET/POST/PATCH /api/clients`, `GET/POST/PATCH /api/services` y `clientId` en `PATCH /api/projects/:id`; `GET /api/clients` devuelve los proyectos de cada cliente. Vista `ClientsView.vue` (ruta `/clients`) con alta/edición de clientes, asignación de proyectos y edición del catálogo, en catalán. Probado por `tests/backend/clients.test.js`.

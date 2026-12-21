@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { api } from '../services/api.js';
 
@@ -20,6 +20,65 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const encargoProjectId = ref(null);
   const revisions = ref([]);
   const revisionsProjectId = ref(null);
+  const meetings = ref([]);
+  const currentMeeting = ref(null);
+  const meetingsLoading = ref(false);
+  const meetingsError = ref('');
+  const approvals = ref([]);
+  const approvalsLoading = ref(false);
+  const approvalsError = ref('');
+  const clients = ref([]);
+  const services = ref([]);
+  const clientsLoading = ref(false);
+  const clientsError = ref('');
+  const documents = ref([]);
+  const deliverables = ref([]);
+  const deliverablesProjectId = ref(null);
+  const deliverablesLoading = ref(false);
+  const deliverablesError = ref('');
+  const notifications = ref([]);
+  const notificationsLoading = ref(false);
+  const notificationsError = ref('');
+
+  function setDeliverablesError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      deliverablesError.value = err.message;
+      return;
+    }
+    deliverablesError.value = "S'ha produït un error inesperat.";
+  }
+
+  function setClientsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      clientsError.value = err.message;
+      return;
+    }
+    clientsError.value = 'S\'ha produït un error inesperat.';
+  }
+
+  function setNotificationsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      notificationsError.value = err.message;
+      return;
+    }
+    notificationsError.value = 'S\'ha produït un error inesperat.';
+  }
+
+  function setApprovalsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      approvalsError.value = err.message;
+      return;
+    }
+    approvalsError.value = 'S\'ha produït un error inesperat.';
+  }
+
+  function setMeetingsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      meetingsError.value = err.message;
+      return;
+    }
+    meetingsError.value = 'S\'ha produït un error inesperat.';
+  }
 
   function setError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -92,12 +151,38 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     }
   }
 
-  async function loadActivity() {
+  async function loadActivity(filters) {
     try {
-      activity.value = (await api.listActivity()) || [];
+      activity.value = (await api.listActivity(filters)) || [];
     } catch (err) {
       setError(err);
     }
+  }
+
+  async function loadNotifications() {
+    notificationsLoading.value = true;
+    notificationsError.value = '';
+    try {
+      notifications.value = (await api.listNotifications()) || [];
+    } catch (err) {
+      setNotificationsError(err);
+    } finally {
+      notificationsLoading.value = false;
+    }
+  }
+
+  async function markNotificationRead(rawId) {
+    notificationsError.value = '';
+    const updated = await api.markNotificationRead(rawId);
+    if (updated) {
+      for (let i = 0; i < notifications.value.length; i += 1) {
+        if (sameId(notifications.value[i].id, rawId)) {
+          notifications.value[i] = updated;
+          break;
+        }
+      }
+    }
+    return updated;
   }
 
   async function loadConversations() {
@@ -161,10 +246,39 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       await loadProjects();
       await loadConversations();
       await loadActivity();
+      await loadApprovals();
+      await loadNotifications();
     } finally {
       loading.value = false;
     }
   }
+
+  function computePendingApprovals() {
+    const result = [];
+    for (let i = 0; i < approvals.value.length; i += 1) {
+      if (approvals.value[i].status === 'pending') {
+        result.push(approvals.value[i]);
+      }
+    }
+    return result;
+  }
+  const pendingApprovals = computed(computePendingApprovals);
+
+  function computePendingApprovalCount() {
+    return pendingApprovals.value.length;
+  }
+  const pendingApprovalCount = computed(computePendingApprovalCount);
+
+  function computeUnreadNotificationCount() {
+    let count = 0;
+    for (let i = 0; i < notifications.value.length; i += 1) {
+      if (!notifications.value[i].isRead) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+  const unreadNotificationCount = computed(computeUnreadNotificationCount);
 
   async function createProject(input) {
     error.value = '';
@@ -250,6 +364,237 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     }
   }
 
+  async function loadMeetings() {
+    meetingsLoading.value = true;
+    meetingsError.value = '';
+    try {
+      const list = (await api.listMeetings()) || [];
+      // El listat de l'API no inclou participants: es completa amb el detall de cada reunió.
+      const enriched = [];
+      for (let i = 0; i < list.length; i += 1) {
+        const detail = await api.getMeeting(list[i].id);
+        if (detail) {
+          enriched.push(detail);
+        } else {
+          enriched.push(list[i]);
+        }
+      }
+      meetings.value = enriched;
+    } catch (err) {
+      setMeetingsError(err);
+    } finally {
+      meetingsLoading.value = false;
+    }
+  }
+
+  async function loadMeeting(rawId) {
+    meetingsLoading.value = true;
+    meetingsError.value = '';
+    try {
+      currentMeeting.value = await api.getMeeting(rawId);
+    } catch (err) {
+      setMeetingsError(err);
+    } finally {
+      meetingsLoading.value = false;
+    }
+  }
+
+  function selectMeeting(meeting) {
+    currentMeeting.value = meeting;
+  }
+
+  async function createMeeting(input) {
+    meetingsError.value = '';
+    const created = await api.createMeeting(input);
+    meetings.value.push(created);
+    currentMeeting.value = created;
+    return created;
+  }
+
+  async function addMeetingMessage(rawId, input) {
+    meetingsError.value = '';
+    const message = await api.addMeetingMessage(rawId, input);
+    if (currentMeeting.value && sameId(currentMeeting.value.id, rawId)) {
+      currentMeeting.value.messages.push(message);
+    }
+    return message;
+  }
+
+  async function closeMeeting(rawId, input) {
+    meetingsError.value = '';
+    const closed = await api.closeMeeting(rawId, input);
+    currentMeeting.value = closed;
+    for (let i = 0; i < meetings.value.length; i += 1) {
+      if (sameId(meetings.value[i].id, rawId)) {
+        meetings.value[i] = closed;
+        break;
+      }
+    }
+    return closed;
+  }
+
+  async function loadApprovals() {
+    approvalsLoading.value = true;
+    approvalsError.value = '';
+    try {
+      approvals.value = (await api.listApprovals()) || [];
+    } catch (err) {
+      setApprovalsError(err);
+    } finally {
+      approvalsLoading.value = false;
+    }
+  }
+
+  async function resolveApproval(rawId, decision) {
+    approvalsError.value = '';
+    let resolved = null;
+    try {
+      if (decision === 'approved') {
+        resolved = await api.approveApproval(rawId);
+      } else {
+        resolved = await api.rejectApproval(rawId);
+      }
+    } catch (err) {
+      setApprovalsError(err);
+      return null;
+    }
+    if (resolved) {
+      for (let i = 0; i < approvals.value.length; i += 1) {
+        if (sameId(approvals.value[i].id, resolved.id)) {
+          approvals.value[i] = resolved;
+          break;
+        }
+      }
+    }
+    return resolved;
+  }
+
+  async function approveApproval(rawId) {
+    return resolveApproval(rawId, 'approved');
+  }
+
+  async function rejectApproval(rawId) {
+    return resolveApproval(rawId, 'rejected');
+  }
+
+  async function loadClients() {
+    clientsLoading.value = true;
+    clientsError.value = '';
+    try {
+      clients.value = (await api.listClients()) || [];
+    } catch (err) {
+      setClientsError(err);
+    } finally {
+      clientsLoading.value = false;
+    }
+  }
+
+  async function createClient(input) {
+    clientsError.value = '';
+    const created = await api.createClient(input);
+    clients.value.push(created);
+    return created;
+  }
+
+  async function updateClient(rawId, input) {
+    clientsError.value = '';
+    const updated = await api.updateClient(rawId, input);
+    await loadClients();
+    return updated;
+  }
+
+  async function loadServices() {
+    clientsError.value = '';
+    try {
+      services.value = (await api.listServices()) || [];
+    } catch (err) {
+      setClientsError(err);
+    }
+  }
+
+  async function createService(input) {
+    clientsError.value = '';
+    const created = await api.createService(input);
+    services.value.push(created);
+    return created;
+  }
+
+  async function updateService(rawId, input) {
+    clientsError.value = '';
+    const updated = await api.updateService(rawId, input);
+    for (let i = 0; i < services.value.length; i += 1) {
+      if (sameId(services.value[i].id, rawId)) {
+        Object.assign(services.value[i], updated);
+        break;
+      }
+    }
+    return updated;
+  }
+
+  async function assignProjectToClient(rawClientId, rawProjectId) {
+    clientsError.value = '';
+    const updated = await api.updateProject(rawProjectId, { clientId: Number(rawClientId) });
+    await loadProjects();
+    await loadClients();
+    return updated;
+  }
+
+  async function loadDeliverables(rawProjectId) {
+    const id = Number(rawProjectId);
+    if (!Number.isInteger(id) || id <= 0) {
+      return;
+    }
+    deliverablesProjectId.value = id;
+    deliverablesLoading.value = true;
+    deliverablesError.value = '';
+    try {
+      documents.value = (await api.listDocuments(id)) || [];
+      deliverables.value = (await api.listDeliverables(id)) || [];
+    } catch (err) {
+      setDeliverablesError(err);
+    } finally {
+      deliverablesLoading.value = false;
+    }
+  }
+
+  async function createDocument(rawProjectId, input) {
+    deliverablesError.value = '';
+    const created = await api.createDocument(rawProjectId, input);
+    documents.value.push(created);
+    return created;
+  }
+
+  async function updateDocument(rawProjectId, rawId, input) {
+    deliverablesError.value = '';
+    const updated = await api.updateDocument(rawProjectId, rawId, input);
+    for (let i = 0; i < documents.value.length; i += 1) {
+      if (sameId(documents.value[i].id, rawId)) {
+        documents.value[i] = updated;
+        break;
+      }
+    }
+    return updated;
+  }
+
+  async function createDeliverable(rawProjectId, input) {
+    deliverablesError.value = '';
+    const created = await api.createDeliverable(rawProjectId, input);
+    deliverables.value.push(created);
+    return created;
+  }
+
+  async function updateDeliverable(rawProjectId, rawId, input) {
+    deliverablesError.value = '';
+    const updated = await api.updateDeliverable(rawProjectId, rawId, input);
+    for (let i = 0; i < deliverables.value.length; i += 1) {
+      if (sameId(deliverables.value[i].id, rawId)) {
+        deliverables.value[i] = updated;
+        break;
+      }
+    }
+    return updated;
+  }
+
   function upsertById(items, incoming) {
     for (let i = 0; i < items.length; i += 1) {
       if (items[i].id === incoming.id) {
@@ -303,15 +648,27 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       if (sameId(payload.projectId, revisionsProjectId.value)) {
         loadRevisions(revisionsProjectId.value);
       }
+      if (type === 'revision.created') {
+        loadNotifications();
+        loadActivity();
+      }
       return;
     }
     if (type === 'task.updated') {
       upsertById(tasks.value, payload);
       loadProjects();
+      if (payload.status === 'blocked') {
+        loadNotifications();
+        loadActivity();
+      }
       return;
     }
     if (type === 'project.updated') {
       loadProjects();
+      if (payload.status === 'delivered' || payload.status === 'done') {
+        loadNotifications();
+        loadActivity();
+      }
       return;
     }
     if (type === 'agent.updated') {
@@ -326,6 +683,10 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     }
     if (type === 'approval.created' || type === 'approval.resolved') {
       loadActivity();
+      loadApprovals();
+      if (type === 'approval.created') {
+        loadNotifications();
+      }
     }
   }
 
@@ -347,6 +708,28 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     encargoProjectId,
     revisions,
     revisionsProjectId,
+    meetings,
+    currentMeeting,
+    meetingsLoading,
+    meetingsError,
+    approvals,
+    approvalsLoading,
+    approvalsError,
+    clients,
+    services,
+    clientsLoading,
+    clientsError,
+    documents,
+    deliverables,
+    deliverablesProjectId,
+    deliverablesLoading,
+    deliverablesError,
+    notifications,
+    notificationsLoading,
+    notificationsError,
+    pendingApprovals,
+    pendingApprovalCount,
+    unreadNotificationCount,
     setError,
     setConnected,
     loadAll,
@@ -355,6 +738,8 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     loadProjects,
     loadTasks,
     loadActivity,
+    loadNotifications,
+    markNotificationRead,
     loadConversations,
     ensureCeoConversation,
     loadMessages,
@@ -363,6 +748,27 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     sendMessage,
     createEncargo,
     loadRevisions,
+    loadMeetings,
+    loadMeeting,
+    selectMeeting,
+    createMeeting,
+    addMeetingMessage,
+    closeMeeting,
+    loadApprovals,
+    approveApproval,
+    rejectApproval,
+    loadClients,
+    createClient,
+    updateClient,
+    loadServices,
+    createService,
+    updateService,
+    assignProjectToClient,
+    loadDeliverables,
+    createDocument,
+    updateDocument,
+    createDeliverable,
+    updateDeliverable,
     handleEvent,
   };
 });

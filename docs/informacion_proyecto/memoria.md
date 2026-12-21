@@ -1,7 +1,7 @@
 # Memoria del proyecto
 
-- Estado: sprint 3 completado (plan 003-oficina-base)
-- Fecha: 2026-12-20
+- Estado: sprint 4 completado (plan 004-reuniones-control)
+- Fecha: 2026-12-21
 
 ## Repo
 
@@ -24,8 +24,8 @@
 - [009-ci-e2e-y-runner](planes/009-ci-e2e-y-runner/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/009-ci-e2e-y-runner`)
 - [010-landing-estudio](planes/010-landing-estudio/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/010-landing-estudio`)
 - [003-oficina-base](planes/003-oficina-base/plan.md) — sprint 3 — **completado** (rama `plan/003-oficina-base`)
+- [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4 — **completado** (rama `plan/004-reuniones-control`)
 - Resto, pendientes de aprobación:
-- [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4
 - [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) — sprint 5
 - [006-integracion-final](planes/006-integracion-final/plan.md) — sprint 6
 
@@ -39,3 +39,4 @@
 - 2026-12-20 — [009-ci-e2e-y-runner](planes/009-ci-e2e-y-runner/plan.md) (ajuste del sprint 2): E2E en serie (`workers: 1`) para estabilizar la CI y runner `opencode` reescrito con `spawn` + `stdin.end()` (deja de colgarse esperando EOF); tests de backend (38 Vitest + 3 E2E).
 - 2026-12-20 — [010-landing-estudio](planes/010-landing-estudio/plan.md) (ajuste del sprint 2): prompts por etapa con departamento y ruta `storage/projects/<id>/`, `deliver` conserva la landing escrita por los agentes (plantilla solo como respaldo), fusión de mensajes por `id` en el store; tests (41 Vitest + 3 E2E).
 - 2026-12-20 — [003-oficina-base](planes/003-oficina-base/plan.md) (sprint 3): oficina virtual 2D pixel-art con Phaser 3 en `src/game/` (8 zonas, 7 puestos, 6 jefes en reposo con selección por clic), spritesheets de los jefes y manifiesto en `public/assets/`, módulo backend `office` con `GET /api/office/state` y estados reales por WS, vistas `OfficeView.vue` y `AgentDetailView.vue` con alternancia oficina ↔ gestión, y tests (43 Vitest + 4 E2E, incluido `INT-003`); revisión T009 aprobada con notas.
+- 2026-12-21 — [004-reuniones-control](planes/004-reuniones-control/plan.md) (sprint 4): módulos `meetings`, `clients`, `deliverables` y `notifications` con migración `002_meetings_clients_deliverables.sql`; reuniones con conversación, decisiones, conclusiones y tareas resultantes; participantes `in_meeting` en la sala de la oficina; interfaces de autorizaciones, clientes/servicios, entregables/documentación, notificaciones e historial; tests (53 Vitest + 2 E2E `INT-004`); revisión T009 aprobada con notas.

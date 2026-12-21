@@ -100,17 +100,48 @@ export function createMessagesService(repository, bus, changeHandler) {
     return message;
   }
 
-  async function listActivity() {
-    const rows = await repository.listActivity();
+  function parseFilter(raw) {
+    if (raw === undefined || raw === null || raw === '') {
+      return null;
+    }
+    const id = Number(raw);
+    if (Number.isInteger(id) && id > 0) {
+      return id;
+    }
+    throw new HttpError(400, 'VALIDATION_ERROR', 'El filtre no és vàlid.');
+  }
+
+  function payloadId(payload, key) {
+    if (payload === null || typeof payload !== 'object') {
+      return null;
+    }
+    const id = Number(payload[key]);
+    if (Number.isInteger(id) && id > 0) {
+      return id;
+    }
+    return null;
+  }
+
+  function eventId(columnValue, payload, key) {
+    if (columnValue !== null && columnValue !== undefined) {
+      return columnValue;
+    }
+    return payloadId(payload, key);
+  }
+
+  async function listActivity(rawProjectId, rawAgentId) {
+    const projectId = parseFilter(rawProjectId);
+    const agentId = parseFilter(rawAgentId);
+    const rows = await repository.listActivity(projectId, agentId);
     const activity = [];
     for (let i = 0; i < rows.length; i += 1) {
       const row = rows[i];
       activity.push({
         id: row.id,
         type: row.type,
-        agentId: row.agent_id,
-        projectId: row.project_id,
-        taskId: row.task_id,
+        agentId: eventId(row.agent_id, row.payload, 'agentId'),
+        projectId: eventId(row.project_id, row.payload, 'projectId'),
+        taskId: eventId(row.task_id, row.payload, 'taskId'),
         payload: row.payload,
         createdAt: row.created_at,
       });

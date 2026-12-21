@@ -37,3 +37,10 @@ export const MEETING_FURNITURE = {
     { x: 806, y: 166 },
   ],
 };
+
+// Silla de la sala de reuniones para el participante `index`; si hay más de 6 se reutilizan en bucle.
+export function getMeetingSeatPosition(index) {
+  const chairs = MEETING_FURNITURE.chairs;
+  const chair = chairs[index % chairs.length];
+  return { x: chair.x, y: chair.y + CHAIR_SIZE.height / 2 };
+}
