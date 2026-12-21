@@ -13,6 +13,8 @@ export const routes = [
   { path: '/approvals', name: 'approvals', title: 'Autoritzacions' },
   { path: '/clients', name: 'clients', title: 'Clients i serveis' },
   { path: '/deliverables', name: 'deliverables', title: 'Documentació i lliurables' },
+  { path: '/notifications', name: 'notifications', title: 'Notificacions' },
+  { path: '/activity', name: 'activity', title: "Historial d'activitat" },
   { path: '/agent', name: 'agent-detail', title: "Fitxa de l'agent" },
 ];
 

@@ -20,6 +20,8 @@ import MeetingDetailView from './views/MeetingDetailView.vue';
 import ApprovalsView from './views/ApprovalsView.vue';
 import ClientsView from './views/ClientsView.vue';
 import DeliverablesView from './views/DeliverablesView.vue';
+import NotificationsView from './views/NotificationsView.vue';
+import ActivityView from './views/ActivityView.vue';
 import AgentDetailView from './views/AgentDetailView.vue';
 
 const store = useAgencyStore();
@@ -95,6 +97,14 @@ function goDeliverables() {
   navigate('/deliverables');
 }
 
+function goNotifications() {
+  navigate('/notifications');
+}
+
+function goActivity() {
+  navigate('/activity');
+}
+
 async function onMountedApp() {
   startRouter();
   document.title = getTitle(currentPath.value) + ' — Agència';
@@ -126,6 +136,13 @@ onBeforeUnmount(onBeforeUnmountApp);
         <li><a href="/clients" :aria-current="navAria('clients')" @click.prevent="goClients">Clients i serveis</a></li>
         <li><a href="/deliverables" :aria-current="navAria('deliverables')" @click.prevent="goDeliverables">Lliurables</a></li>
         <li>
+          <a href="/notifications" :aria-current="navAria('notifications')" @click.prevent="goNotifications">
+            Notificacions
+            <span v-if="store.unreadNotificationCount > 0" class="badge" role="status">{{ store.unreadNotificationCount }} sense llegir</span>
+          </a>
+        </li>
+        <li><a href="/activity" :aria-current="navAria('activity')" @click.prevent="goActivity">Historial d'activitat</a></li>
+        <li>
           <a href="/approvals" :aria-current="navAria('approvals')" @click.prevent="goApprovals">
             Autoritzacions
             <span v-if="store.pendingApprovalCount > 0" class="badge" role="status">{{ store.pendingApprovalCount }} pendents</span>
@@ -148,6 +165,8 @@ onBeforeUnmount(onBeforeUnmountApp);
     <ApprovalsView v-else-if="routeName === 'approvals'" />
     <ClientsView v-else-if="routeName === 'clients'" />
     <DeliverablesView v-else-if="routeName === 'deliverables'" />
+    <NotificationsView v-else-if="routeName === 'notifications'" />
+    <ActivityView v-else-if="routeName === 'activity'" />
     <AgentDetailView v-else-if="routeName === 'agent-detail'" />
     <CeoChatView v-else />
   </main>

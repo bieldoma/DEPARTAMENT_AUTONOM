@@ -105,8 +105,29 @@ function createMessage(conversationId, input) {
   return request('/conversations/' + conversationId + '/messages', { method: 'POST', body: input });
 }
 
-function listActivity() {
-  return request('/activity');
+function listActivity(filters) {
+  let path = '/activity';
+  if (filters) {
+    const params = [];
+    if (filters.projectId !== null && filters.projectId !== undefined && filters.projectId !== '') {
+      params.push('projectId=' + encodeURIComponent(filters.projectId));
+    }
+    if (filters.agentId !== null && filters.agentId !== undefined && filters.agentId !== '') {
+      params.push('agentId=' + encodeURIComponent(filters.agentId));
+    }
+    if (params.length > 0) {
+      path += '?' + params.join('&');
+    }
+  }
+  return request(path);
+}
+
+function listNotifications() {
+  return request('/notifications');
+}
+
+function markNotificationRead(notificationId) {
+  return request('/notifications/' + notificationId + '/read', { method: 'POST' });
 }
 
 function createEncargo(input) {
@@ -219,6 +240,8 @@ export const api = {
   listMessages,
   createMessage,
   listActivity,
+  listNotifications,
+  markNotificationRead,
   createEncargo,
   listRevisions,
   getOfficeState,

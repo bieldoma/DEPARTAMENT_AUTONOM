@@ -64,6 +64,28 @@ const APPROVAL_TYPES = {
   client_risk: 'Risc de client',
 };
 
+const NOTIFICATION_KINDS = {
+  approval_pending: 'Autorització',
+  task_blocked: 'Tasca bloquejada',
+  project_finished: 'Projecte acabat',
+  revision_pending: 'Revisió',
+};
+
+const EVENT_TYPES = {
+  'approval.created': 'Autorització creada',
+  'approval.resolved': 'Autorització resolta',
+  'task.updated': 'Tasca actualitzada',
+  'project.updated': 'Projecte actualitzat',
+  'revision.created': 'Revisió creada',
+  'revision.updated': 'Revisió actualitzada',
+  'meeting.created': 'Reunió creada',
+  'meeting.closed': 'Reunió tancada',
+  'message.created': 'Missatge enviat',
+  'agent.updated': 'Agent actualitzat',
+  'flow.revision': 'Revisió de l\'encàrrec',
+  'flow.deliver': 'Encàrrec lliurat',
+};
+
 const AGENT_TYPES = { ceo: 'CEO', head: 'Cap de departament', subagent: 'Subagent' };
 const PRIORITIES = { low: 'Baixa', medium: 'Mitjana', high: 'Alta' };
 const SENDERS = { owner: 'Propietari', agent: 'Agent' };
@@ -124,6 +146,14 @@ export function approvalTypeLabel(type) {
 
 export function agentTypeLabel(type) {
   return lookup(AGENT_TYPES, type, 'Tipus desconegut');
+}
+
+export function notificationKindLabel(kind) {
+  return lookup(NOTIFICATION_KINDS, kind, 'Avis');
+}
+
+export function eventTypeLabel(type) {
+  return lookup(EVENT_TYPES, type, 'Esdeveniment');
 }
 
 export function priorityLabel(priority) {

@@ -36,6 +36,9 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const deliverablesProjectId = ref(null);
   const deliverablesLoading = ref(false);
   const deliverablesError = ref('');
+  const notifications = ref([]);
+  const notificationsLoading = ref(false);
+  const notificationsError = ref('');
 
   function setDeliverablesError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -51,6 +54,14 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       return;
     }
     clientsError.value = 'S\'ha produït un error inesperat.';
+  }
+
+  function setNotificationsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      notificationsError.value = err.message;
+      return;
+    }
+    notificationsError.value = 'S\'ha produït un error inesperat.';
   }
 
   function setApprovalsError(err) {
@@ -140,12 +151,38 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     }
   }
 
-  async function loadActivity() {
+  async function loadActivity(filters) {
     try {
-      activity.value = (await api.listActivity()) || [];
+      activity.value = (await api.listActivity(filters)) || [];
     } catch (err) {
       setError(err);
     }
+  }
+
+  async function loadNotifications() {
+    notificationsLoading.value = true;
+    notificationsError.value = '';
+    try {
+      notifications.value = (await api.listNotifications()) || [];
+    } catch (err) {
+      setNotificationsError(err);
+    } finally {
+      notificationsLoading.value = false;
+    }
+  }
+
+  async function markNotificationRead(rawId) {
+    notificationsError.value = '';
+    const updated = await api.markNotificationRead(rawId);
+    if (updated) {
+      for (let i = 0; i < notifications.value.length; i += 1) {
+        if (sameId(notifications.value[i].id, rawId)) {
+          notifications.value[i] = updated;
+          break;
+        }
+      }
+    }
+    return updated;
   }
 
   async function loadConversations() {
@@ -210,6 +247,7 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       await loadConversations();
       await loadActivity();
       await loadApprovals();
+      await loadNotifications();
     } finally {
       loading.value = false;
     }
@@ -230,6 +268,17 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     return pendingApprovals.value.length;
   }
   const pendingApprovalCount = computed(computePendingApprovalCount);
+
+  function computeUnreadNotificationCount() {
+    let count = 0;
+    for (let i = 0; i < notifications.value.length; i += 1) {
+      if (!notifications.value[i].isRead) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+  const unreadNotificationCount = computed(computeUnreadNotificationCount);
 
   async function createProject(input) {
     error.value = '';
@@ -599,15 +648,27 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       if (sameId(payload.projectId, revisionsProjectId.value)) {
         loadRevisions(revisionsProjectId.value);
       }
+      if (type === 'revision.created') {
+        loadNotifications();
+        loadActivity();
+      }
       return;
     }
     if (type === 'task.updated') {
       upsertById(tasks.value, payload);
       loadProjects();
+      if (payload.status === 'blocked') {
+        loadNotifications();
+        loadActivity();
+      }
       return;
     }
     if (type === 'project.updated') {
       loadProjects();
+      if (payload.status === 'delivered' || payload.status === 'done') {
+        loadNotifications();
+        loadActivity();
+      }
       return;
     }
     if (type === 'agent.updated') {
@@ -623,6 +684,9 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     if (type === 'approval.created' || type === 'approval.resolved') {
       loadActivity();
       loadApprovals();
+      if (type === 'approval.created') {
+        loadNotifications();
+      }
     }
   }
 
@@ -660,8 +724,12 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     deliverablesProjectId,
     deliverablesLoading,
     deliverablesError,
+    notifications,
+    notificationsLoading,
+    notificationsError,
     pendingApprovals,
     pendingApprovalCount,
+    unreadNotificationCount,
     setError,
     setConnected,
     loadAll,
@@ -670,6 +738,8 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     loadProjects,
     loadTasks,
     loadActivity,
+    loadNotifications,
+    markNotificationRead,
     loadConversations,
     ensureCeoConversation,
     loadMessages,
