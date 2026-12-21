@@ -5,66 +5,31 @@
       "folder": "ceo",
       "elements": {
         "detalle": [
-          "/assets/rooms/ceo/detalle-v1.png",
-          "/assets/rooms/ceo/detalle-v2.png",
-          "/assets/rooms/ceo/detalle-v3.png",
-          "/assets/rooms/ceo/detalle-v4.png",
           "/assets/rooms/ceo/detalle-v5.png"
         ],
         "luz": [
-          "/assets/rooms/ceo/luz-v1.png",
-          "/assets/rooms/ceo/luz-v2.png"
+          "/assets/rooms/ceo/luz-v1.png"
         ],
         "mesa": [
-          "/assets/rooms/ceo/mesa-v1.png",
-          "/assets/rooms/ceo/mesa-v2.png",
-          "/assets/rooms/ceo/mesa-v3.png",
-          "/assets/rooms/ceo/mesa-v4.png",
-          "/assets/rooms/ceo/mesa-v5.png"
+          "/assets/rooms/ceo/mesa-v2.png"
         ],
         "ordenador": [
-          "/assets/rooms/ceo/ordenador-v1.png",
-          "/assets/rooms/ceo/ordenador-v2.png",
-          "/assets/rooms/ceo/ordenador-v3.png",
-          "/assets/rooms/ceo/ordenador-v4.png",
-          "/assets/rooms/ceo/ordenador-v5.png"
+          "/assets/rooms/ceo/ordenador-v2.png"
         ],
         "pared": [
-          "/assets/rooms/ceo/pared-v1.png",
-          "/assets/rooms/ceo/pared-v2.png",
-          "/assets/rooms/ceo/pared-v3.png",
-          "/assets/rooms/ceo/pared-v4.png",
-          "/assets/rooms/ceo/pared-v5.png"
+          "/assets/rooms/ceo/pared-v4.png"
         ],
         "puerta": [
-          "/assets/rooms/ceo/puerta-v1.png",
-          "/assets/rooms/ceo/puerta-v4.png"
+          "/assets/rooms/ceo/puerta-v1.png"
         ],
         "silla": [
-          "/assets/rooms/ceo/silla-v1.png",
-          "/assets/rooms/ceo/silla-v2.png",
-          "/assets/rooms/ceo/silla-v3.png",
-          "/assets/rooms/ceo/silla-v4.png",
           "/assets/rooms/ceo/silla-v5.png"
         ],
         "suelo": [
-          "/assets/rooms/ceo/suelo-v1.png",
-          "/assets/rooms/ceo/suelo-v2.png",
-          "/assets/rooms/ceo/suelo-v3.png",
-          "/assets/rooms/ceo/suelo-v4.png",
-          "/assets/rooms/ceo/suelo-v5.png",
-          "/assets/rooms/ceo/suelo-v6.png",
-          "/assets/rooms/ceo/suelo-v7.png",
-          "/assets/rooms/ceo/suelo-v8.png",
-          "/assets/rooms/ceo/suelo-v9.png",
-          "/assets/rooms/ceo/suelo-v10.png"
+          "/assets/rooms/ceo/suelo-v9.png"
         ],
         "ventana": [
-          "/assets/rooms/ceo/ventana-v1.png",
-          "/assets/rooms/ceo/ventana-v2.png",
-          "/assets/rooms/ceo/ventana-v3.png",
-          "/assets/rooms/ceo/ventana-v4.png",
-          "/assets/rooms/ceo/ventana-v5.png"
+          "/assets/rooms/ceo/ventana-v3.png"
         ]
       }
     },
@@ -140,11 +105,7 @@
       "folder": "departamento-analisis",
       "elements": {
         "detalle": [
-          "/assets/rooms/departamento-analisis/detalle-v1.png",
-          "/assets/rooms/departamento-analisis/detalle-v2.png",
-          "/assets/rooms/departamento-analisis/detalle-v3.png",
-          "/assets/rooms/departamento-analisis/detalle-v4.png",
-          "/assets/rooms/departamento-analisis/detalle-v5.png"
+          "/assets/rooms/departamento-analisis/detalle-v4.png"
         ],
         "luz": [
           "/assets/rooms/departamento-analisis/luz-v1.png",
@@ -168,18 +129,10 @@
           "/assets/rooms/departamento-analisis/ordenador-v5.png"
         ],
         "pared": [
-          "/assets/rooms/departamento-analisis/pared-v1.png",
-          "/assets/rooms/departamento-analisis/pared-v2.png",
-          "/assets/rooms/departamento-analisis/pared-v3.png",
-          "/assets/rooms/departamento-analisis/pared-v4.png",
           "/assets/rooms/departamento-analisis/pared-v5.png"
         ],
         "puerta": [
-          "/assets/rooms/departamento-analisis/puerta-v1.png",
-          "/assets/rooms/departamento-analisis/puerta-v2.png",
-          "/assets/rooms/departamento-analisis/puerta-v3.png",
-          "/assets/rooms/departamento-analisis/puerta-v4.png",
-          "/assets/rooms/departamento-analisis/puerta-v5.png"
+          "/assets/rooms/departamento-analisis/puerta-v1.png"
         ],
         "silla": [
           "/assets/rooms/departamento-analisis/silla-v1.png",
@@ -189,10 +142,6 @@
           "/assets/rooms/departamento-analisis/silla-v5.png"
         ],
         "suelo": [
-          "/assets/rooms/departamento-analisis/suelo-v1.png",
-          "/assets/rooms/departamento-analisis/suelo-v2.png",
-          "/assets/rooms/departamento-analisis/suelo-v3.png",
-          "/assets/rooms/departamento-analisis/suelo-v4.png",
           "/assets/rooms/departamento-analisis/suelo-v5.png"
         ],
         "ventana": [
