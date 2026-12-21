@@ -1,6 +1,6 @@
 # Plan 004 — Reuniones, autorizaciones, clientes y entregables (sprint 4)
 
-- estado: en curso
+- estado: completado
 - sprint: 4
 
 ## Alcance
@@ -59,7 +59,7 @@ Modificar:
 | T006 | Entregables y documentación | implementador | [006](specs/006_entregables.md) | Documentos y entregables por proyecto; validación de Calidad | hecha (intento 1: commits `1d999e4`, `00f98c6`, `f02eb6e`, `ec952aa`; intento 2: fix `2f407bb` del PATCH con proyecto ajeno; test de regresión T006 y 53/53 backend) |
 | T007 | Notificaciones e historial de actividad | implementador | [007](specs/007_notificaciones-historial.md) | Avisos de eventos y aprobaciones; historial cronológico | hecha (commits `81105f5`, `2e2c3d4`, `e28e542`, `dbbd7db`; build OK, 43 tests backend OK y smoke HTTP real) |
 | T008 | Tests del sprint | tester | [008](specs/008_tests-sprint-4.md) | Todos los tests de la tabla pasan | hecha (52/52 backend y 2/2 E2E `gestion.spec.js` en BD nueva; playbook MCP no disponible, verificado con Chromium real) |
-| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | pendiente |
+| T009 | Revisión final | revisor | [009](specs/009_revision.md) | Veredicto en `logs_revisor` | hecha (APROBADA CON NOTAS, sin bloqueantes; log `logs_revisor/001_revision.md`) |
 
 ## Modelos por rol
 
