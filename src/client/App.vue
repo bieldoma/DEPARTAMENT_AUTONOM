@@ -23,6 +23,7 @@ import DeliverablesView from './views/DeliverablesView.vue';
 import NotificationsView from './views/NotificationsView.vue';
 import ActivityView from './views/ActivityView.vue';
 import AgentDetailView from './views/AgentDetailView.vue';
+import SettingsView from './views/SettingsView.vue';
 
 const store = useAgencyStore();
 const mainElement = ref(null);
@@ -105,6 +106,10 @@ function goActivity() {
   navigate('/activity');
 }
 
+function goSettings() {
+  navigate('/settings');
+}
+
 async function onMountedApp() {
   startRouter();
   document.title = getTitle(currentPath.value) + ' — Agència';
@@ -148,6 +153,7 @@ onBeforeUnmount(onBeforeUnmountApp);
             <span v-if="store.pendingApprovalCount > 0" class="badge" role="status">{{ store.pendingApprovalCount }} pendents</span>
           </a>
         </li>
+        <li><a href="/settings" :aria-current="navAria('settings')" @click.prevent="goSettings">Configuració</a></li>
       </ul>
     </nav>
   </header>
@@ -168,6 +174,7 @@ onBeforeUnmount(onBeforeUnmountApp);
     <NotificationsView v-else-if="routeName === 'notifications'" />
     <ActivityView v-else-if="routeName === 'activity'" />
     <AgentDetailView v-else-if="routeName === 'agent-detail'" />
+    <SettingsView v-else-if="routeName === 'settings'" />
     <CeoChatView v-else />
   </main>
 </template>
