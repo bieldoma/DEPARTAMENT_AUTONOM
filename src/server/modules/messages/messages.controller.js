@@ -20,7 +20,9 @@ export function createMessagesController(service) {
   }
 
   async function listActivityHandler(req, res) {
-    res.status(200).json({ data: await service.listActivity() });
+    res.status(200).json({
+      data: await service.listActivity(req.query.projectId, req.query.agentId),
+    });
   }
 
   return {

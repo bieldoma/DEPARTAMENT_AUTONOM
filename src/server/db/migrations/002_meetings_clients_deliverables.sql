@@ -104,3 +104,19 @@ CREATE TABLE IF NOT EXISTS deliverables (
 );
 CREATE INDEX IF NOT EXISTS idx_deliverables_project_id ON deliverables (project_id);
 CREATE INDEX IF NOT EXISTS idx_deliverables_project_status ON deliverables (project_id, status);
+
+-- Avisos para el propietario: autorizaciones, bloqueos, finalización y revisiones.
+CREATE TABLE IF NOT EXISTS notifications (
+  id BIGSERIAL PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('approval_pending', 'task_blocked', 'project_finished', 'revision_pending')),
+  title TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  project_id BIGINT REFERENCES projects(id) ON DELETE CASCADE,
+  agent_id BIGINT REFERENCES agents(id) ON DELETE SET NULL,
+  task_id BIGINT REFERENCES tasks(id) ON DELETE CASCADE,
+  is_read BOOLEAN NOT NULL DEFAULT false,
+  read_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_is_read_created_at ON notifications (is_read, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_project_id ON notifications (project_id);

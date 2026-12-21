@@ -29,6 +29,10 @@ import { createMeetingsController } from './modules/meetings/meetings.controller
 import { createMeetingsRepository } from './modules/meetings/meetings.repository.js';
 import { createMeetingsRoutes } from './modules/meetings/meetings.routes.js';
 import { createMeetingsService } from './modules/meetings/meetings.service.js';
+import { createNotificationsController } from './modules/notifications/notifications.controller.js';
+import { createNotificationsRepository } from './modules/notifications/notifications.repository.js';
+import { createNotificationsRoutes } from './modules/notifications/notifications.routes.js';
+import { createNotificationsService } from './modules/notifications/notifications.service.js';
 import { createMessagesController } from './modules/messages/messages.controller.js';
 import { createMessagesRepository } from './modules/messages/messages.repository.js';
 import { createMessagesRoutes } from './modules/messages/messages.routes.js';
@@ -73,6 +77,17 @@ export function createApp(database, bus, options) {
 
   const meetingsService = createMeetingsService(createMeetingsRepository(database), bus);
   app.use('/api', createMeetingsRoutes(createMeetingsController(meetingsService)));
+
+  const notificationsService = createNotificationsService(createNotificationsRepository(database));
+  app.use('/api', createNotificationsRoutes(createNotificationsController(notificationsService)));
+
+  // El bus ya persiste cada evento en `events`; aquí solo se añade el aviso al propietario.
+  function onNotifiableEvent(message) {
+    notificationsService.recordEvent(message);
+  }
+  if (bus && typeof bus.subscribe === 'function') {
+    bus.subscribe(onNotifiableEvent);
+  }
 
   const clientsService = createClientsService(createClientsRepository(database), bus);
   app.use('/api', createClientsRoutes(createClientsController(clientsService)));

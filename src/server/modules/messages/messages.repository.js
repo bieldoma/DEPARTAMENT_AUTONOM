@@ -46,9 +46,31 @@ export function createMessagesRepository(database) {
     return result.rows[0];
   }
 
-  async function listActivity() {
-    const sql = 'SELECT ' + EVENT_COLUMNS + ' FROM events ORDER BY created_at DESC, id DESC LIMIT $1';
-    return (await database.query(sql, [ACTIVITY_LIMIT])).rows;
+  // El bus guarda el proyecto y el agente dentro de `payload`; las columnas dedicadas
+  // pueden estar vacías, así que el filtro mira ambos sitios.
+  function buildActivityQuery(projectId, agentId) {
+    const conditions = [];
+    const values = [];
+    if (projectId !== null) {
+      values.push(String(projectId));
+      conditions.push('(project_id::text = $' + values.length + " OR payload->>'projectId' = $" + values.length + ')');
+    }
+    if (agentId !== null) {
+      values.push(String(agentId));
+      conditions.push('(agent_id::text = $' + values.length + " OR payload->>'agentId' = $" + values.length + ')');
+    }
+    let sql = 'SELECT ' + EVENT_COLUMNS + ' FROM events';
+    if (conditions.length > 0) {
+      sql += ' WHERE ' + conditions.join(' AND ');
+    }
+    values.push(ACTIVITY_LIMIT);
+    sql += ' ORDER BY created_at DESC, id DESC LIMIT $' + values.length;
+    return { sql, values };
+  }
+
+  async function listActivity(projectId, agentId) {
+    const query = buildActivityQuery(projectId, agentId);
+    return (await database.query(query.sql, query.values)).rows;
   }
 
   return {
