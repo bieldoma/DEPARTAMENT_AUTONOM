@@ -1,6 +1,6 @@
 # Memoria del proyecto
 
-- Estado: sprint 4 completado (plan 004-reuniones-control)
+- Estado: sprint 5 completado (plan 005-recursos-animaciones)
 - Fecha: 2026-12-21
 
 ## Repo
@@ -25,8 +25,8 @@
 - [010-landing-estudio](planes/010-landing-estudio/plan.md) — ajuste del sprint 2 — **completado** (rama `plan/010-landing-estudio`)
 - [003-oficina-base](planes/003-oficina-base/plan.md) — sprint 3 — **completado** (rama `plan/003-oficina-base`)
 - [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4 — **completado** (rama `plan/004-reuniones-control`)
+- [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) — sprint 5 — **completado** (rama `plan/005-recursos-animaciones`)
 - Resto, pendientes de aprobación:
-- [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) — sprint 5
 - [006-integracion-final](planes/006-integracion-final/plan.md) — sprint 6
 
 ## Historial de planes
@@ -40,3 +40,4 @@
 - 2026-12-20 — [010-landing-estudio](planes/010-landing-estudio/plan.md) (ajuste del sprint 2): prompts por etapa con departamento y ruta `storage/projects/<id>/`, `deliver` conserva la landing escrita por los agentes (plantilla solo como respaldo), fusión de mensajes por `id` en el store; tests (41 Vitest + 3 E2E).
 - 2026-12-20 — [003-oficina-base](planes/003-oficina-base/plan.md) (sprint 3): oficina virtual 2D pixel-art con Phaser 3 en `src/game/` (8 zonas, 7 puestos, 6 jefes en reposo con selección por clic), spritesheets de los jefes y manifiesto en `public/assets/`, módulo backend `office` con `GET /api/office/state` y estados reales por WS, vistas `OfficeView.vue` y `AgentDetailView.vue` con alternancia oficina ↔ gestión, y tests (43 Vitest + 4 E2E, incluido `INT-003`); revisión T009 aprobada con notas.
 - 2026-12-21 — [004-reuniones-control](planes/004-reuniones-control/plan.md) (sprint 4): módulos `meetings`, `clients`, `deliverables` y `notifications` con migración `002_meetings_clients_deliverables.sql`; reuniones con conversación, decisiones, conclusiones y tareas resultantes; participantes `in_meeting` en la sala de la oficina; interfaces de autorizaciones, clientes/servicios, entregables/documentación, notificaciones e historial; tests (53 Vitest + 2 E2E `INT-004`); revisión T009 aprobada con notas.
+- 2026-12-21 — [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) (sprint 5): 67 assets con ComfyUI local (6 tilesets, 13 elementos `-p005`, 48 spritesheets de animación de los 6 jefes) y manifiesto v3; Phaser con tilemap 30×20 de 32 px, `AnimationMap.js` y animaciones disparadas por estados reales; subagentes dinámicos en la oficina desde `subagents` de `/api/office/state` con recarga del cliente en `task.updated`/`agent.updated`; tests `office-subagents.test.js` (3) e `INT-005`; revisión T007 aprobada con observaciones.
