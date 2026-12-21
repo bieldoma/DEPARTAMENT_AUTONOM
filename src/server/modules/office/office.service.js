@@ -13,6 +13,7 @@ export function createOfficeService(repository) {
   async function getState() {
     const departments = await repository.listDepartments();
     const rows = await repository.listAgents();
+    const subagentRows = await repository.listActiveSubagents();
 
     const rooms = [{ id: 'ceo-office', name: 'Despacho del CEO', type: 'office' }];
     const departmentRooms = {};
@@ -53,7 +54,22 @@ export function createOfficeService(repository) {
       });
     }
 
-    return { rooms, desks, agents };
+    // Los subagentes activos no tienen puesto fijo: Phaser los coloca en el espacio de su departamento.
+    const subagents = [];
+    for (let i = 0; i < subagentRows.length; i += 1) {
+      const row = subagentRows[i];
+      subagents.push({
+        id: row.id,
+        name: row.name,
+        department: row.department_name,
+        status: row.status,
+        roomId: departmentRooms[row.department_name] || null,
+        position: null,
+        sprite: null,
+      });
+    }
+
+    return { rooms, desks, agents, subagents };
   }
 
   return { getState };
