@@ -11,7 +11,7 @@ export const OFFICE_REGISTRY_KEYS = {
 };
 
 function copyState(rawState) {
-  const state = { rooms: [], desks: [], agents: [] };
+  const state = { rooms: [], desks: [], agents: [], subagents: [] };
   if (!rawState) {
     return state;
   }
@@ -23,6 +23,9 @@ function copyState(rawState) {
   }
   if (Array.isArray(rawState.agents)) {
     state.agents = rawState.agents.slice();
+  }
+  if (Array.isArray(rawState.subagents)) {
+    state.subagents = rawState.subagents.slice();
   }
   return state;
 }
@@ -45,6 +48,50 @@ export function createOfficeBridge(scene) {
     state = copyState(rawState);
   }
 
+  // Actualiza el subagente ya listado; si es nuevo y el evento trae tipo y departamento, lo añade.
+  function applySubagentUpdate(payload) {
+    const index = findAgentIndex(state.subagents, payload.id);
+    if (index !== -1) {
+      const updated = Object.assign({}, state.subagents[index], payload);
+      updated.id = state.subagents[index].id;
+      state.subagents[index] = updated;
+      return;
+    }
+    if (payload.type !== 'subagent') {
+      return;
+    }
+    let department = null;
+    if (typeof payload.department === 'string') {
+      department = payload.department;
+    } else if (typeof payload.departmentName === 'string') {
+      department = payload.departmentName;
+    }
+    let roomId = null;
+    if (typeof payload.roomId === 'string') {
+      roomId = payload.roomId;
+    }
+    if (department === null && roomId === null) {
+      return;
+    }
+    let status = 'available';
+    if (typeof payload.status === 'string') {
+      status = payload.status;
+    }
+    let name = '';
+    if (typeof payload.name === 'string') {
+      name = payload.name;
+    }
+    state.subagents.push({
+      id: String(payload.id),
+      name: name,
+      department: department,
+      status: status,
+      roomId: roomId,
+      position: null,
+      sprite: null,
+    });
+  }
+
   function applyEvent(event) {
     if (!event || typeof event.type !== 'string' || !event.payload) {
       return;
@@ -53,13 +100,13 @@ export function createOfficeBridge(scene) {
       return;
     }
     const index = findAgentIndex(state.agents, event.payload.id);
-    if (index === -1) {
-      return;
+    if (index !== -1) {
+      const updated = Object.assign({}, state.agents[index], event.payload);
+      // Conserva el id del estado para no cambiar su tipo (string) con el del evento.
+      updated.id = state.agents[index].id;
+      state.agents[index] = updated;
     }
-    const updated = Object.assign({}, state.agents[index], event.payload);
-    // Conserva el id del estado para no cambiar su tipo (string) con el del evento.
-    updated.id = state.agents[index].id;
-    state.agents[index] = updated;
+    applySubagentUpdate(event.payload);
   }
 
   function onStateEvent(nextState) {

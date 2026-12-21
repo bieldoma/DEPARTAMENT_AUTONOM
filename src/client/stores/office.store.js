@@ -8,6 +8,7 @@ export const useOfficeStore = defineStore('office', function createOfficeStore()
   const rooms = ref([]);
   const desks = ref([]);
   const agents = ref([]);
+  const subagents = ref([]);
   const selectedAgentId = ref(null);
   const detail = ref(null);
   const detailsLoading = ref(false);
@@ -39,8 +40,10 @@ export const useOfficeStore = defineStore('office', function createOfficeStore()
     return sameId(value, agent.id) || String(value) === String(agent.name);
   }
 
-  async function loadState() {
-    loading.value = true;
+  async function loadState(silent) {
+    if (!silent) {
+      loading.value = true;
+    }
     error.value = '';
     try {
       const state = (await api.getOfficeState()) || {};
@@ -53,12 +56,22 @@ export const useOfficeStore = defineStore('office', function createOfficeStore()
       if (Array.isArray(state.agents)) {
         agents.value = state.agents.slice();
       }
+      if (Array.isArray(state.subagents)) {
+        subagents.value = state.subagents.slice();
+      }
     } catch (err) {
       setError(err);
     } finally {
-      loading.value = false;
+      if (!silent) {
+        loading.value = false;
+      }
     }
-    return { rooms: rooms.value, desks: desks.value, agents: agents.value };
+    return {
+      rooms: rooms.value,
+      desks: desks.value,
+      agents: agents.value,
+      subagents: subagents.value,
+    };
   }
 
   function findTaskProject(tasks, projects, agent) {
@@ -229,6 +242,7 @@ export const useOfficeStore = defineStore('office', function createOfficeStore()
     rooms,
     desks,
     agents,
+    subagents,
     selectedAgentId,
     detail,
     detailsLoading,

@@ -69,6 +69,13 @@ const WALL_ROOMS = {
   ],
   'pared-reuniones': ['meeting-room'],
 };
+// Huecos alrededor del puesto del jefe para subagentes (relativos a la posición de la mesa).
+const SUBAGENT_SLOTS = [
+  { dx: -60, dy: 40 },
+  { dx: 60, dy: 40 },
+  { dx: -60, dy: 8 },
+  { dx: 60, dy: 8 },
+];
 
 function onSceneShutdown() {
   this.game.events.off(OFFICE_EVENTS.state, this.onOfficeState, this);
@@ -96,6 +103,18 @@ function findRoomById(roomId) {
   for (let i = 0; i < OFFICE_ROOMS.length; i += 1) {
     if (OFFICE_ROOMS[i].id === roomId) {
       return OFFICE_ROOMS[i];
+    }
+  }
+  return null;
+}
+
+function findSubagentById(subagents, agentId) {
+  if (!Array.isArray(subagents)) {
+    return null;
+  }
+  for (let i = 0; i < subagents.length; i += 1) {
+    if (subagents[i] && String(subagents[i].id) === String(agentId)) {
+      return subagents[i];
     }
   }
   return null;
@@ -256,11 +275,17 @@ export default class OfficeScene extends Phaser.Scene {
       return;
     }
     const state = this.bridge.getState();
+    const subagents = state.subagents;
     const defaultDirection = getDefaultDirection(this.manifest);
+    const activeIds = {};
     let meetingSeat = 0;
     for (let i = 0; i < state.agents.length; i += 1) {
       const agent = state.agents[i];
       if (!agent || typeof agent.id !== 'string' || typeof agent.sprite !== 'string') {
+        continue;
+      }
+      // Los subagentes se crean desde state.subagents para no duplicarlos.
+      if (findSubagentById(subagents, agent.id)) {
         continue;
       }
       const target = this.getAgentTarget(agent, meetingSeat);
@@ -274,20 +299,121 @@ export default class OfficeScene extends Phaser.Scene {
       if (typeof agent.direction === 'string') {
         direction = getValidDirection(this.manifest, agent.direction);
       }
+      activeIds[agent.id] = true;
       const existing = this.agentSprites[agent.id];
       if (existing) {
-        existing.setData('status', agent.status);
-        existing.setData('preferredDirection', direction);
-        if (existing.x === target.x && existing.y === target.y) {
-          existing.setData('moving', false);
-          this.applyStateAnimation(existing, agent.status, direction);
-        } else {
-          this.moveAgentSprite(existing, target.x, target.y, direction);
-        }
+        this.applySpriteTarget(existing, agent.status, target, direction);
         continue;
       }
       this.spawnAgentSprite(agent, target, direction);
     }
+    const roomSlots = {};
+    for (let i = 0; i < subagents.length; i += 1) {
+      const subagent = subagents[i];
+      if (!subagent || typeof subagent.id !== 'string') {
+        continue;
+      }
+      const roomId = this.getSubagentRoomId(subagent);
+      let slotIndex = 0;
+      if (typeof roomId === 'string') {
+        slotIndex = roomSlots[roomId] || 0;
+        roomSlots[roomId] = slotIndex + 1;
+      }
+      const target = this.getSubagentTarget(subagent, roomId, slotIndex, meetingSeat);
+      if (!target) {
+        continue;
+      }
+      if (subagent.status === MEETING_STATUS) {
+        meetingSeat += 1;
+      }
+      let direction = defaultDirection;
+      if (typeof subagent.direction === 'string') {
+        direction = getValidDirection(this.manifest, subagent.direction);
+      }
+      activeIds[subagent.id] = true;
+      const existing = this.agentSprites[subagent.id];
+      if (existing) {
+        this.applySpriteTarget(existing, subagent.status, target, direction);
+        continue;
+      }
+      this.spawnSubagentSprite(subagent, target, direction);
+    }
+    this.removeMissingAgentSprites(activeIds);
+  }
+
+  applySpriteTarget(sprite, status, target, direction) {
+    sprite.setData('status', status);
+    sprite.setData('preferredDirection', direction);
+    if (sprite.x === target.x && sprite.y === target.y) {
+      sprite.setData('moving', false);
+      this.applyStateAnimation(sprite, status, direction);
+      return;
+    }
+    this.moveAgentSprite(sprite, target.x, target.y, direction);
+  }
+
+  // Destruye los sprites que ya no están en el estado (subagentes cuya tarea ha terminado).
+  removeMissingAgentSprites(activeIds) {
+    const ids = Object.keys(this.agentSprites);
+    for (let i = ids.length - 1; i >= 0; i -= 1) {
+      const id = ids[i];
+      if (activeIds[id]) {
+        continue;
+      }
+      const sprite = this.agentSprites[id];
+      delete this.agentSprites[id];
+      if (!sprite) {
+        continue;
+      }
+      this.tweens.killTweensOf(sprite);
+      sprite.destroy();
+    }
+  }
+
+  // Sala del subagente: roomId del backend o, si falta, el nombre de departamento frente a state.rooms.
+  getSubagentRoomId(subagent) {
+    let roomId = null;
+    if (typeof subagent.roomId === 'string' && findRoomById(subagent.roomId)) {
+      return subagent.roomId;
+    }
+    if (typeof subagent.department !== 'string') {
+      return null;
+    }
+    const state = this.bridge.getState();
+    for (let i = 0; i < state.rooms.length; i += 1) {
+      const room = state.rooms[i];
+      if (room && room.type === 'department' && room.name === subagent.department
+        && typeof room.id === 'string' && findRoomById(room.id)) {
+        roomId = room.id;
+        break;
+      }
+    }
+    return roomId;
+  }
+
+  // Posición en el espacio del departamento (hueco alrededor de la mesa o silla de reunión).
+  getSubagentTarget(subagent, roomId, slotIndex, meetingSeat) {
+    if (subagent.status === MEETING_STATUS) {
+      return getMeetingSeatPosition(meetingSeat);
+    }
+    const room = findRoomById(roomId);
+    const desk = findDeskByRoomId(roomId);
+    if (!room || !desk) {
+      return null;
+    }
+    const slot = SUBAGENT_SLOTS[slotIndex % SUBAGENT_SLOTS.length];
+    let x = desk.x + slot.dx;
+    let y = desk.y + slot.dy;
+    if (x < room.x + 12) {
+      x = room.x + 12;
+    }
+    if (x > room.x + room.width - 12) {
+      x = room.x + room.width - 12;
+    }
+    if (y > room.y + room.height - 8) {
+      y = room.y + room.height - 8;
+    }
+    return { x: x, y: y };
   }
 
   // Destino del sprite: silla de la sala si el agente está en reunión; si no, su puesto.
@@ -385,10 +511,81 @@ export default class OfficeScene extends Phaser.Scene {
     this.spawnStaticAgentSprite(agent, target, direction);
   }
 
+  // Subagente: usa las animaciones (o el sprite de reposo) del jefe de su departamento.
+  spawnSubagentSprite(subagent, target, direction) {
+    const jefeKey = this.getSubagentJefeKey(subagent);
+    if (jefeKey) {
+      const animationName = getAnimationNameForStatus(subagent.status);
+      const sheetPath = getAnimationSheetPath(this.manifest, jefeKey, animationName);
+      if (sheetPath) {
+        const sheetKey = getAnimationTextureKey(sheetPath);
+        if (this.textures.exists(sheetKey)) {
+          const frameIndex = getFrameIndexForDirection(this.manifest, direction, 0);
+          const sprite = createAgentSprite(this, {
+            agentId: subagent.id,
+            textureKey: sheetKey,
+            frame: String(frameIndex),
+            x: target.x,
+            y: target.y,
+            onSelect: this.bridge.selectAgent,
+          });
+          sprite.setData('jefeKey', jefeKey);
+          sprite.setData('status', subagent.status);
+          sprite.setData('direction', direction);
+          sprite.setData('preferredDirection', direction);
+          sprite.setData('moving', false);
+          this.agentSprites[subagent.id] = sprite;
+          this.applyStateAnimation(sprite, subagent.status, direction);
+          return;
+        }
+      }
+    }
+    const restSpritePath = this.getSubagentRestSpritePath(jefeKey);
+    if (!restSpritePath) {
+      return;
+    }
+    this.spawnStaticAgentSprite(subagent, target, direction, restSpritePath);
+  }
+
+  getSubagentJefeKey(subagent) {
+    const room = findRoomById(this.getSubagentRoomId(subagent));
+    if (!room || typeof room.jefeKey !== 'string') {
+      return null;
+    }
+    return room.jefeKey;
+  }
+
+  // Sprite de reposo del jefe del departamento según manifest.agents (clave sin el prefijo jefe-).
+  getSubagentRestSpritePath(jefeKey) {
+    if (typeof jefeKey !== 'string') {
+      return null;
+    }
+    if (!this.manifest || !this.manifest.agents || typeof this.manifest.agents !== 'object') {
+      return null;
+    }
+    let slug = jefeKey;
+    if (jefeKey.indexOf('jefe-') === 0) {
+      slug = jefeKey.slice(5);
+    }
+    const entry = this.manifest.agents[slug];
+    if (!entry || typeof entry !== 'object') {
+      return null;
+    }
+    const path = entry[getDefaultDirection(this.manifest)];
+    if (typeof path === 'string') {
+      return path;
+    }
+    return null;
+  }
+
   // Respaldo con la imagen fija por dirección del manifiesto v2 si no hay hoja de animación.
-  spawnStaticAgentSprite(agent, target, direction) {
+  spawnStaticAgentSprite(agent, target, direction, restSpritePath) {
     const defaultDirection = getDefaultDirection(this.manifest);
-    const spritePath = getDirectionSpritePath(this.manifest, agent.sprite, direction);
+    let sourceSprite = agent.sprite;
+    if (typeof restSpritePath === 'string') {
+      sourceSprite = restSpritePath;
+    }
+    const spritePath = getDirectionSpritePath(this.manifest, sourceSprite, direction);
     if (!spritePath) {
       return;
     }
