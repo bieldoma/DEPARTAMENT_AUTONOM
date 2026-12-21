@@ -9,6 +9,7 @@ const AGENT_STATUSES = {
   reviewing: 'Revisant',
   in_meeting: 'En reunió',
   waiting: 'Esperant',
+  waiting_instructions: 'Esperant instruccions',
   blocked: 'Bloquejat',
   finished: 'Acabat',
   error: 'Error',
@@ -39,6 +40,21 @@ const PROJECT_STATUSES = {
 const MEETING_STATUSES = {
   open: 'Oberta',
   closed: 'Tancada',
+};
+
+const APPROVAL_STATUSES = {
+  pending: 'Pendent',
+  approved: 'Aprovada',
+  rejected: 'Rebutjada',
+};
+
+const APPROVAL_TYPES = {
+  expense: 'Despesa',
+  credentials: 'Credencials',
+  publish: 'Publicació',
+  deploy: 'Desplegament',
+  irreversible_delete: 'Eliminació irreversible',
+  client_risk: 'Risc de client',
 };
 
 const AGENT_TYPES = { ceo: 'CEO', head: 'Cap de departament', subagent: 'Subagent' };
@@ -81,6 +97,14 @@ export function projectStatusLabel(status) {
 
 export function meetingStatusLabel(status) {
   return lookup(MEETING_STATUSES, status, 'Estat desconegut');
+}
+
+export function approvalStatusLabel(status) {
+  return lookup(APPROVAL_STATUSES, status, 'Estat desconegut');
+}
+
+export function approvalTypeLabel(type) {
+  return lookup(APPROVAL_TYPES, type, 'Tipus desconegut');
 }
 
 export function agentTypeLabel(type) {

@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { api } from '../services/api.js';
 
@@ -24,6 +24,17 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
   const currentMeeting = ref(null);
   const meetingsLoading = ref(false);
   const meetingsError = ref('');
+  const approvals = ref([]);
+  const approvalsLoading = ref(false);
+  const approvalsError = ref('');
+
+  function setApprovalsError(err) {
+    if (err && typeof err.message === 'string' && err.message.length > 0) {
+      approvalsError.value = err.message;
+      return;
+    }
+    approvalsError.value = 'S\'ha produït un error inesperat.';
+  }
 
   function setMeetingsError(err) {
     if (err && typeof err.message === 'string' && err.message.length > 0) {
@@ -173,10 +184,27 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
       await loadProjects();
       await loadConversations();
       await loadActivity();
+      await loadApprovals();
     } finally {
       loading.value = false;
     }
   }
+
+  function computePendingApprovals() {
+    const result = [];
+    for (let i = 0; i < approvals.value.length; i += 1) {
+      if (approvals.value[i].status === 'pending') {
+        result.push(approvals.value[i]);
+      }
+    }
+    return result;
+  }
+  const pendingApprovals = computed(computePendingApprovals);
+
+  function computePendingApprovalCount() {
+    return pendingApprovals.value.length;
+  }
+  const pendingApprovalCount = computed(computePendingApprovalCount);
 
   async function createProject(input) {
     error.value = '';
@@ -331,6 +359,50 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     return closed;
   }
 
+  async function loadApprovals() {
+    approvalsLoading.value = true;
+    approvalsError.value = '';
+    try {
+      approvals.value = (await api.listApprovals()) || [];
+    } catch (err) {
+      setApprovalsError(err);
+    } finally {
+      approvalsLoading.value = false;
+    }
+  }
+
+  async function resolveApproval(rawId, decision) {
+    approvalsError.value = '';
+    let resolved = null;
+    try {
+      if (decision === 'approved') {
+        resolved = await api.approveApproval(rawId);
+      } else {
+        resolved = await api.rejectApproval(rawId);
+      }
+    } catch (err) {
+      setApprovalsError(err);
+      return null;
+    }
+    if (resolved) {
+      for (let i = 0; i < approvals.value.length; i += 1) {
+        if (sameId(approvals.value[i].id, resolved.id)) {
+          approvals.value[i] = resolved;
+          break;
+        }
+      }
+    }
+    return resolved;
+  }
+
+  async function approveApproval(rawId) {
+    return resolveApproval(rawId, 'approved');
+  }
+
+  async function rejectApproval(rawId) {
+    return resolveApproval(rawId, 'rejected');
+  }
+
   function upsertById(items, incoming) {
     for (let i = 0; i < items.length; i += 1) {
       if (items[i].id === incoming.id) {
@@ -407,6 +479,7 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     }
     if (type === 'approval.created' || type === 'approval.resolved') {
       loadActivity();
+      loadApprovals();
     }
   }
 
@@ -432,6 +505,11 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     currentMeeting,
     meetingsLoading,
     meetingsError,
+    approvals,
+    approvalsLoading,
+    approvalsError,
+    pendingApprovals,
+    pendingApprovalCount,
     setError,
     setConnected,
     loadAll,
@@ -454,6 +532,9 @@ export const useAgencyStore = defineStore('agency', function createAgencyStore()
     createMeeting,
     addMeetingMessage,
     closeMeeting,
+    loadApprovals,
+    approveApproval,
+    rejectApproval,
     handleEvent,
   };
 });

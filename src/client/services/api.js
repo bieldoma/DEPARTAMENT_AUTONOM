@@ -141,6 +141,18 @@ function closeMeeting(meetingId, input) {
   return request('/meetings/' + meetingId + '/close', { method: 'POST', body: input });
 }
 
+function listApprovals() {
+  return request('/approvals');
+}
+
+function approveApproval(approvalId) {
+  return request('/approvals/' + approvalId + '/approve', { method: 'POST' });
+}
+
+function rejectApproval(approvalId) {
+  return request('/approvals/' + approvalId + '/reject', { method: 'POST' });
+}
+
 export const api = {
   listAgents,
   getAgent,
@@ -163,4 +175,7 @@ export const api = {
   createMeeting,
   addMeetingMessage,
   closeMeeting,
+  listApprovals,
+  approveApproval,
+  rejectApproval,
 };
