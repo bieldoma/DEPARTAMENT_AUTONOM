@@ -73,8 +73,53 @@ onBeforeUnmount(unmountOffice);
 <template>
   <section class="oficina" aria-labelledby="oficina-titol">
     <h1 id="oficina-titol">Oficina</h1>
-    <p v-if="officeStore.loading" role="status">Carregant l'oficina...</p>
-    <p v-if="officeStore.error" role="alert" class="error">{{ officeStore.error }}</p>
+    <p v-if="officeStore.loading" role="status" class="oficina-missatge">Carregant l'oficina...</p>
+    <p v-if="officeStore.error" role="alert" class="oficina-missatge error">{{ officeStore.error }}</p>
     <div id="office-canvas" class="oficina-canvas"></div>
   </section>
 </template>
+
+<style scoped>
+.oficina {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#office-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#office-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#oficina-titol,
+.oficina-missatge {
+  position: fixed;
+  z-index: 10;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  color: #f0f0f5;
+  background: rgba(20, 26, 46, 0.78);
+  border-radius: 0.25rem;
+}
+
+#oficina-titol {
+  top: 0.5rem;
+  left: 0.5rem;
+  font-size: 1rem;
+}
+
+.oficina-missatge {
+  top: 3.25rem;
+  left: 0.5rem;
+  font-size: 0.9rem;
+}
+</style>
