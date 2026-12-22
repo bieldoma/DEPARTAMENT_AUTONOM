@@ -22,5 +22,12 @@ export function createOfficeRepository(pool) {
     return (await pool.query(sql)).rows;
   }
 
-  return { listDepartments, listAgents, listActiveSubagents };
+  async function listProgressByAgent() {
+    const sql = 'SELECT assignee_id AS agent_id, COUNT(*) AS total,'
+      + " COUNT(*) FILTER (WHERE status = 'hecha') AS hechas"
+      + ' FROM tasks WHERE assignee_id IS NOT NULL GROUP BY assignee_id';
+    return (await pool.query(sql)).rows;
+  }
+
+  return { listDepartments, listAgents, listActiveSubagents, listProgressByAgent };
 }

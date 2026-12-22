@@ -14,6 +14,24 @@ export function createOfficeService(repository) {
     const departments = await repository.listDepartments();
     const rows = await repository.listAgents();
     const subagentRows = await repository.listActiveSubagents();
+    const progressRows = await repository.listProgressByAgent();
+
+    const progressById = {};
+    for (let i = 0; i < progressRows.length; i += 1) {
+      progressById[String(progressRows[i].agent_id)] = progressRows[i];
+    }
+
+    function calculateProgress(progressRow) {
+      if (!progressRow) {
+        return 0;
+      }
+      const total = Number(progressRow.total);
+      if (total === 0) {
+        return 0;
+      }
+      const hechas = Number(progressRow.hechas);
+      return Math.round((100 * hechas) / total);
+    }
 
     const rooms = [{ id: 'ceo-office', name: 'Despacho del CEO', type: 'office' }];
     const departmentRooms = {};
@@ -48,6 +66,7 @@ export function createOfficeService(repository) {
         name: row.name,
         department: row.department_name,
         status: row.status,
+        progress: calculateProgress(progressById[String(row.id)]),
         roomId,
         position,
         sprite,
@@ -63,6 +82,7 @@ export function createOfficeService(repository) {
         name: row.name,
         department: row.department_name,
         status: row.status,
+        progress: calculateProgress(progressById[String(row.id)]),
         roomId: departmentRooms[row.department_name] || null,
         position: null,
         sprite: null,
