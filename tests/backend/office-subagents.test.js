@@ -100,6 +100,7 @@ describe('subagentes a l\'estat de la oficina', function () {
       roomId: 'department-' + departmentId,
       position: null,
       sprite: null,
+      progress: 0,
     });
     // agents sigue incluyendo al subagente con su estado real y sprite nulo.
     const agentEntry = findById(activeState.agents, agentId);
