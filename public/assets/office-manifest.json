@@ -1,9 +1,27 @@
 {
-  "version": 3,
+  "version": 4,
   "imageSize": 1024,
   "characterHeight": 56,
   "directions": ["down", "left", "right", "up"],
   "defaultDirection": "down",
+  "roomHeight": 380,
+  "rooms": {
+    "meeting-room": "/assets/rooms-iso/sala-reuniones.png",
+    "department-1": "/assets/rooms-iso/departamento-analisis.png",
+    "department-2": "/assets/rooms-iso/departamento-creativo.png",
+    "department-3": "/assets/rooms-iso/departamento-desarrollo.png",
+    "department-4": "/assets/rooms-iso/departamento-calidad.png",
+    "department-5": "/assets/rooms-iso/departamento-entregas.png",
+    "department-6": "/assets/rooms-iso/departamento-diseno-3d.png",
+    "ceo-office": "/assets/rooms-iso/ceo-office.png"
+  },
+  "ceo": {
+    "down": "/assets/sprites/agents/ceo/ceo-down.png",
+    "left": "/assets/sprites/agents/ceo/ceo-left.png",
+    "right": "/assets/sprites/agents/ceo/ceo-right.png",
+    "up": "/assets/sprites/agents/ceo/ceo-up.png",
+    "mover": "/assets/sprites/agents/ceo/ceo-mover.png"
+  },
   "agents": {
     "analisis": {
       "down": "/assets/sprites/agents/analisis/analisis-down.png",
@@ -135,5 +153,5 @@
       "interaccion": "/assets/sprites/heads/anim-jefe-diseno-3d-interaccion.png"
     }
   },
-  "notes": "Manifiesto v3: mantiene v2 (una imagen fija por dirección y agente, sin animación idle; imageSize 1024 y characterHeight 56 para escalar en Phaser; defaultDirection down). Añade tiles (6 tilesets de suelo y pared), furniture (13 objetos y decorativos del plan 005, sufijo -p005 para no sobrescribir los del plan 003) y animations: 8 animaciones por jefe (mover, correr, hablar, typing, saludar, celebrar, dormir e interaccion) en sprites/heads/anim-<jefe>-<animacion>.png. Cada hoja mide 1024x1024 con rejilla 4x4 de celdas de frameSize 256: filas down/left/right/up y 4 frames por dirección. Los PNG se copian sin procesar (fondo magenta plano): el chroma-key y el recorte por celda los hace Phaser como en el plan 003."
+  "notes": "Manifiesto v4: mantiene v3 sin cambios (agents, tiles, furniture, animations, animationNames, animationGrid, characterHeight 56, imageSize 1024 y defaultDirection down). Añade roomHeight 380 (altura en px con la que Phaser dibuja cada sala), rooms (8 salas isométricas en /assets/rooms-iso/: meeting-room, department-1..6 y ceo-office) y ceo (4 direcciones fijas + hoja mover 4x4 de celdas de 256 px, filas down/left/right/up). Los 5 sprites del CEO tienen el fondo normalizado a magenta plano #FF00FF y sin sombra de suelo; el chroma-key y el recorte por celda los sigue haciendo Phaser. Las salas y los assets de v2/v3 se conservan."
 }
