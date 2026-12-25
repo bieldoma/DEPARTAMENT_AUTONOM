@@ -191,7 +191,7 @@ describe('estat de la oficina', function () {
   it('T003-l\'estat de la oficina llegeix de PostgreSQL el canvi d\'estat d\'un agent', async function () {
     const agentName = 'Agent de prova ' + randomUUID().slice(0, 8);
     const insertResult = await testPool.query(
-      "INSERT INTO agents (name, type, status) VALUES ($1, 'head', 'reviewing') RETURNING id",
+      "INSERT INTO agents (name, type, status) VALUES ($1, 'subagent', 'reviewing') RETURNING id",
       [agentName]
     );
     createdAgentId = insertResult.rows[0].id;

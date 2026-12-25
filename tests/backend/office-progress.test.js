@@ -71,7 +71,7 @@ describe('progrés dels agents a l\'estat de la oficina', function () {
 
   async function createAgent(name) {
     const result = await testPool.query(
-      "INSERT INTO agents (name, type, status, department_id) VALUES ($1, 'head', 'working', $2) RETURNING id",
+      "INSERT INTO agents (name, type, status, department_id) VALUES ($1, 'subagent', 'working', $2) RETURNING id",
       [name, departmentId]
     );
     createdAgentIds.push(result.rows[0].id);
