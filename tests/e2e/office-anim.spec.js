@@ -30,6 +30,23 @@ function worldToPage(box, worldX, worldY) {
   };
 }
 
+// Lee la caja del canvas sin esperar a que exista: al navegar a /agent el canvas desaparece
+// y boundingBox() bloquearía el sondeo hasta agotar el timeout del poll.
+async function readCanvasBox(page) {
+  try {
+    return await page.evaluate(function findCanvasBox() {
+      const element = document.querySelector('#office-canvas canvas');
+      if (!element) {
+        return null;
+      }
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    });
+  } catch (error) {
+    return null;
+  }
+}
+
 function countAssetResponses(responses, fragment, status) {
   let count = 0;
   for (let i = 0; i < responses.length; i += 1) {
@@ -74,7 +91,7 @@ async function waitForOfficeCanvas(page) {
 }
 
 async function selectSubagentSprite(page, spot) {
-  const canvas = await waitForOfficeCanvas(page);
+  await waitForOfficeCanvas(page);
   const sceneY = spot.baseY - 28;
 
   // Reintenta el clic fins que la selecció obri la fitxa: el sprite del subagente es crea
@@ -84,9 +101,9 @@ async function selectSubagentSprite(page, spot) {
     if (pathname === '/agent') {
       return pathname;
     }
-    const box = await canvas.boundingBox();
+    const box = await readCanvasBox(page);
     if (box === null) {
-      return pathname;
+      return new URL(page.url()).pathname;
     }
     const point = worldToPage(box, spot.x, sceneY);
     await page.mouse.click(point.x, point.y);
