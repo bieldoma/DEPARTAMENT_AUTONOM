@@ -1,23 +1,26 @@
 import Phaser from 'phaser';
 import { GAME_CONFIG, OFFICE_COLORS, SCENE_KEYS } from '../config.js';
 import {
-  CHAIR_SIZE,
-  DESK_SIZE,
   MEETING_FURNITURE,
   OFFICE_DESKS,
   OFFICE_ROOMS,
+  getDeskSeatPosition,
   getMeetingSeatPosition,
 } from '../systems/OfficeLayout.js';
 import { createOfficeBridge, OFFICE_EVENTS } from '../systems/Bridge.js';
 import { getDefaultDirection, getDirectionSpritePath } from '../utils/assets.js';
 import {
+  createAgentLabel,
   createAgentSprite,
+  destroyAgentLabel,
   getAgentTextureKey,
-  getAnimationTextureKey,
   playAgentAnimation,
   prepareAgentSprite,
   prepareAnimationSheet,
   prepareFurnitureTexture,
+  prepareRoomTexture,
+  syncAgentLabelPosition,
+  updateAgentLabel,
 } from '../entities/AgentSprite.js';
 import {
   MOVE_ANIMATION,
@@ -25,11 +28,9 @@ import {
   getAnimationFrameRate,
   getAnimationGrid,
   getAnimationKey,
-  getAnimationNameForStatus,
   getAnimationNames,
-  getAnimationSheetPath,
   getDirectionFromDelta,
-  getFrameIndexForDirection,
+  getStatusLabel,
   getValidDirection,
 } from '../systems/AnimationMap.js';
 
@@ -38,37 +39,16 @@ const LABEL_STYLE = {
   fontSize: '18px',
   fontStyle: 'bold',
   color: OFFICE_COLORS.label,
+  stroke: '#11151f',
+  strokeThickness: 3,
 };
 
 const MEETING_STATUS = 'in_meeting';
 const MOVE_DURATION = 400;
-const TILE_SIZE = 32;
-const MAP_COLUMNS = Math.floor(GAME_CONFIG.width / TILE_SIZE);
-const MAP_ROWS = Math.floor(GAME_CONFIG.height / TILE_SIZE);
-const FLOOR_ROOMS = {
-  'suelo-madera': ['ceo-office'],
-  'suelo-oficina': [
-    'department-1',
-    'department-2',
-    'department-3',
-    'department-4',
-    'department-5',
-    'department-6',
-  ],
-  'suelo-reuniones': ['meeting-room'],
-};
-const WALL_ROOMS = {
-  'pared-oficina': [
-    'ceo-office',
-    'department-1',
-    'department-2',
-    'department-3',
-    'department-4',
-    'department-5',
-    'department-6',
-  ],
-  'pared-reuniones': ['meeting-room'],
-};
+const DEFAULT_ROOM_HEIGHT = 380;
+const ROOM_LABEL_OFFSET_Y = 6;
+// Las salas se ordenan por su centro y (0..96); muebles y agentes usan su y real (>150).
+const ROOM_DEPTH_SCALE = 0.1;
 // Huecos alrededor del puesto del jefe para subagentes (relativos a la posición de la mesa).
 const SUBAGENT_SLOTS = [
   { dx: -60, dy: 40 },
@@ -78,6 +58,7 @@ const SUBAGENT_SLOTS = [
 ];
 
 function onSceneShutdown() {
+  this.scale.off('resize', onScaleResize, this);
   this.game.events.off(OFFICE_EVENTS.state, this.onOfficeState, this);
   this.game.events.off(OFFICE_EVENTS.event, this.onOfficeEvent, this);
   if (this.bridge) {
@@ -88,6 +69,43 @@ function onSceneShutdown() {
   this.spriteLoadRequests = null;
   this.pendingSpriteLoads = null;
   this.loadingSprite = false;
+}
+
+function onScaleResize() {
+  this.applyCameraFit();
+}
+
+function getRoomHeight(manifest) {
+  if (manifest && typeof manifest.roomHeight === 'number' && manifest.roomHeight > 0) {
+    return manifest.roomHeight;
+  }
+  return DEFAULT_ROOM_HEIGHT;
+}
+
+function getRoomDepth(room) {
+  return room.y * ROOM_DEPTH_SCALE;
+}
+
+// El CEO llega con sprite null y roomId ceo-office; usa manifest.ceo en lugar de manifest.agents.
+function isCeoAgent(agent) {
+  return Boolean(agent && agent.roomId === 'ceo-office');
+}
+
+// En una silla de la reunión el agente mira hacia la mesa (sector opuesto a la silla).
+function getFacingDirectionTowardTable(seat, fallback) {
+  const table = MEETING_FURNITURE.table;
+  return getDirectionFromDelta(table.x - seat.x, table.y - seat.y, fallback);
+}
+
+function getCeoDirectionPath(manifest, direction) {
+  if (!manifest || !manifest.ceo || typeof manifest.ceo !== 'object') {
+    return null;
+  }
+  const path = manifest.ceo[direction];
+  if (typeof path === 'string') {
+    return path;
+  }
+  return null;
 }
 
 function findDeskByRoomId(roomId) {
@@ -136,7 +154,7 @@ export default class OfficeScene extends Phaser.Scene {
     this.loadingSprite = false;
   }
 
-  // Precarga tilesets, mobiliario, las 48 hojas de animación y los sprites fijos de respaldo.
+  // Precarga salas, CEO, mobiliario, las 48 hojas de animación y los sprites fijos de respaldo.
   preload() {
     if (!this.manifest) {
       return;
@@ -147,16 +165,24 @@ export default class OfficeScene extends Phaser.Scene {
   loadManifestImages() {
     const manifest = this.manifest;
     if (manifest.agents && typeof manifest.agents === 'object') {
-      const direction = getDefaultDirection(manifest);
       const ids = Object.keys(manifest.agents);
       for (let i = 0; i < ids.length; i += 1) {
         const entry = manifest.agents[ids[i]];
-        if (entry && typeof entry[direction] === 'string') {
-          this.load.image(entry[direction], entry[direction]);
+        if (!entry || typeof entry !== 'object') {
+          continue;
+        }
+        // Todas las direcciones: la pose fija de reposo cambia según hacia dónde mire el agente.
+        const directions = Object.keys(entry);
+        for (let d = 0; d < directions.length; d += 1) {
+          const path = entry[directions[d]];
+          if (typeof path === 'string') {
+            this.load.image(path, path);
+          }
         }
       }
     }
-    this.loadImageMap(manifest.tiles);
+    this.loadImageMap(manifest.rooms);
+    this.loadImageMap(manifest.ceo);
     this.loadImageMap(manifest.furniture);
     if (manifest.animations && typeof manifest.animations === 'object') {
       const names = getAnimationNames(manifest);
@@ -196,10 +222,28 @@ export default class OfficeScene extends Phaser.Scene {
     this.game.events.on(OFFICE_EVENTS.event, this.onOfficeEvent, this);
     this.registerAnimations();
     this.drawLayout();
+    this.applyCameraFit();
+    this.scale.on('resize', onScaleResize, this);
     if (!this.manifest || !this.manifest.agents) {
       console.warn('OfficeScene: office-manifest.json no cargado; no se muestran los jefes.');
     }
     this.syncAgentSprites();
+  }
+
+  // Ajusta la cámara para que el mundo 1280x960 quede centrado y entero dentro de la ventana.
+  applyCameraFit() {
+    const camera = this.cameras.main;
+    if (!camera) {
+      return;
+    }
+    const width = this.scale.width;
+    const height = this.scale.height;
+    let zoom = Math.min(width / GAME_CONFIG.width, height / GAME_CONFIG.height);
+    if (!(zoom > 0)) {
+      zoom = 1;
+    }
+    camera.setZoom(zoom);
+    camera.centerOn(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
   }
 
   onOfficeState() {
@@ -211,27 +255,33 @@ export default class OfficeScene extends Phaser.Scene {
     this.syncAgentSprites();
   }
 
-  // Registra una animación por jefe, animación y dirección a partir de manifest.animations.
+  // Registra una animación por jefe, animación y dirección a partir de manifest.animations,
+  // y la hoja mover del CEO (ceo-mover-<direccion>) para T006.
   registerAnimations() {
-    if (!this.manifest || !this.manifest.animations || typeof this.manifest.animations !== 'object') {
+    if (!this.manifest) {
       return;
     }
     const grid = getAnimationGrid(this.manifest);
-    const names = getAnimationNames(this.manifest);
-    const jefeKeys = Object.keys(this.manifest.animations);
-    for (let i = 0; i < jefeKeys.length; i += 1) {
-      const jefeKey = jefeKeys[i];
-      const entry = this.manifest.animations[jefeKey];
-      if (!entry || typeof entry !== 'object') {
-        continue;
-      }
-      for (let a = 0; a < names.length; a += 1) {
-        const animationName = names[a];
-        const sheetPath = entry[animationName];
-        if (typeof sheetPath === 'string') {
-          this.registerJefeAnimation(jefeKey, animationName, sheetPath, grid);
+    if (this.manifest.animations && typeof this.manifest.animations === 'object') {
+      const names = getAnimationNames(this.manifest);
+      const jefeKeys = Object.keys(this.manifest.animations);
+      for (let i = 0; i < jefeKeys.length; i += 1) {
+        const jefeKey = jefeKeys[i];
+        const entry = this.manifest.animations[jefeKey];
+        if (!entry || typeof entry !== 'object') {
+          continue;
+        }
+        for (let a = 0; a < names.length; a += 1) {
+          const animationName = names[a];
+          const sheetPath = entry[animationName];
+          if (typeof sheetPath === 'string') {
+            this.registerJefeAnimation(jefeKey, animationName, sheetPath, grid);
+          }
         }
       }
+    }
+    if (this.manifest.ceo && typeof this.manifest.ceo.mover === 'string') {
+      this.registerJefeAnimation('ceo', MOVE_ANIMATION, this.manifest.ceo.mover, grid);
     }
   }
 
@@ -281,7 +331,10 @@ export default class OfficeScene extends Phaser.Scene {
     let meetingSeat = 0;
     for (let i = 0; i < state.agents.length; i += 1) {
       const agent = state.agents[i];
-      if (!agent || typeof agent.id !== 'string' || typeof agent.sprite !== 'string') {
+      if (!agent || typeof agent.id !== 'string') {
+        continue;
+      }
+      if (!isCeoAgent(agent) && typeof agent.sprite !== 'string') {
         continue;
       }
       // Los subagentes se crean desde state.subagents para no duplicarlos.
@@ -299,13 +352,17 @@ export default class OfficeScene extends Phaser.Scene {
       if (typeof agent.direction === 'string') {
         direction = getValidDirection(this.manifest, agent.direction);
       }
+      let arrivalDirection = direction;
+      if (agent.status === MEETING_STATUS) {
+        arrivalDirection = getFacingDirectionTowardTable(target, direction);
+      }
       activeIds[agent.id] = true;
       const existing = this.agentSprites[agent.id];
       if (existing) {
-        this.applySpriteTarget(existing, agent.status, target, direction);
+        this.applySpriteTarget(existing, agent, target, direction, arrivalDirection);
         continue;
       }
-      this.spawnAgentSprite(agent, target, direction);
+      this.spawnAgentSprite(agent, target, arrivalDirection);
     }
     const roomSlots = {};
     for (let i = 0; i < subagents.length; i += 1) {
@@ -330,26 +387,34 @@ export default class OfficeScene extends Phaser.Scene {
       if (typeof subagent.direction === 'string') {
         direction = getValidDirection(this.manifest, subagent.direction);
       }
+      let arrivalDirection = direction;
+      if (subagent.status === MEETING_STATUS) {
+        arrivalDirection = getFacingDirectionTowardTable(target, direction);
+      }
       activeIds[subagent.id] = true;
       const existing = this.agentSprites[subagent.id];
       if (existing) {
-        this.applySpriteTarget(existing, subagent.status, target, direction);
+        this.applySpriteTarget(existing, subagent, target, direction, arrivalDirection);
         continue;
       }
-      this.spawnSubagentSprite(subagent, target, direction);
+      this.spawnSubagentSprite(subagent, target, arrivalDirection);
     }
     this.removeMissingAgentSprites(activeIds);
   }
 
-  applySpriteTarget(sprite, status, target, direction) {
-    sprite.setData('status', status);
+  // Actualiza estado/etiqueta y mueve o deja en pose fija según el destino.
+  applySpriteTarget(sprite, entity, target, direction, arrivalDirection) {
+    sprite.setData('status', entity.status);
+    sprite.setData('progress', entity.progress);
     sprite.setData('preferredDirection', direction);
+    sprite.setData('arrivalDirection', arrivalDirection);
+    updateAgentLabel(sprite, getStatusLabel(entity.status, entity.progress));
     if (sprite.x === target.x && sprite.y === target.y) {
       sprite.setData('moving', false);
-      this.applyStateAnimation(sprite, status, direction);
+      this.applyRestPose(sprite, arrivalDirection);
       return;
     }
-    this.moveAgentSprite(sprite, target.x, target.y, direction);
+    this.moveAgentSprite(sprite, target.x, target.y, direction, arrivalDirection);
   }
 
   // Destruye los sprites que ya no están en el estado (subagentes cuya tarea ha terminado).
@@ -366,6 +431,7 @@ export default class OfficeScene extends Phaser.Scene {
         continue;
       }
       this.tweens.killTweensOf(sprite);
+      destroyAgentLabel(sprite);
       sprite.destroy();
     }
   }
@@ -402,16 +468,18 @@ export default class OfficeScene extends Phaser.Scene {
       return null;
     }
     const slot = SUBAGENT_SLOTS[slotIndex % SUBAGENT_SLOTS.length];
+    const halfWidth = room.width / 2;
+    const halfHeight = room.height / 2;
     let x = desk.x + slot.dx;
     let y = desk.y + slot.dy;
-    if (x < room.x + 12) {
-      x = room.x + 12;
+    if (x < room.x - halfWidth + 12) {
+      x = room.x - halfWidth + 12;
     }
-    if (x > room.x + room.width - 12) {
-      x = room.x + room.width - 12;
+    if (x > room.x + halfWidth - 12) {
+      x = room.x + halfWidth - 12;
     }
-    if (y > room.y + room.height - 8) {
-      y = room.y + room.height - 8;
+    if (y > room.y + halfHeight - 8) {
+      y = room.y + halfHeight - 8;
     }
     return { x: x, y: y };
   }
@@ -431,12 +499,13 @@ export default class OfficeScene extends Phaser.Scene {
     if (agent.status === MEETING_STATUS) {
       return getMeetingSeatPosition(meetingSeat);
     }
-    return { x: desk.x, y: desk.y + DESK_SIZE.height / 2 + 16 + CHAIR_SIZE.height / 2 };
+    return getDeskSeatPosition(desk);
   }
 
-  moveAgentSprite(sprite, x, y, preferredDirection) {
+  moveAgentSprite(sprite, x, y, preferredDirection, arrivalDirection) {
     if (sprite.x === x && sprite.y === y) {
       sprite.setData('moving', false);
+      this.applyRestPose(sprite, arrivalDirection);
       return;
     }
     if (
@@ -459,92 +528,134 @@ export default class OfficeScene extends Phaser.Scene {
     this.playSpriteAnimation(sprite, MOVE_ANIMATION, direction);
     this.tweens.killTweensOf(sprite);
     const scene = this;
+    function onMoveUpdate() {
+      sprite.setDepth(Math.round(sprite.y));
+      syncAgentLabelPosition(sprite);
+    }
     function onComplete() {
       sprite.setData('moving', false);
       sprite.setData('targetX', null);
       sprite.setData('targetY', null);
       sprite.setDepth(Math.round(sprite.y));
-      const status = sprite.getData('status');
-      let arrival = sprite.getData('preferredDirection');
+      let arrival = sprite.getData('arrivalDirection');
       if (typeof arrival !== 'string') {
         arrival = getDefaultDirection(scene.manifest);
       }
-      scene.applyStateAnimation(sprite, status, arrival);
+      scene.applyRestPose(sprite, arrival);
+      syncAgentLabelPosition(sprite);
     }
     this.tweens.add({
       targets: sprite,
       x: x,
       y: y,
       duration: MOVE_DURATION,
+      onUpdate: onMoveUpdate,
       onComplete: onComplete,
     });
   }
 
   spawnAgentSprite(agent, target, direction) {
-    const jefeKey = getAgentAnimationGroup(this.manifest, agent);
-    if (jefeKey) {
-      const animationName = getAnimationNameForStatus(agent.status);
-      const sheetPath = getAnimationSheetPath(this.manifest, jefeKey, animationName);
-      if (sheetPath) {
-        const sheetKey = getAnimationTextureKey(sheetPath);
-        if (this.textures.exists(sheetKey)) {
-          const frameIndex = getFrameIndexForDirection(this.manifest, direction, 0);
-          const sprite = createAgentSprite(this, {
-            agentId: agent.id,
-            textureKey: sheetKey,
-            frame: String(frameIndex),
-            x: target.x,
-            y: target.y,
-            onSelect: this.bridge.selectAgent,
-          });
-          sprite.setData('jefeKey', jefeKey);
-          sprite.setData('status', agent.status);
-          sprite.setData('direction', direction);
-          sprite.setData('preferredDirection', direction);
-          sprite.setData('moving', false);
-          this.agentSprites[agent.id] = sprite;
-          this.applyStateAnimation(sprite, agent.status, direction);
-          return;
-        }
-      }
-    }
-    this.spawnStaticAgentSprite(agent, target, direction);
-  }
-
-  // Subagente: usa las animaciones (o el sprite de reposo) del jefe de su departamento.
-  spawnSubagentSprite(subagent, target, direction) {
-    const jefeKey = this.getSubagentJefeKey(subagent);
-    if (jefeKey) {
-      const animationName = getAnimationNameForStatus(subagent.status);
-      const sheetPath = getAnimationSheetPath(this.manifest, jefeKey, animationName);
-      if (sheetPath) {
-        const sheetKey = getAnimationTextureKey(sheetPath);
-        if (this.textures.exists(sheetKey)) {
-          const frameIndex = getFrameIndexForDirection(this.manifest, direction, 0);
-          const sprite = createAgentSprite(this, {
-            agentId: subagent.id,
-            textureKey: sheetKey,
-            frame: String(frameIndex),
-            x: target.x,
-            y: target.y,
-            onSelect: this.bridge.selectAgent,
-          });
-          sprite.setData('jefeKey', jefeKey);
-          sprite.setData('status', subagent.status);
-          sprite.setData('direction', direction);
-          sprite.setData('preferredDirection', direction);
-          sprite.setData('moving', false);
-          this.agentSprites[subagent.id] = sprite;
-          this.applyStateAnimation(sprite, subagent.status, direction);
-          return;
-        }
-      }
-    }
-    const restSpritePath = this.getSubagentRestSpritePath(jefeKey);
-    if (!restSpritePath) {
+    if (isCeoAgent(agent)) {
+      this.spawnRestingSprite(agent, target, direction, 'ceo', null, true);
       return;
     }
-    this.spawnStaticAgentSprite(subagent, target, direction, restSpritePath);
+    const jefeKey = getAgentAnimationGroup(this.manifest, agent);
+    this.spawnRestingSprite(agent, target, direction, jefeKey, agent.sprite, false);
+  }
+
+  // Subagente: mismas poses y animaciones que el jefe de su departamento.
+  spawnSubagentSprite(subagent, target, direction) {
+    const jefeKey = this.getSubagentJefeKey(subagent);
+    const restSpritePath = this.getSubagentRestSpritePath(jefeKey);
+    if (!restSpritePath) {
+      this.spawnRestingSprite(subagent, target, direction, jefeKey, subagent.sprite, false);
+      return;
+    }
+    this.spawnRestingSprite(subagent, target, direction, jefeKey, restSpritePath, false);
+  }
+
+  isSpriteTextureReady(spritePath) {
+    return (
+      this.textures.exists(spritePath) || this.textures.exists(getAgentTextureKey(spritePath))
+    );
+  }
+
+  // Ruta de la imagen fija según la dirección: manifest.ceo para el CEO o -down.png → -<dir>.png.
+  resolveStaticSpritePath(isCeo, sourcePath, direction) {
+    if (isCeo) {
+      return getCeoDirectionPath(this.manifest, direction);
+    }
+    if (typeof sourcePath !== 'string') {
+      return null;
+    }
+    return getDirectionSpritePath(this.manifest, sourcePath, direction);
+  }
+
+  // Crea el sprite en pose fija (sin animación) con su etiqueta de estado.
+  spawnRestingSprite(entity, target, direction, jefeKey, sourcePath, isCeo) {
+    const validDirection = getValidDirection(this.manifest, direction);
+    const spritePath = this.resolveStaticSpritePath(isCeo, sourcePath, validDirection);
+    if (typeof spritePath !== 'string') {
+      return;
+    }
+    if (!this.isSpriteTextureReady(spritePath)) {
+      if (!this.spriteLoadRequests[spritePath]) {
+        this.queueSpriteLoad(spritePath);
+      }
+      return;
+    }
+    const textureKey = prepareAgentSprite(this, this.manifest, spritePath);
+    if (!textureKey) {
+      return;
+    }
+    const sprite = createAgentSprite(this, {
+      agentId: entity.id,
+      textureKey: textureKey,
+      x: target.x,
+      y: target.y,
+      onSelect: this.bridge.selectAgent,
+    });
+    sprite.setData('isCeo', isCeo);
+    sprite.setData('jefeKey', jefeKey);
+    sprite.setData('spritePath', sourcePath);
+    sprite.setData('status', entity.status);
+    sprite.setData('progress', entity.progress);
+    sprite.setData('direction', validDirection);
+    sprite.setData('preferredDirection', validDirection);
+    sprite.setData('moving', false);
+    this.agentSprites[entity.id] = sprite;
+    createAgentLabel(this, sprite, getStatusLabel(entity.status, entity.progress));
+  }
+
+  // Pose fija de reposo: imagen por dirección sin animación (la carga si faltaba).
+  applyRestPose(sprite, direction) {
+    const validDirection = getValidDirection(this.manifest, direction);
+    const isCeo = sprite.getData('isCeo') === true;
+    const spritePath = this.resolveStaticSpritePath(
+      isCeo,
+      sprite.getData('spritePath'),
+      validDirection
+    );
+    if (typeof spritePath !== 'string') {
+      return;
+    }
+    if (!this.isSpriteTextureReady(spritePath)) {
+      if (!this.spriteLoadRequests[spritePath]) {
+        this.queueSpriteLoad(spritePath);
+      }
+      return;
+    }
+    const textureKey = prepareAgentSprite(this, this.manifest, spritePath);
+    if (!textureKey) {
+      return;
+    }
+    if (sprite.anims && sprite.anims.isPlaying) {
+      sprite.anims.stop();
+    }
+    if (sprite.texture.key !== textureKey) {
+      sprite.setTexture(textureKey);
+    }
+    sprite.setData('direction', validDirection);
   }
 
   getSubagentJefeKey(subagent) {
@@ -576,43 +687,6 @@ export default class OfficeScene extends Phaser.Scene {
       return path;
     }
     return null;
-  }
-
-  // Respaldo con la imagen fija por dirección del manifiesto v2 si no hay hoja de animación.
-  spawnStaticAgentSprite(agent, target, direction, restSpritePath) {
-    const defaultDirection = getDefaultDirection(this.manifest);
-    let sourceSprite = agent.sprite;
-    if (typeof restSpritePath === 'string') {
-      sourceSprite = restSpritePath;
-    }
-    const spritePath = getDirectionSpritePath(this.manifest, sourceSprite, direction);
-    if (!spritePath) {
-      return;
-    }
-    const ready =
-      this.textures.exists(spritePath) || this.textures.exists(getAgentTextureKey(spritePath));
-    if (!ready && direction !== defaultDirection && !this.spriteLoadRequests[spritePath]) {
-      this.queueSpriteLoad(spritePath);
-      return;
-    }
-    const textureKey = prepareAgentSprite(this, this.manifest, spritePath);
-    if (!textureKey) {
-      return;
-    }
-    const sprite = createAgentSprite(this, {
-      agentId: agent.id,
-      textureKey: textureKey,
-      x: target.x,
-      y: target.y,
-      onSelect: this.bridge.selectAgent,
-    });
-    this.agentSprites[agent.id] = sprite;
-  }
-
-  applyStateAnimation(sprite, status, direction) {
-    const animationName = getAnimationNameForStatus(status);
-    this.playSpriteAnimation(sprite, animationName, direction);
-    sprite.setData('status', status);
   }
 
   playSpriteAnimation(sprite, animationName, direction) {
@@ -655,131 +729,42 @@ export default class OfficeScene extends Phaser.Scene {
     this.loadNextSprite();
   }
 
-  // Suelo y paredes con los tilesets del manifiesto, mobiliario encima y etiquetas de sala.
+  // Salas isométricas con profundidad por y, encima el mobiliario y las etiquetas en catalán.
   drawLayout() {
-    this.drawTiles();
+    this.drawRooms();
     this.drawFurniture();
     this.drawRoomLabels();
   }
 
-  drawTiles() {
-    if (!this.manifest || !this.manifest.tiles || typeof this.manifest.tiles !== 'object') {
+  drawRooms() {
+    if (!this.manifest || !this.manifest.rooms || typeof this.manifest.rooms !== 'object') {
       return;
     }
-    const map = this.make.tilemap({
-      tileWidth: TILE_SIZE,
-      tileHeight: TILE_SIZE,
-      width: MAP_COLUMNS,
-      height: MAP_ROWS,
-    });
-    if (!map) {
-      return;
-    }
-    const floorKeys = Object.keys(FLOOR_ROOMS);
-    for (let i = 0; i < floorKeys.length; i += 1) {
-      this.drawFloorLayer(map, floorKeys[i], FLOOR_ROOMS[floorKeys[i]]);
-    }
-    const wallKeys = Object.keys(WALL_ROOMS);
-    for (let i = 0; i < wallKeys.length; i += 1) {
-      this.drawWallLayer(map, wallKeys[i], WALL_ROOMS[wallKeys[i]]);
-    }
-    this.drawWindows();
-  }
-
-  drawFloorLayer(map, tileKey, roomIds) {
-    const tilesetPath = this.manifest.tiles[tileKey];
-    if (typeof tilesetPath !== 'string' || !this.textures.exists(tilesetPath)) {
-      return;
-    }
-    const tileset = map.addTilesetImage(tileKey, tilesetPath, TILE_SIZE, TILE_SIZE);
-    if (!tileset) {
-      return;
-    }
-    const layer = map.createBlankLayer('ground-' + tileKey, tileset);
-    if (!layer) {
-      return;
-    }
-    layer.setDepth(0);
-    let columns = 32;
-    if (typeof tileset.columns === 'number' && tileset.columns > 0) {
-      columns = tileset.columns;
-    }
-    let rows = columns;
-    if (typeof tileset.total === 'number' && columns > 0) {
-      rows = Math.floor(tileset.total / columns);
-    }
-    for (let r = 0; r < roomIds.length; r += 1) {
-      const room = findRoomById(roomIds[r]);
-      if (!room) {
+    const roomHeight = getRoomHeight(this.manifest);
+    for (let i = 0; i < OFFICE_ROOMS.length; i += 1) {
+      const room = OFFICE_ROOMS[i];
+      const path = this.manifest.rooms[room.id];
+      if (typeof path !== 'string') {
         continue;
       }
-      const startX = Math.floor(room.x / TILE_SIZE);
-      const startY = Math.floor(room.y / TILE_SIZE);
-      const endX = Math.floor((room.x + room.width) / TILE_SIZE);
-      const endY = Math.floor((room.y + room.height) / TILE_SIZE);
-      for (let ty = startY; ty < endY; ty += 1) {
-        for (let tx = startX; tx < endX; tx += 1) {
-          // +1: índice válido tanto si el tileset empieza en gid 0 como en gid 1.
-          const index = ((ty % rows) * columns) + (tx % columns) + 1;
-          layer.putTileAt(index, tx, ty);
-        }
-      }
-    }
-  }
-
-  drawWallLayer(map, tileKey, roomIds) {
-    const tilesetPath = this.manifest.tiles[tileKey];
-    if (typeof tilesetPath !== 'string' || !this.textures.exists(tilesetPath)) {
-      return;
-    }
-    const tileset = map.addTilesetImage(tileKey, tilesetPath, TILE_SIZE, TILE_SIZE);
-    if (!tileset) {
-      return;
-    }
-    const layer = map.createBlankLayer('walls-' + tileKey, tileset);
-    if (!layer) {
-      return;
-    }
-    layer.setDepth(1);
-    for (let r = 0; r < roomIds.length; r += 1) {
-      const room = findRoomById(roomIds[r]);
-      if (!room) {
+      const textureKey = prepareRoomTexture(this, path, roomHeight);
+      if (!textureKey) {
         continue;
       }
-      const tileY = Math.floor(room.y / TILE_SIZE);
-      const startX = Math.floor(room.x / TILE_SIZE);
-      const endX = Math.floor((room.x + room.width) / TILE_SIZE);
-      for (let tx = startX; tx < endX; tx += 1) {
-        layer.putTileAt(1, tx, tileY);
-      }
-    }
-  }
-
-  drawWindows() {
-    const windowPath = this.manifest.tiles['pared-ventana'];
-    if (typeof windowPath !== 'string' || !this.textures.exists(windowPath)) {
-      return;
-    }
-    const roomIds = ['ceo-office', 'department-1', 'department-4'];
-    for (let i = 0; i < roomIds.length; i += 1) {
-      const room = findRoomById(roomIds[i]);
-      if (!room) {
-        continue;
-      }
-      const image = this.add.image(room.x + room.width - 34, room.y + 18, windowPath);
-      image.setDisplaySize(36, 36);
-      image.setDepth(2);
+      const image = this.add.image(room.x, room.y, textureKey);
+      image.setDepth(getRoomDepth(room));
     }
   }
 
   drawRoomLabels() {
+    const roomHeight = getRoomHeight(this.manifest);
     for (let i = 0; i < OFFICE_ROOMS.length; i += 1) {
       const room = OFFICE_ROOMS[i];
-      const centerX = room.x + room.width / 2;
+      const labelY = room.y - roomHeight / 2 + ROOM_LABEL_OFFSET_Y;
       this.add
-        .text(centerX, room.y + 4, room.label, LABEL_STYLE)
+        .text(room.x, labelY, room.label, LABEL_STYLE)
         .setOrigin(0.5, 0)
-        .setDepth(6);
+        .setDepth(getRoomDepth(room) + 0.5);
     }
   }
 
@@ -789,34 +774,58 @@ export default class OfficeScene extends Phaser.Scene {
     }
     for (let i = 0; i < OFFICE_DESKS.length; i += 1) {
       const desk = OFFICE_DESKS[i];
-      this.addFurniture('mesa-oficina-v1', desk.x, desk.y + 6, 64, 2);
-      this.addFurniture('ordenador-v1', desk.x, desk.y - 12, 34, 3);
-      this.addFurniture(
-        'silla-oficina-v1',
-        desk.x,
-        desk.y + DESK_SIZE.height / 2 + 16 + 4,
-        46,
-        2
-      );
+      this.addFurniture('mesa-oficina-v1', desk.x, desk.y + 6, 64, desk.y + 6);
+      this.addFurniture('ordenador-v1', desk.x, desk.y - 12, 34, desk.y + 8);
+      if (desk.hasChair) {
+        const seat = getDeskSeatPosition(desk);
+        const chairY = seat.y - 5;
+        this.addFurniture('silla-oficina-v1', desk.x, chairY, 46, chairY);
+      }
     }
-    const table = MEETING_FURNITURE.table;
-    this.addFurniture('mesa-reuniones-v1', table.x, table.y, 120, 2);
+    this.drawMeetingTable();
     for (let i = 0; i < MEETING_FURNITURE.chairs.length; i += 1) {
       const chair = MEETING_FURNITURE.chairs[i];
-      this.addFurniture('silla-reuniones-v1', chair.x, chair.y, 44, 2);
+      this.addFurniture('silla-reuniones-v1', chair.x, chair.y - 8, 44, chair.y - 8);
     }
-    this.addFurniture('planta-v1', 34, 154, 48, 2);
-    this.addFurniture('planta-v1', 258, 388, 44, 2);
-    this.addFurniture('planta-v1', 258, 612, 44, 2);
-    this.addFurniture('planta-v2', 678, 388, 44, 2);
-    this.addFurniture('planta-v2', 902, 612, 44, 2);
-    this.addFurniture('cuadro-v1', 100, 18, 32, 2);
-    this.addFurniture('cuadro-v2', 392, 240, 32, 2);
-    this.addFurniture('pizarra-v1', 700, 244, 40, 2);
-    this.addFurniture('pantalla-v1', 556, 18, 30, 2);
-    this.addFurniture('proyector-v1', 876, 16, 26, 2);
-    this.addFurniture('altavoz-v1', 500, 16, 24, 2);
-    this.addFurniture('altavoz-v1', 930, 16, 24, 2);
+  }
+
+  // Mesa redonda tipo barbacoa: aro de madera, parrilla oscura y brasas en el centro.
+  drawMeetingTable() {
+    const table = MEETING_FURNITURE.table;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(OFFICE_COLORS.deskStroke, 1);
+    graphics.fillEllipse(
+      table.x,
+      table.y + 10,
+      Math.round(table.width * 0.72),
+      Math.round(table.height * 0.72)
+    );
+    graphics.fillStyle(OFFICE_COLORS.desk, 1);
+    graphics.fillEllipse(table.x, table.y, table.width, table.height);
+    graphics.lineStyle(3, OFFICE_COLORS.deskStroke, 1);
+    graphics.strokeEllipse(table.x, table.y, table.width, table.height);
+    graphics.fillStyle(OFFICE_COLORS.monitor, 1);
+    graphics.fillEllipse(
+      table.x,
+      table.y - 2,
+      Math.round(table.width * 0.44),
+      Math.round(table.height * 0.44)
+    );
+    graphics.fillStyle(OFFICE_COLORS.ember, 1);
+    graphics.fillEllipse(
+      table.x,
+      table.y - 2,
+      Math.round(table.width * 0.2),
+      Math.round(table.height * 0.2)
+    );
+    graphics.lineStyle(2, OFFICE_COLORS.chair, 1);
+    graphics.strokeEllipse(
+      table.x,
+      table.y - 2,
+      Math.round(table.width * 0.44),
+      Math.round(table.height * 0.44)
+    );
+    graphics.setDepth(table.y);
   }
 
   addFurniture(key, x, y, height, depth) {

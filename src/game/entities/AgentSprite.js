@@ -10,6 +10,8 @@ const TEXTURE_KEY_PREFIX = 'agent-sprite:';
 const ANIMATION_TEXTURE_KEY_PREFIX = 'agent-anim:';
 const FURNITURE_TEXTURE_KEY_PREFIX = 'furniture:';
 const FURNITURE_TEXTURE_HEIGHT = 128;
+const ROOM_TEXTURE_KEY_PREFIX = 'room:';
+const FALLBACK_ROOM_HEIGHT = 380;
 const SEED_BUCKET_MIN_COUNT = 4;
 const MAX_SEEDS = 4;
 
@@ -597,6 +599,10 @@ export function getFurnitureTextureKey(path) {
   return FURNITURE_TEXTURE_KEY_PREFIX + path;
 }
 
+export function getRoomTextureKey(path) {
+  return ROOM_TEXTURE_KEY_PREFIX + path;
+}
+
 // Procesa el PNG crudo (clave del loader = ruta) y lo registra como textura fija con alfa.
 export function prepareAgentSprite(scene, manifest, spritePath) {
   const textureKey = getAgentTextureKey(spritePath);
@@ -694,6 +700,34 @@ export function prepareFurnitureTexture(scene, path) {
   return textureKey;
 }
 
+// Procesa una imagen de sala (fondo magenta): chroma-key, recorte y escalado a roomHeight.
+export function prepareRoomTexture(scene, path, roomHeight) {
+  const textureKey = getRoomTextureKey(path);
+  if (scene.textures.exists(textureKey)) {
+    if (scene.textures.exists(path)) {
+      scene.textures.remove(path);
+    }
+    return textureKey;
+  }
+  const image = getRawImage(scene, path);
+  if (!image) {
+    console.warn('AgentSprite: no se pudo procesar la sala ' + path + ' (PNG no cargado)');
+    return null;
+  }
+  let height = FALLBACK_ROOM_HEIGHT;
+  if (typeof roomHeight === 'number' && roomHeight > 0) {
+    height = roomHeight;
+  }
+  const canvas = buildSpriteCanvas(image, height);
+  if (!canvas) {
+    console.warn('AgentSprite: no se pudo procesar la sala ' + path + ' (sin sala)');
+    return null;
+  }
+  scene.textures.addCanvas(textureKey, canvas);
+  scene.textures.remove(path);
+  return textureKey;
+}
+
 export function playAgentAnimation(sprite, animationKey) {
   if (!sprite || !sprite.anims || typeof animationKey !== 'string') {
     return;
@@ -721,4 +755,68 @@ export function createAgentSprite(scene, config) {
   }
   sprite.on('pointerdown', onPointerDown);
   return sprite;
+}
+
+// Etiqueta de agente: estado en catalán (y progreso si trabaja), encima de la cabeza.
+const AGENT_LABEL_STYLE = {
+  fontFamily: 'Arial, sans-serif',
+  fontSize: '12px',
+  fontStyle: 'bold',
+  color: '#f2f5ff',
+  stroke: '#11151f',
+  strokeThickness: 3,
+};
+const AGENT_LABEL_OFFSET_Y = 2;
+
+export function syncAgentLabelPosition(sprite) {
+  if (!sprite) {
+    return;
+  }
+  const label = sprite.getData('label');
+  if (!label) {
+    return;
+  }
+  label.setPosition(sprite.x, sprite.y - sprite.displayHeight - AGENT_LABEL_OFFSET_Y);
+  label.setDepth(sprite.depth + 1);
+}
+
+export function destroyAgentLabel(sprite) {
+  if (!sprite) {
+    return;
+  }
+  const label = sprite.getData('label');
+  if (!label) {
+    return;
+  }
+  sprite.setData('label', null);
+  label.destroy();
+}
+
+export function createAgentLabel(scene, sprite, text) {
+  const label = scene.add.text(
+    sprite.x,
+    sprite.y - sprite.displayHeight - AGENT_LABEL_OFFSET_Y,
+    text,
+    AGENT_LABEL_STYLE
+  );
+  label.setOrigin(0.5, 1);
+  sprite.setData('label', label);
+  syncAgentLabelPosition(sprite);
+  function onSpriteDestroyed() {
+    destroyAgentLabel(sprite);
+  }
+  sprite.once('destroy', onSpriteDestroyed);
+  return label;
+}
+
+export function updateAgentLabel(sprite, text) {
+  if (!sprite) {
+    return;
+  }
+  const label = sprite.getData('label');
+  if (!label) {
+    return;
+  }
+  label.setText(text);
+  syncAgentLabelPosition(sprite);
 }

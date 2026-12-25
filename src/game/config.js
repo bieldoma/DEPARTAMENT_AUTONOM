@@ -1,8 +1,9 @@
 // Configuración de Phaser y paleta de la oficina (pixel-art, sin suavizado).
+// width/height son el tamaño del mundo lógico; el canvas se ajusta a la ventana (Scale.RESIZE).
 export const GAME_CONFIG = {
   parentId: 'office-canvas',
-  width: 960,
-  height: 640,
+  width: 1280,
+  height: 960,
   backgroundColor: '#1b1f2a',
 };
 
@@ -22,4 +23,5 @@ export const OFFICE_COLORS = {
   deskStroke: 0x4a3524,
   monitor: 0x11151f,
   chair: 0x4a5568,
+  ember: 0xf08a3c,
 };

@@ -44,6 +44,47 @@ export const ANIMATION_FRAME_RATES = {
   interaccion: 8,
 };
 
+// Estados reales → texto en catalán de la etiqueta sobre el agente (T006).
+export const STATUS_LABELS = {
+  available: 'Disponible',
+  working: 'Treballant',
+  researching: 'Treballant',
+  coding: 'Treballant',
+  designing: 'Treballant',
+  reviewing: 'Revisant',
+  in_meeting: 'En reunió',
+  waiting: 'Dormint',
+  waiting_instructions: 'Dormint',
+  blocked: 'Bloquejat',
+  finished: 'Finalitzat',
+  error: 'Error',
+};
+
+export function isWorkingStatus(status) {
+  if (typeof status !== 'string') {
+    return false;
+  }
+  if (status === 'working' || status === 'researching' || status === 'coding' || status === 'designing') {
+    return true;
+  }
+  return false;
+}
+
+// Texto de la etiqueta: estado en catalán y, si trabaja y progress es número, " NN%".
+export function getStatusLabel(status, progress) {
+  if (typeof status !== 'string') {
+    return '';
+  }
+  let label = STATUS_LABELS[status];
+  if (typeof label !== 'string') {
+    label = status;
+  }
+  if (isWorkingStatus(status) && typeof progress === 'number' && Number.isFinite(progress)) {
+    label = label + ' ' + Math.round(progress) + '%';
+  }
+  return label;
+}
+
 export function getAnimationNameForStatus(status) {
   if (typeof status !== 'string') {
     return DEFAULT_ANIMATION;
