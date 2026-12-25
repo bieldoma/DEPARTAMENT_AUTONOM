@@ -9,13 +9,26 @@ if (typeof process.env.DATABASE_URL === 'string' && process.env.DATABASE_URL.len
   databaseUrl = process.env.DATABASE_URL;
 }
 
-const SCENE_WIDTH = 960;
-const SCENE_HEIGHT = 640;
+// Mundo lógico de la oficina (GAME_CONFIG): la cámara ajusta 1280x960 a la ventana.
+const WORLD_WIDTH = 1280;
+const WORLD_HEIGHT = 960;
 
 // Subagente en el departamento Análisis (department-1): hueco 0 alrededor de la mesa
-// (OfficeScene.js SUBAGENT_SLOTS: dx -60, dy 40; mesa en 165, 344). El sprite tiene origen
-// (0.5, 1) y 56 px de alto: el clic va al centro de su caja.
-const SUBAGENT_SPOT = { x: 105, deskY: 384 };
+// (OfficeScene.js SUBAGENT_SLOTS: dx -60, dy 40; mesa en 360, 212). El sprite tiene origen
+// (0.5, 1) y 56 px de alto: el clic va al centro de su caja, 28 px encima de la base.
+const SUBAGENT_SPOT = { x: 300, baseY: 252 };
+
+// Misma transformación que OfficeScene.applyCameraFit: zoom = min(w/1280, h/960) y centro del mundo.
+function worldToPage(box, worldX, worldY) {
+  let zoom = Math.min(box.width / WORLD_WIDTH, box.height / WORLD_HEIGHT);
+  if (!(zoom > 0)) {
+    zoom = 1;
+  }
+  return {
+    x: box.x + box.width / 2 + (worldX - WORLD_WIDTH / 2) * zoom,
+    y: box.y + box.height / 2 + (worldY - WORLD_HEIGHT / 2) * zoom,
+  };
+}
 
 function countAssetResponses(responses, fragment, status) {
   let count = 0;
@@ -52,17 +65,17 @@ async function waitForOfficeCanvas(page) {
   // El canvas el crea Phaser dins #office-canvas i no té rol ni nom accessible.
   const canvas = page.locator('#office-canvas canvas');
   await expect(canvas).toBeVisible();
-  await expect.poll(async function canvasWidth() {
-    return canvas.evaluate(function readCanvasWidth(element) {
-      return element.width;
+  await expect.poll(async function canvasFillsWindow() {
+    return canvas.evaluate(function readCanvasFillsWindow(element) {
+      return element.width === window.innerWidth && element.height === window.innerHeight;
     });
-  }).toBe(SCENE_WIDTH);
+  }).toBe(true);
   return canvas;
 }
 
 async function selectSubagentSprite(page, spot) {
   const canvas = await waitForOfficeCanvas(page);
-  const sceneY = spot.deskY - 28;
+  const sceneY = spot.baseY - 28;
 
   // Reintenta el clic fins que la selecció obri la fitxa: el sprite del subagente es crea
   // al rebre l'estat recarregat després de task.updated.
@@ -75,9 +88,8 @@ async function selectSubagentSprite(page, spot) {
     if (box === null) {
       return pathname;
     }
-    const pageX = box.x + (spot.x * box.width) / SCENE_WIDTH;
-    const pageY = box.y + (sceneY * box.height) / SCENE_HEIGHT;
-    await page.mouse.click(pageX, pageY);
+    const point = worldToPage(box, spot.x, sceneY);
+    await page.mouse.click(point.x, point.y);
     return new URL(page.url()).pathname;
   }, { timeout: 20000 }).toBe('/agent');
 }
@@ -152,16 +164,21 @@ test.describe('INT-005-oficina-anim', function () {
     await waitForOfficeCanvas(page);
 
     const manifest = await (await manifestResponse).json();
-    expect(manifest.version).toBe(3);
-    expect(Object.keys(manifest.tiles).length).toBe(6);
+    expect(manifest.version).toBe(4);
+    expect(manifest.roomHeight).toBe(380);
+    expect(Object.keys(manifest.rooms).length).toBe(8);
+    expect(Object.keys(manifest.ceo).length).toBe(5);
     expect(Object.keys(manifest.furniture).length).toBe(13);
     expect(Object.keys(manifest.animations).length).toBe(6);
     expect(manifest.animationGrid.framesPerDirection).toBe(4);
 
-    // 6 tilesets i 48 fulls d'animació (6 jefes x 8 animacions) carregats amb 200.
-    await expect.poll(function tilesetCount() {
-      return countAssetResponses(assetResponses, '/assets/tilesets/', 200);
-    }, { timeout: 30000 }).toBeGreaterThanOrEqual(6);
+    // 8 sales isomètriques, els 5 sprites del CEO i 48 fulls d'animació carregats amb 200.
+    await expect.poll(function roomCount() {
+      return countAssetResponses(assetResponses, '/assets/rooms-iso/', 200);
+    }, { timeout: 30000 }).toBeGreaterThanOrEqual(8);
+    await expect.poll(function ceoCount() {
+      return countAssetResponses(assetResponses, '/assets/sprites/agents/ceo/', 200);
+    }, { timeout: 30000 }).toBeGreaterThanOrEqual(5);
     await expect.poll(function animationCount() {
       return countAssetResponses(assetResponses, '/assets/sprites/heads/anim-', 200);
     }, { timeout: 30000 }).toBeGreaterThanOrEqual(48);

@@ -27,11 +27,24 @@ const SEED_AGENT_NAMES = [
   'Jefe de Diseño 3D',
 ];
 
-const SCENE_WIDTH = 960;
-const SCENE_HEIGHT = 640;
+// Mundo lógico de la oficina (GAME_CONFIG): la cámara ajusta 1280x960 a la ventana.
+const WORLD_WIDTH = 1280;
+const WORLD_HEIGHT = 960;
 // Jefe de Análisis en su departamento (OfficeLayout.js): mismo punto que office.spec.js.
-const HEAD_SPRITE = { name: 'Jefe de Análisis', department: 'Análisis', x: 165, deskY: 344 };
+const HEAD_SPRITE = { name: 'Jefe de Análisis', department: 'Análisis', x: 360, deskY: 212 };
 const SPRITE_CLICK_OFFSET_Y = 12;
+
+// Misma transformación que OfficeScene.applyCameraFit: zoom = min(w/1280, h/960) y centro del mundo.
+function worldToPage(box, worldX, worldY) {
+  let zoom = Math.min(box.width / WORLD_WIDTH, box.height / WORLD_HEIGHT);
+  if (!(zoom > 0)) {
+    zoom = 1;
+  }
+  return {
+    x: box.x + box.width / 2 + (worldX - WORLD_WIDTH / 2) * zoom,
+    y: box.y + box.height / 2 + (worldY - WORLD_HEIGHT / 2) * zoom,
+  };
+}
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -108,11 +121,11 @@ async function waitForOfficeCanvas(page) {
   // El canvas el crea Phaser dins #office-canvas i no té rol ni nom accessible.
   const canvas = page.locator('#office-canvas canvas');
   await expect(canvas).toBeVisible();
-  await expect.poll(async function canvasWidth() {
-    return canvas.evaluate(function readCanvasWidth(element) {
-      return element.width;
+  await expect.poll(async function canvasFillsWindow() {
+    return canvas.evaluate(function readCanvasFillsWindow(element) {
+      return element.width === window.innerWidth && element.height === window.innerHeight;
     });
-  }).toBe(SCENE_WIDTH);
+  }).toBe(true);
   return canvas;
 }
 
@@ -130,9 +143,8 @@ async function selectHeadSprite(page, head) {
     if (box === null) {
       return pathname;
     }
-    const pageX = box.x + (head.x * box.width) / SCENE_WIDTH;
-    const pageY = box.y + (sceneY * box.height) / SCENE_HEIGHT;
-    await page.mouse.click(pageX, pageY);
+    const point = worldToPage(box, head.x, sceneY);
+    await page.mouse.click(point.x, point.y);
     return new URL(page.url()).pathname;
   }, { timeout: 20000 }).toBe('/agent');
 }
@@ -342,7 +354,8 @@ test.describe('INT-006-mvp', function () {
     const decisionsText = "S'aprova publicar la landing.";
     const resultantTaskTitle = 'Tasca resultant ' + suffix;
 
-    await page.getByRole('link', { name: 'Reunions' }).click();
+    // El canvas a pantalla completa tapa la capçalera; s'obre la vista per URL directa.
+    await page.goto('/meetings');
     await expect(page).toHaveURL(/\/meetings$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Reunions' })).toBeVisible();
     await page.getByLabel('Objectiu (obligatori)').fill(meetingObjective);

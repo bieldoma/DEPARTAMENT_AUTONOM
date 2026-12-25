@@ -1,20 +1,34 @@
 import { expect, test } from '@playwright/test';
 
-const SCENE_WIDTH = 960;
-const SCENE_HEIGHT = 640;
+// Mundo lógico de la oficina (GAME_CONFIG): la cámara ajusta 1280x960 a la ventana.
+const WORLD_WIDTH = 1280;
+const WORLD_HEIGHT = 960;
 
-// Posició a l'escena (OfficeLayout.js): centre vertical del sprite a sobre del seu escriptori.
-// El sprite té origen (0.5, 1) i 56 px d'alt; el clic va al centre de la seva caixa.
+// Posición a l'escena (OfficeLayout.js): centro de la mesa del puesto de cada jefe.
+// La silla está 40 px debajo de la mesa y el sprite (origen 0.5,1; 56 px) se centra 28 px
+// más arriba: el clic va a deskY + 12.
 const HEAD_SPRITES = [
-  { name: 'Jefe de Análisis', department: 'Análisis', x: 165, deskY: 344 },
-  { name: 'Jefe Creativo', department: 'Creativo', x: 480, deskY: 344 },
-  { name: 'Jefe de Desarrollo', department: 'Desarrollo', x: 795, deskY: 344 },
-  { name: 'Jefe de Calidad', department: 'Calidad', x: 165, deskY: 548 },
-  { name: 'Jefe de Entregas', department: 'Entregas', x: 480, deskY: 548 },
-  { name: 'Jefe de Diseño 3D', department: 'Diseño 3D', x: 795, deskY: 548 },
+  { name: 'Jefe de Análisis', department: 'Análisis', x: 360, deskY: 212 },
+  { name: 'Jefe Creativo', department: 'Creativo', x: 920, deskY: 212 },
+  { name: 'Jefe de Desarrollo', department: 'Desarrollo', x: 1090, deskY: 482 },
+  { name: 'Jefe de Calidad', department: 'Calidad', x: 920, deskY: 752 },
+  { name: 'Jefe de Entregas', department: 'Entregas', x: 360, deskY: 752 },
+  { name: 'Jefe de Diseño 3D', department: 'Diseño 3D', x: 190, deskY: 482 },
 ];
 
 const SPRITE_CLICK_OFFSET_Y = 12;
+
+// Misma transformación que OfficeScene.applyCameraFit: zoom = min(w/1280, h/960) y centro del mundo.
+function worldToPage(box, worldX, worldY) {
+  let zoom = Math.min(box.width / WORLD_WIDTH, box.height / WORLD_HEIGHT);
+  if (!(zoom > 0)) {
+    zoom = 1;
+  }
+  return {
+    x: box.x + box.width / 2 + (worldX - WORLD_WIDTH / 2) * zoom,
+    y: box.y + box.height / 2 + (worldY - WORLD_HEIGHT / 2) * zoom,
+  };
+}
 
 async function waitForOfficeCanvas(page) {
   await expect(page).toHaveURL(/\/office$/);
@@ -22,11 +36,11 @@ async function waitForOfficeCanvas(page) {
   // El canvas el crea Phaser dins #office-canvas i no té rol ni nom accessible.
   const canvas = page.locator('#office-canvas canvas');
   await expect(canvas).toBeVisible();
-  await expect.poll(async function canvasWidth() {
-    return canvas.evaluate(function readCanvasWidth(element) {
-      return element.width;
+  await expect.poll(async function canvasFillsWindow() {
+    return canvas.evaluate(function readCanvasFillsWindow(element) {
+      return element.width === window.innerWidth && element.height === window.innerHeight;
     });
-  }).toBe(SCENE_WIDTH);
+  }).toBe(true);
   return canvas;
 }
 
@@ -45,9 +59,8 @@ async function selectHeadSprite(page, head) {
     if (box === null) {
       return pathname;
     }
-    const pageX = box.x + (head.x * box.width) / SCENE_WIDTH;
-    const pageY = box.y + (sceneY * box.height) / SCENE_HEIGHT;
-    await page.mouse.click(pageX, pageY);
+    const point = worldToPage(box, head.x, sceneY);
+    await page.mouse.click(point.x, point.y);
     return new URL(page.url()).pathname;
   }, { timeout: 20000 }).toBe('/agent');
 }

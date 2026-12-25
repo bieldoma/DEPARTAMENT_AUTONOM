@@ -252,7 +252,12 @@ test.describe('INT-002-landing-3d', function () {
     await page.getByLabel('Projecte').selectOption({ label: prompt });
     await page.getByLabel('Missatge').fill(changeText);
     await page.getByRole('button', { name: 'Envia' }).click();
-    const changeItem = page.getByRole('listitem').filter({ hasText: changeText });
+    // El progrés per departament també mostra el títol de la tasca amb el text del canvi;
+    // el missatge del xat es distingeix pel remitent.
+    const changeItem = page
+      .getByRole('listitem')
+      .filter({ hasText: changeText })
+      .filter({ hasText: 'Propietari' });
     await expect(changeItem).toBeVisible();
     await expect(changeItem).toContainText('Propietari');
     await expect(page.getByText('El CEO ha assignat el canvi a Creativo (v2).')).toBeVisible();
