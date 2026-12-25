@@ -1,7 +1,7 @@
 # Memoria del proyecto
 
-- Estado: sprint 6 completado (plan 006-integracion-final)
-- Fecha: 2026-12-21
+- Estado: plan 011-oficina-hexagonal completado (sprint 6 completado, plan 006-integracion-final)
+- Fecha: 2026-12-25
 
 ## Repo
 
@@ -27,6 +27,7 @@
 - [004-reuniones-control](planes/004-reuniones-control/plan.md) — sprint 4 — **completado** (rama `plan/004-reuniones-control`)
 - [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) — sprint 5 — **completado** (rama `plan/005-recursos-animaciones`)
 - [006-integracion-final](planes/006-integracion-final/plan.md) — sprint 6 — **completado** (rama `plan/006-integracion-final`)
+- [011-oficina-hexagonal](planes/011-oficina-hexagonal/plan.md) — mejora de la oficina pedida por el propietario — **completado** (rama `plan/011-oficina-hexagonal`)
 
 ## Historial de planes
 
@@ -41,3 +42,4 @@
 - 2026-12-21 — [004-reuniones-control](planes/004-reuniones-control/plan.md) (sprint 4): módulos `meetings`, `clients`, `deliverables` y `notifications` con migración `002_meetings_clients_deliverables.sql`; reuniones con conversación, decisiones, conclusiones y tareas resultantes; participantes `in_meeting` en la sala de la oficina; interfaces de autorizaciones, clientes/servicios, entregables/documentación, notificaciones e historial; tests (53 Vitest + 2 E2E `INT-004`); revisión T009 aprobada con notas.
 - 2026-12-21 — [005-recursos-animaciones](planes/005-recursos-animaciones/plan.md) (sprint 5): 67 assets con ComfyUI local (6 tilesets, 13 elementos `-p005`, 48 spritesheets de animación de los 6 jefes) y manifiesto v3; Phaser con tilemap 30×20 de 32 px, `AnimationMap.js` y animaciones disparadas por estados reales; subagentes dinámicos en la oficina desde `subagents` de `/api/office/state` con recarga del cliente en `task.updated`/`agent.updated`; tests `office-subagents.test.js` (3) e `INT-005`; revisión T007 aprobada con observaciones.
 - 2026-12-21 — [006-integracion-final](planes/006-integracion-final/plan.md) (sprint 6): dashboard con todos los contadores y vista `SettingsView.vue` (`/settings`) con versión, repo, estado de los MCP y ruta lógica de PostgreSQL; build de producción y `npm start` sirviendo la app completa verificados; E2E `tests/e2e/mvp.spec.js` (`INT-006`, recorrido completo del MVP); tests backend 56/56 y E2E 8/8; revisión T004 aprobada con observaciones.
+- 2026-12-25 — [011-oficina-hexagonal](planes/011-oficina-hexagonal/plan.md) (mejora de la oficina): mapa hexagonal isométrico con 8 salas PNG y sala de reuniones central, CEO en silla de ruedas con sprites propios, poses fijas por dirección y caminar en 4 direcciones, etiquetas de estado en catalán con `progress` 0-100 desde `GET /api/office/state`, canvas a pantalla completa con cámara ajustada, manifiesto v4 y tests `office-progress.test.js` + `INT-007`; CI verde y revisión T008 aprobada (intento 3).
