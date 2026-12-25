@@ -8,7 +8,7 @@
 
 ## Qué se hizo
 
-Se revisó el diff pendiente en `plan/011-oficina-hexagonal`: dos fixtures de tests backend con `type='head'` que colisionaban en paralelo con `agents.test.js`, más los logs del diagnóstico del analista, del intento 3 del tester, del orquestador y de la revisión T008 y el estado actualizado de `plan.md`. Se commitearon por alcance (tests y docs) y se hizo push a `origin/plan/011-oficina-hexagonal`. Se excluyeron `docs/informacion_proyecto/memoria.md` y `docs/planes/006-integracion-final/logs/logs_implementador/001_arranque-local.md` por ser ajenos al plan 011.
+Se revisó el diff pendiente en `plan/011-oficina-hexagonal`: dos fixtures de tests backend con `type='head'` que colisionaban en paralelo con `agents.test.js`, más los logs del diagnóstico del analista, del intento 3 del tester, del orquestador y de la revisión T008. Se commitearon por alcance (tests y docs) y se hizo push a `origin/plan/011-oficina-hexagonal`. Se excluyeron `docs/informacion_proyecto/memoria.md` y `docs/planes/006-integracion-final/logs/logs_implementador/001_arranque-local.md` por ser ajenos al plan 011.
 
 ## Por qué
 
@@ -18,7 +18,6 @@ El analista y el tester confirmaron con el log de Actions del run `51842616503` 
 
 - modificado: `tests/backend/office-progress.test.js`
 - modificado: `tests/backend/office.test.js`
-- modificado: `docs/planes/011-oficina-hexagonal/plan.md`
 - creado: `docs/planes/011-oficina-hexagonal/logs/logs_analista/002_diagnostico-t007-tests-backend.md`
 - creado: `docs/planes/011-oficina-hexagonal/logs/logs_tester/003_tests-plan-intento-3.md`
 - creado: `docs/planes/011-oficina-hexagonal/logs/logs_orquestador/017_push-tests-e2e-y-revision-final-intento-2.md`
