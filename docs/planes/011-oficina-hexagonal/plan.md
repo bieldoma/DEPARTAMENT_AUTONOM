@@ -60,7 +60,7 @@ Modificar:
 | T005 | Phaser: mapa hexagonal isométrico con las 8 salas y el CEO | agente-phaser | [005](specs/005_phaser-mapa-hexagonal.md) | Salas isométricas en hexágono con la reunión en el centro; puestos y sillas dentro de cada sala; CEO delante de su mesa sin silla; canvas a pantalla completa con cámara que ajusta el mapa | hecha |
 | T006 | Phaser: pose fija sentado, caminar en 4 direcciones y etiquetas | agente-phaser | [006](specs/006_phaser-poses-etiquetas.md) | En reposo muestra la imagen fija por dirección; al moverse camina en 4 direcciones; etiqueta sobre cada agente con estado (catalán) y `progress` (%) si trabaja | hecha |
 | T007 | Tests del plan | tester | [007](specs/007_tests.md) | Tests de la tabla en verde y los existentes sin romper | hecha |
-| T008 | Revisión final | revisor | [008](specs/008_revision.md) | Veredicto en `logs_revisor` sin incumplimientos | pendiente |
+| T008 | Revisión final | revisor | [008](specs/008_revision.md) | Veredicto en `logs_revisor` sin incumplimientos | reabierta |
 
 ## Modelos por rol
 
